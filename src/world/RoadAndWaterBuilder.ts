@@ -372,12 +372,65 @@ export class RoadAndWaterBuilder {
   private static readonly RAMP_SLOPE = 6.8 / 150.0;
   private surfaceRoadLookup?: (x: number, z: number, maxDist?: number) => number | null;
   private bridgeRoadLookup?: (x: number, z: number, maxDist?: number) => number | null;
+  private readonly renderedVehSegGrid = new Map<
+    string,
+    Array<{ ax: number; az: number; ay: number; bx: number; bz: number; by: number; tx: number; tz: number; halfW: number }>
+  >();
 
   /** Returns exact rendered road or bridge asphalt height (m) near (x, z) for tram rails & station platforms */
-  public getRoadElevationAt(x: number, z: number, maxDist = 10.0): number | null {
+  public getRoadElevationAt(x: number, z: number, maxDist = 28.0): number | null {
     const brY = this.bridgeRoadLookup ? this.bridgeRoadLookup(x, z, maxDist) : null;
     if (brY !== null) return brY;
     return this.surfaceRoadLookup ? this.surfaceRoadLookup(x, z, maxDist) : null;
+  }
+
+  /**
+   * True when (x, z, y) traveling along (tx, tz) lies inside an AT-GRADE crossing vehicle road
+   * (angle > 30°, |y1 - y2| < 2.2m) — used to suppress bridge parapets, guardrails, raised tram grass beds,
+   * and tram bridge walls from ever slashing across intersecting traffic lanes!
+   */
+  public isAtGradeCrossStreet(
+    x: number,
+    z: number,
+    tx: number,
+    tz: number,
+    y: number,
+    margin = 3.0
+  ): boolean {
+    const CELL = 20;
+    const rad = margin + 15.0;
+    const minCx = Math.floor((x - rad) / CELL);
+    const maxCx = Math.floor((x + rad) / CELL);
+    const minCz = Math.floor((z - rad) / CELL);
+    const maxCz = Math.floor((z + rad) / CELL);
+    const tLen = Math.hypot(tx, tz) || 1;
+    const utx = tx / tLen;
+    const utz = tz / tLen;
+
+    for (let cz = minCz; cz <= maxCz; cz++) {
+      for (let cx = minCx; cx <= maxCx; cx++) {
+        const arr = this.renderedVehSegGrid.get(`${cx}_${cz}`);
+        if (!arr) continue;
+        for (let i = 0; i < arr.length; i++) {
+          const s = arr[i];
+          // Crossing angle > 30° (cos 30° ≈ 0.866)
+          if (Math.abs(utx * s.tx + utz * s.tz) >= 0.866) continue;
+          const vx = s.bx - s.ax;
+          const vz = s.bz - s.az;
+          const lSq = vx * vx + vz * vz;
+          const u = lSq > 1e-6 ? Math.max(0, Math.min(1, ((x - s.ax) * vx + (z - s.az) * vz) / lSq)) : 0;
+          const px = s.ax + vx * u;
+          const pz = s.az + vz * u;
+          const py = s.ay + (s.by - s.ay) * u;
+          // At-grade only (ignore grade-separated viaducts & underpasses!)
+          if (Math.abs(py - y) >= 2.2) continue;
+          if (Math.hypot(x - px, z - pz) <= s.halfW + margin) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
   }
 
   private static readonly LAYER_Y: Record<RoadSegmentRecord['cls'], number> = {
@@ -4082,6 +4135,16 @@ export class RoadAndWaterBuilder {
           const edgeOff = side * (halfW + (isFoot ? 0.12 : isElevated ? 0.24 : 0.18));
           const gx0 = x0 + nx0 * edgeOff, gz0 = z0 + nz0 * edgeOff;
           const gx1 = x1 + nx1 * edgeOff, gz1 = z1 + nz1 * edgeOff;
+          // Never slash concrete bridge crash parapets or guardrails across an at-grade intersecting road!
+          if (
+            !isFoot &&
+            !isElevated &&
+            (this.isAtGradeCrossStreet(gx0, gz0, tx0, tz0, y0, 5.5) ||
+              this.isAtGradeCrossStreet((gx0 + gx1) * 0.5, (gz0 + gz1) * 0.5, tx0, tz0, (y0 + y1) * 0.5, 5.5) ||
+              this.isAtGradeCrossStreet(gx1, gz1, tx0, tz0, y1, 5.5))
+          ) {
+            continue;
+          }
           if (!isFoot) {
             const parapetH = isElevated ? 0.95 : 0.52;
             concreteBuilder.addMiteredBeamSegment(
@@ -5411,6 +5474,45 @@ export class RoadAndWaterBuilder {
       }
     }
 
+    // Populate spatial index of all rendered vehicle segments for citywide at-grade cross-street suppression!
+    const CROSS_CELL = 20;
+    for (const pr of preparedRoads) {
+      if (pr.isFoot || pr.r.isTunnel || pr.r.underBridge) continue;
+      for (let i = 0; i < pr.resampled.length - 1; i++) {
+        const [ax, az] = pr.resampled[i];
+        const [bx, bz] = pr.resampled[i + 1];
+        const dx = bx - ax, dz = bz - az;
+        const dl = Math.hypot(dx, dz);
+        if (dl < 0.25) continue;
+        const seg = {
+          ax,
+          az,
+          ay: pr.sampleYs[i],
+          bx,
+          bz,
+          by: pr.sampleYs[i + 1],
+          tx: dx / dl,
+          tz: dz / dl,
+          halfW: pr.halfW,
+        };
+        const minCx = Math.floor((Math.min(ax, bx) - pr.halfW) / CROSS_CELL);
+        const maxCx = Math.floor((Math.max(ax, bx) + pr.halfW) / CROSS_CELL);
+        const minCz = Math.floor((Math.min(az, bz) - pr.halfW) / CROSS_CELL);
+        const maxCz = Math.floor((Math.max(az, bz) + pr.halfW) / CROSS_CELL);
+        for (let cz = minCz; cz <= maxCz; cz++) {
+          for (let cx = minCx; cx <= maxCx; cx++) {
+            const key = `${cx}_${cz}`;
+            let arr = this.renderedVehSegGrid.get(key);
+            if (!arr) {
+              arr = [];
+              this.renderedVehSegGrid.set(key, arr);
+            }
+            arr.push(seg);
+          }
+        }
+      }
+    }
+
     // Pre-compute intersection pads for steel median opening check
     const activeJunctions = [...junctionMap.values()].filter((j) => j.count >= 3 && j.maxW >= 6.0);
     const isInsideJunction = (x: number, z: number, pad = 2.0): boolean => {
@@ -5616,7 +5718,7 @@ export class RoadAndWaterBuilder {
               }
             }
 
-            // Concrete crash parapets & steel handrail on outer ramp / canyon-rim bridge extension edges (skip unified inner edge!)
+            // Concrete crash parapets & steel handrail on outer ramp / canyon-rim bridge extension edges (skip unified inner edge & at-grade cross-streets!)
             if (avgLift > 0.35 || canyonGap > 0.65) {
               const parapetH = needsGirderBridge ? 0.52 : 0.85;
               const railY = needsGirderBridge ? 1.02 : 1.10;
@@ -5625,6 +5727,15 @@ export class RoadAndWaterBuilder {
                 const eOff = side * (halfW + 0.20);
                 const px0 = x0 + nx0 * eOff, pz0 = z0 + nz0 * eOff;
                 const px1 = x1 + nx1 * eOff, pz1 = z1 + nz1 * eOff;
+                // Strictly suppress crash walls/guardrails inside any at-grade intersecting vehicle road (e.g. 치동천5교교차로!)
+                if (
+                  avgLift <= 2.2 &&
+                  (this.isAtGradeCrossStreet(px0, pz0, ntx, ntz, gTop0, 5.5) ||
+                    this.isAtGradeCrossStreet((px0 + px1) * 0.5, (pz0 + pz1) * 0.5, ntx, ntz, (gTop0 + gTop1) * 0.5, 5.5) ||
+                    this.isAtGradeCrossStreet(px1, pz1, ntx, ntz, gTop1, 5.5))
+                ) {
+                  continue;
+                }
                 rampConcreteBuilder.addMiteredBeamSegment(
                   px0, pz0, gTop0 - 0.12, gTop0 + parapetH, nx0, nz0,
                   px1, pz1, gTop1 - 0.12, gTop1 + parapetH, nx1, nz1,
@@ -5754,7 +5865,11 @@ export class RoadAndWaterBuilder {
                 effLayer === 0 &&
                 !effBridge &&
                 r.medianType !== 'concrete_barrier' &&
-                (this.isNearCrosswalk(midX, midZ, 3.0) || isInsideJunction(midX, midZ, 2.5));
+                (this.isNearCrosswalk(midX, midZ, 3.0) ||
+                  isInsideJunction(midX, midZ, 2.5) ||
+                  this.isAtGradeCrossStreet(mx0, mz0, ntx, ntz, my0, 5.0) ||
+                  this.isAtGradeCrossStreet(midX, midZ, ntx, ntz, midY, 5.0) ||
+                  this.isAtGradeCrossStreet(mx1, mz1, ntx, ntz, my1, 5.0));
 
               if (r.medianType === 'concrete_barrier') {
                 // Flanking Korean yellow median shoulder lines alongside Jersey barrier base

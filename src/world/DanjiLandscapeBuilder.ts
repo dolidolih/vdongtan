@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import earcut from 'earcut';
 import type {
+  BuildingRecord,
   DanjiFacilityRecord,
   DanjiStreamRecord,
   DanjiSubZoneRecord,
@@ -17,6 +18,7 @@ export interface DanjiExtraData {
   danjiPlantingBeds?: DanjiSubZoneRecord[];
   fireLanes?: FireLaneRecord[];
   danjiStreams?: DanjiStreamRecord[];
+  buildings?: BuildingRecord[];
 }
 
 interface MeshBuf {
@@ -426,6 +428,7 @@ export class DanjiLandscapeBuilder {
     this.buildDanjiStreams(danjiStreams);
     this.buildDanjiFacilities(facilities);
     this.buildLamps(lamps);
+    this.buildPodiumRooftopSkyGardens(extra?.buildings ?? []);
   }
 
   private initSpatialGrid(
@@ -3494,5 +3497,918 @@ export class DanjiLandscapeBuilder {
       emitTri(lowRing[j], lowRing[i], midRing[i], 0.88 - (i % 2) * 0.06);
       emitTri(lowRing[j], midRing[i], midRing[j], 0.92 - (i % 2) * 0.06);
     }
+  }
+
+  // ============================================================================
+  // 8. C-BLOCK JUSANGBOKHAP ROOFTOP RESIDENTIAL SKY-GARDENS
+  //    (주상복합 상가 옥상 주거 조경정원: 디자인 타일 데크 · 화강석 화단 · 잔디 ·
+  //     조경수 · 파고라 · 우드데크 · 어린이 놀이터 · 거울연못 · 유리난간 · 볼라드등)
+  // ============================================================================
+  public rooftopSkyGardenStats = {
+    podiumsLandscaped: 0,
+    rooftopTrees: 0,
+    rooftopShrubs: 0,
+    rooftopPergolas: 0,
+    rooftopPlaygrounds: 0,
+    rooftopPools: 0,
+    rooftopBollards: 0,
+  };
+
+  private buildPodiumRooftopSkyGardens(buildings: BuildingRecord[]): void {
+    if (!buildings.length) return;
+
+    interface PolyMeta {
+      b: BuildingRecord;
+      ring: [number, number][];
+      area: number;
+      minX: number;
+      maxX: number;
+      minZ: number;
+      maxZ: number;
+      topY: number;
+    }
+
+    const cleanRing = (raw: [number, number][]): [number, number][] => {
+      if (raw.length < 3) return [];
+      const out: [number, number][] = raw.slice();
+      while (out.length > 3) {
+        const first = out[0];
+        const last = out[out.length - 1];
+        if (Math.hypot(first[0] - last[0], first[1] - last[1]) < 0.05) out.pop();
+        else break;
+      }
+      return out.length >= 3 ? out : [];
+    };
+
+    const getMeta = (b: BuildingRecord): PolyMeta | null => {
+      const ring = cleanRing(b.footprint);
+      if (ring.length < 3) return null;
+      let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+      let area2 = 0;
+      for (let i = 0; i < ring.length; i++) {
+        const [x0, z0] = ring[i];
+        const [x1, z1] = ring[(i + 1) % ring.length];
+        if (x0 < minX) minX = x0;
+        if (x0 > maxX) maxX = x0;
+        if (z0 < minZ) minZ = z0;
+        if (z0 > maxZ) maxZ = z0;
+        area2 += x0 * z1 - x1 * z0;
+      }
+      return {
+        b,
+        ring,
+        area: Math.abs(area2) * 0.5,
+        minX,
+        maxX,
+        minZ,
+        maxZ,
+        topY: b.baseY + b.height,
+      };
+    };
+
+    const bboxDist = (a: PolyMeta, b: PolyMeta): number => {
+      const dx = Math.max(0, a.minX - b.maxX, b.minX - a.maxX);
+      const dz = Math.max(0, a.minZ - b.maxZ, b.minZ - a.maxZ);
+      return Math.hypot(dx, dz);
+    };
+
+    const allMeta: PolyMeta[] = [];
+    const highAptTowers: PolyMeta[] = [];
+    for (let i = 0; i < buildings.length; i++) {
+      const meta = getMeta(buildings[i]);
+      if (!meta) continue;
+      allMeta.push(meta);
+      if (meta.b.kind === 'apartment' && meta.b.floors >= 15) {
+        highAptTowers.push(meta);
+      }
+    }
+
+    // Auto-detect ALL C-block mixed-use commercial podiums (skip landmarks already hand-crafted & parking garages)
+    const podiums: PolyMeta[] = [];
+    for (const m of allMeta) {
+      const b = m.b;
+      if (b.kind !== 'sangga' && b.kind !== 'office' && b.kind !== 'public') continue;
+      if (b.floors > 7 || m.area < 650) continue;
+      const fullName = `${b.complexName ?? ''} ${b.name ?? ''}`;
+      if (
+        b.id === 1453 ||
+        b.id === 1454 ||
+        b.id === 3007 ||
+        fullName.includes('롯데백화점') ||
+        fullName.includes('프런트캐슬') ||
+        fullName.includes('리베라') ||
+        fullName.includes('주차타워') ||
+        fullName.includes('주차장') ||
+        fullName.includes('주유소')
+      ) {
+        continue;
+      }
+      const hasAdjHighApt = highAptTowers.some((apt) => bboxDist(m, apt) <= 18.0);
+      if (hasAdjHighApt) podiums.push(m);
+    }
+
+    if (!podiums.length) return;
+
+    const isPtInsideOrNear = (x: number, z: number, meta: PolyMeta, pad: number): boolean => {
+      if (x < meta.minX - pad || x > meta.maxX + pad || z < meta.minZ - pad || z > meta.maxZ + pad) {
+        return false;
+      }
+      return pointInRing(x, z, meta.ring) || minDistToRing(x, z, meta.ring) < pad;
+    };
+
+    const isBoxClearOfTowers = (
+      cx: number,
+      cz: number,
+      hw: number,
+      hd: number,
+      cosY: number,
+      sinY: number,
+      taller: PolyMeta[],
+      setback: number
+    ): boolean => {
+      const samples: [number, number][] = [
+        [0, 0],
+        [-hw, -hd],
+        [hw, -hd],
+        [hw, hd],
+        [-hw, hd],
+        [0, -hd],
+        [0, hd],
+        [-hw, 0],
+        [hw, 0],
+      ];
+      for (const [lx, lz] of samples) {
+        const wx = cx + lx * cosY - lz * sinY;
+        const wz = cz + lx * sinY + lz * cosY;
+        for (let ti = 0; ti < taller.length; ti++) {
+          if (isPtInsideOrNear(wx, wz, taller[ti], setback)) return false;
+        }
+      }
+      // Also guard against a tiny tower shaft wholly inside a large planter box
+      for (let ti = 0; ti < taller.length; ti++) {
+        const tm = taller[ti];
+        for (let vi = 0; vi < tm.ring.length; vi++) {
+          const [vx, vz] = tm.ring[vi];
+          const dx = vx - cx;
+          const dz = vz - cz;
+          const lx = dx * cosY + dz * sinY;
+          const lz = -dx * sinY + dz * cosY;
+          if (Math.abs(lx) <= hw + setback && Math.abs(lz) <= hd + setback) return false;
+        }
+      }
+      return true;
+    };
+
+    const isBoxInsideRing = (
+      cx: number,
+      cz: number,
+      hw: number,
+      hd: number,
+      cosY: number,
+      sinY: number,
+      ring: [number, number][],
+      margin: number
+    ): boolean => {
+      const corners: [number, number][] = [
+        [-hw, -hd],
+        [hw, -hd],
+        [hw, hd],
+        [-hw, hd],
+        [0, 0],
+      ];
+      for (const [lx, lz] of corners) {
+        const wx = cx + lx * cosY - lz * sinY;
+        const wz = cz + lx * sinY + lz * cosY;
+        if (!pointInRing(wx, wz, ring)) return false;
+        if (minDistToRing(wx, wz, ring) < margin) return false;
+      }
+      return true;
+    };
+
+    const deckPos: number[] = [];
+    const deckCol: number[] = [];
+    const deckIdx: number[] = [];
+    let deckVOff = 0;
+
+    const solidBuf = createBuf();
+    const metalBuf = createBuf();
+    const glassBuf = createBuf();
+    const waterBuf = createBuf();
+    const glowBuf = createBuf();
+    const lawnBuf = createBuf();
+
+    const tmpC = new THREE.Color();
+    const colOf = (hex: string): THREE.Color => tmpC.set(hex);
+
+    const roofShrubs: Array<{ x: number; y: number; z: number; sx: number; sy: number; sz: number; yaw: number; color: THREE.Color }> = [];
+    const roofBoulders: Array<{ x: number; y: number; z: number; sx: number; sy: number; sz: number; yaw: number; color: THREE.Color }> = [];
+    const roofTrees: Array<{ x: number; y: number; z: number; scale: number; yaw: number; species: number; tint: THREE.Color }> = [];
+    const roofBollards: Array<{ x: number; y: number; z: number }> = [];
+
+    const shrubColors = [
+      new THREE.Color('#2c5928'),
+      new THREE.Color('#386b2e'),
+      new THREE.Color('#477c35'),
+      new THREE.Color('#244a23'),
+      new THREE.Color('#56873b'),
+      new THREE.Color('#963554'), // Subtle royal azalea (영산홍)
+    ];
+    const rockColors = [
+      new THREE.Color('#63605a'),
+      new THREE.Color('#75716a'),
+      new THREE.Color('#55524d'),
+    ];
+    const treeTints: Record<number, THREE.Color[]> = {
+      0: [new THREE.Color('#34682b'), new THREE.Color('#427532')], // Zelkova (느티나무)
+      1: [new THREE.Color('#234c2a'), new THREE.Color('#1d4124')], // Korean Red Pine (소나무)
+      2: [new THREE.Color('#cf93a6'), new THREE.Color('#c28296')], // Cherry Blossom (왕벚나무)
+      3: [new THREE.Color('#9c3b23'), new THREE.Color('#b44c26')], // Japanese Maple (단풍나무)
+    };
+
+    const cDeckBase = new THREE.Color('#b8ac98');
+    const cGraniteCurb = '#a8a298';
+    const cLawnA = new THREE.Color('#447533');
+    const cLawnB = new THREE.Color('#54883e');
+    const cCedar = '#8c5f3d';
+    const cSteel = '#2f343c';
+    const cGlassRail = '#9bc0d4';
+    const cPoolCoping = '#5c6066';
+    const cWater = '#2b6673';
+    const cWarmGlow = '#ffdfa0';
+
+    let pSeed = 101;
+    for (const pod of podiums) {
+      pSeed += 37;
+      const roofY = pod.topY;
+      const ring = pod.ring;
+
+      // Gather ALL taller buildings overlapping or within 3.0m of this podium
+      const taller = allMeta.filter(
+        (other) =>
+          other.b.id !== pod.b.id &&
+          other.topY > roofY + 2.0 &&
+          bboxDist(pod, other) <= 3.2
+      );
+
+      // Compute primary orientation (tx, tz) from longest podium edge
+      let bestLen = 0;
+      let oTx = 1;
+      let oTz = 0;
+      for (let i = 0; i < ring.length; i++) {
+        const a = ring[i];
+        const b = ring[(i + 1) % ring.length];
+        const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (l > bestLen) {
+          bestLen = l;
+          oTx = (b[0] - a[0]) / l;
+          oTz = (b[1] - a[1]) / l;
+        }
+      }
+      const oYaw = Math.atan2(oTz, oTx);
+      const cosY = Math.cos(oYaw);
+      const sinY = Math.sin(oYaw);
+      const fr: LocalFrame = { cx: pod.b.cx, cy: roofY, cz: pod.b.cz, cosY, sinY };
+
+      // 1. Designer Granite & Travertine Rooftop Deck Surface (at roofY + 0.08m, polygonOffset=-2)
+      const flatCoords: number[] = [];
+      for (let i = 0; i < ring.length; i++) flatCoords.push(ring[i][0], ring[i][1]);
+      const tris = earcut(flatCoords, undefined, 2);
+      if (!tris.length) continue;
+
+      const baseV = deckVOff;
+      for (let i = 0; i < ring.length; i++) {
+        deckPos.push(ring[i][0], roofY + 0.08, ring[i][1]);
+        deckCol.push(cDeckBase.r, cDeckBase.g, cDeckBase.b);
+      }
+      for (let i = 0; i < tris.length; i += 3) {
+        const ia = tris[i], ib = tris[i + 1], ic = tris[i + 2];
+        const ax = ring[ia][0], az = ring[ia][1];
+        const bx = ring[ib][0], bz = ring[ib][1];
+        const cx = ring[ic][0], cz = ring[ic][1];
+        if ((bx - ax) * (cz - az) - (bz - az) * (cx - ax) < 0) {
+          deckIdx.push(baseV + ia, baseV + ib, baseV + ic);
+        } else {
+          deckIdx.push(baseV + ia, baseV + ic, baseV + ib);
+        }
+      }
+      deckVOff += ring.length;
+
+      // 2. Tempered-Glass Rooftop Safety Balustrade (1.25m tall, inset 1.15m from outer parapet edge)
+      // Compute polygon winding to determine inward normal
+      let signedA = 0;
+      for (let i = 0; i < ring.length; i++) {
+        const [x0, z0] = ring[i];
+        const [x1, z1] = ring[(i + 1) % ring.length];
+        signedA += x0 * z1 - x1 * z0;
+      }
+      const inSign = signedA < 0 ? 1 : -1;
+
+      for (let i = 0; i < ring.length; i++) {
+        const a = ring[i];
+        const b = ring[(i + 1) % ring.length];
+        const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (len < 4.5) continue;
+        const etx = (b[0] - a[0]) / len;
+        const etz = (b[1] - a[1]) / len;
+        const inNx = -etz * inSign;
+        const inNz = etx * inSign;
+        const eYaw = Math.atan2(etz, etx);
+        const eFr: LocalFrame = {
+          cx: (a[0] + b[0]) * 0.5 + inNx * 0.95,
+          cy: roofY,
+          cz: (a[1] + b[1]) * 0.5 + inNz * 0.95,
+          cosY: Math.cos(eYaw),
+          sinY: Math.sin(eYaw),
+        };
+        const subSegs = Math.max(1, Math.ceil(len / 5.0));
+        const subLen = len / subSegs;
+        for (let si = 0; si < subSegs; si++) {
+          const lx = -len * 0.5 + (si + 0.5) * subLen;
+          const wx = eFr.cx + lx * eFr.cosY;
+          const wz = eFr.cz + lx * eFr.sinY;
+          if (!pointInRing(wx, wz, ring)) continue;
+          if (!isBoxClearOfTowers(wx, wz, 0.3, 0.3, eFr.cosY, eFr.sinY, taller, 2.2)) continue;
+          // Glass panel + slim dark steel top rail + vertical stanchion
+          this.pushBox(eFr, lx, 0.72, 0, Math.max(0.8, subLen - 0.14), 1.08, 0.06, colOf(cGlassRail), glassBuf, false);
+          this.pushBox(eFr, lx, 1.28, 0, subLen, 0.06, 0.09, colOf(cSteel), metalBuf, true);
+          this.pushBox(eFr, lx - subLen * 0.5, 0.66, 0, 0.08, 1.24, 0.08, colOf(cSteel), metalBuf, false);
+        }
+      }
+
+      // 3. Project podium bounds into oriented local coordinates for clean modular sky-garden layout!
+      let lMinX = Infinity, lMaxX = -Infinity, lMinZ = Infinity, lMaxZ = -Infinity;
+      for (const [rx, rz] of ring) {
+        const dx = rx - pod.b.cx;
+        const dz = rz - pod.b.cz;
+        const lx = dx * cosY + dz * sinY;
+        const lz = -dx * sinY + dz * cosY;
+        if (lx < lMinX) lMinX = lx;
+        if (lx > lMaxX) lMaxX = lx;
+        if (lz < lMinZ) lMinZ = lz;
+        if (lz > lMaxZ) lMaxZ = lz;
+      }
+
+      const toWorld = (lx: number, lz: number): [number, number] => [
+        pod.b.cx + lx * cosY - lz * sinY,
+        pod.b.cz + lx * sinY + lz * cosY,
+      ];
+
+      // Reserve slots cleanly in local podium coordinates so amenities never collide with each other or tower shafts!
+      const usedBoxes: Array<{ lx: number; lz: number; hw: number; hd: number }> = [];
+      const tryClaim = (lx: number, lz: number, hw: number, hd: number, edgeMargin = 1.65, towerSetback = 2.65): boolean => {
+        const [wx, wz] = toWorld(lx, lz);
+        if (!isBoxInsideRing(wx, wz, hw, hd, cosY, sinY, ring, edgeMargin)) return false;
+        if (!isBoxClearOfTowers(wx, wz, hw, hd, cosY, sinY, taller, towerSetback)) return false;
+        for (const u of usedBoxes) {
+          if (Math.abs(lx - u.lx) < hw + u.hw + 1.4 && Math.abs(lz - u.lz) < hd + u.hd + 1.4) {
+            return false;
+          }
+        }
+        usedBoxes.push({ lx, lz, hw, hd });
+        return true;
+      };
+
+      let podHasContent = false;
+      const isMega = pod.area >= 6000;
+      const isMedium = pod.area >= 2000;
+
+      // 4. Mega-Podium Signature Features: Mirror-Water Reflecting Pool & Kids' Pocket Playground!
+      if (isMega) {
+        let poolPlaced = false;
+        let pgPlaced = false;
+        const stepX = 14;
+        const stepZ = 14;
+        for (let lx = lMinX + 12; lx <= lMaxX - 12 && (!poolPlaced || !pgPlaced); lx += stepX) {
+          for (let lz = lMinZ + 12; lz <= lMaxZ - 12 && (!poolPlaced || !pgPlaced); lz += stepZ) {
+            const cDist = Math.hypot(lx - (lMinX + lMaxX) * 0.5, lz - (lMinZ + lMaxZ) * 0.5);
+            if (!poolPlaced && cDist < Math.max(lMaxX - lMinX, lMaxZ - lMinZ) * 0.36 && tryClaim(lx, lz, 6.2, 3.6, 2.2, 3.2)) {
+              poolPlaced = true;
+              podHasContent = true;
+              this.rooftopSkyGardenStats.rooftopPools++;
+              // Basalt coping rim + recessed mirror water + granite stepping stones + warm rim light
+              this.pushBox(fr, lx, 0.24, lz, 12.2, 0.34, 7.0, colOf(cPoolCoping), solidBuf, false);
+              this.pushBox(fr, lx, 0.38, lz, 10.9, 0.14, 5.7, colOf(cWater), waterBuf, false);
+              this.pushBox(fr, lx, 0.42, lz, 11.1, 0.06, 0.14, colOf(cWarmGlow), glowBuf, false);
+              for (const sx of [-3.2, -1.6, 0, 1.6, 3.2]) {
+                this.pushBox(fr, lx + sx, 0.40, lz, 0.95, 0.14, 0.78, colOf('#c2bdb3'), solidBuf, false);
+              }
+            } else if (!pgPlaced && tryClaim(lx, lz, 5.8, 4.6, 2.0, 3.0)) {
+              pgPlaced = true;
+              podHasContent = true;
+              this.rooftopSkyGardenStats.rooftopPlaygrounds++;
+              // Granite border + colorful EPDM rubber safety surfacing
+              this.pushBox(fr, lx, 0.16, lz, 11.4, 0.20, 9.0, colOf(cGraniteCurb), solidBuf, false);
+              this.pushBox(fr, lx, 0.21, lz, 10.8, 0.14, 8.4, colOf('#4382a3'), solidBuf, false);
+              this.pushBox(fr, lx - 0.8, 0.24, lz, 7.2, 0.12, 5.8, colOf('#be6640'), solidBuf, false);
+              // Mini playhouse tower + pitched roof + yellow slide + parent shade bench
+              for (const [px, pz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
+                this.pushBox(fr, lx - 1.2 + px * 0.85, 1.35, lz - 0.4 + pz * 0.85, 0.14, 2.2, 0.14, colOf('#8a5d3b'), solidBuf);
+              }
+              this.pushBox(fr, lx - 1.2, 1.28, lz - 0.4, 1.9, 0.16, 1.9, colOf('#a8764d'), solidBuf, true);
+              this.pushPyramidRoof(fr, lx - 1.2, 2.48, lz - 0.4, 2.5, 0.92, 2.5, colOf('#1f7a5c'), solidBuf);
+              this.pushTiltedBox(fr, lx - 1.2, 0.86, lz + 1.55, 0.72, 0.12, 2.1, 0.52, 0, colOf('#f0a208'), solidBuf, true);
+              // Parent cedar bench
+              this.pushBox(fr, lx + 3.2, 0.42, lz - 1.8, 0.75, 0.36, 2.8, colOf(cGraniteCurb), solidBuf);
+              this.pushBox(fr, lx + 3.2, 0.64, lz - 1.8, 0.80, 0.08, 2.9, colOf(cCedar), solidBuf);
+            }
+          }
+        }
+      }
+
+      // 5. Timber Sun-Decks & Modern Steel-and-Cedar Pergola Pavilions (podium >= 2,000 m²)
+      if (isMedium) {
+        const maxPergolas = isMega ? 3 : 1;
+        let pPlaced = 0;
+        const pStep = isMega ? 24 : 16;
+        for (let lx = lMinX + 9; lx <= lMaxX - 9 && pPlaced < maxPergolas; lx += pStep) {
+          for (let lz = lMinZ + 9; lz <= lMaxZ - 9 && pPlaced < maxPergolas; lz += pStep) {
+            if (!tryClaim(lx, lz, 4.2, 3.2, 2.0, 2.8)) continue;
+            pPlaced++;
+            podHasContent = true;
+            this.rooftopSkyGardenStats.rooftopPergolas++;
+            // Raised warm cedar deck
+            this.pushBox(fr, lx, 0.18, lz, 8.2, 0.24, 6.2, colOf(cCedar), solidBuf, false);
+            // 4 sleek charcoal steel columns + perimeter fascia
+            for (const [px, pz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
+              this.pushBox(fr, lx + px * 2.75, 1.65, lz + pz * 1.95, 0.18, 2.8, 0.18, colOf(cSteel), metalBuf);
+            }
+            this.pushBox(fr, lx, 3.10, lz, 6.1, 0.20, 4.5, colOf(cSteel), metalBuf, true);
+            // Slatted cedar overhead louvers + warm cove LED
+            for (let li = -3; li <= 3; li++) {
+              this.pushBox(fr, lx + li * 0.80, 3.16, lz, 0.14, 0.14, 4.1, colOf('#9a6b43'), solidBuf, true);
+            }
+            this.pushBox(fr, lx, 2.96, lz, 3.6, 0.08, 0.24, colOf(cWarmGlow), glowBuf, true);
+            // Wooden benches beneath pergola
+            this.pushBox(fr, lx, 0.56, lz - 1.2, 3.0, 0.44, 0.65, colOf('#7c5334'), solidBuf);
+            this.pushBox(fr, lx, 0.56, lz + 1.2, 3.0, 0.44, 0.65, colOf('#7c5334'), solidBuf);
+          }
+        }
+      }
+
+      // 6. Raised Granite-Curbed Lawn & Shrub Planters + Ornamental Rooftop Trees + Bollards!
+      const cellW = pod.area >= 4500 ? 11.5 : 9.2;
+      const cellD = pod.area >= 4500 ? 8.6 : 7.2;
+      let cellIdx = 0;
+
+      for (let lx = lMinX + cellW * 0.6; lx <= lMaxX - cellW * 0.6; lx += cellW + 3.2) {
+        for (let lz = lMinZ + cellD * 0.6; lz <= lMaxZ - cellD * 0.6; lz += cellD + 3.2) {
+          cellIdx++;
+          const hw = cellW * 0.46;
+          const hd = cellD * 0.46;
+          if (!tryClaim(lx, lz, hw, hd, 1.65, 2.65)) {
+            // Try a smaller pocket planter inside narrow terraces!
+            if (!tryClaim(lx, lz, 2.6, 2.2, 1.6, 2.65)) continue;
+            podHasContent = true;
+            const [wx, wz] = toWorld(lx, lz);
+            this.pushBox(fr, lx, 0.27, lz, 5.1, 0.40, 4.3, colOf(cGraniteCurb), solidBuf, false);
+            this.pushBox(fr, lx, 0.44, lz, 4.5, 0.14, 3.7, cLawnA, lawnBuf, false);
+            roofShrubs.push({
+              x: wx,
+              y: roofY + 0.46,
+              z: wz,
+              sx: 1.05,
+              sy: 0.72,
+              sz: 0.95,
+              yaw: hash1(pSeed + cellIdx * 17) * Math.PI * 2,
+              color: shrubColors[cellIdx % shrubColors.length],
+            });
+            continue;
+          }
+
+          podHasContent = true;
+          const hKey = pSeed * 59 + cellIdx * 31;
+          const pw = hw * 2;
+          const pd = hd * 2;
+
+          // Raised granite curbstone wall (`화강석 경계석`) + crisp sunlit emerald lawn bed
+          this.pushBox(fr, lx, 0.28, lz, pw, 0.42, pd, colOf(cGraniteCurb), solidBuf, false);
+          this.pushBox(fr, lx, 0.46, lz, pw - 0.56, 0.14, pd - 0.56, cellIdx % 2 === 0 ? cLawnA : cLawnB, lawnBuf, false);
+
+          // Ornamental landscape boulders nestled near lawn corners
+          if (hash1(hKey + 7) < 0.65) {
+            const [rx, rz] = toWorld(lx + (hash1(hKey + 11) - 0.5) * (pw - 2.6), lz + (hash1(hKey + 13) - 0.5) * (pd - 2.4));
+            roofBoulders.push({
+              x: rx,
+              y: roofY + 0.44,
+              z: rz,
+              sx: 0.65 + hash1(hKey + 17) * 0.45,
+              sy: 0.42 + hash1(hKey + 19) * 0.30,
+              sz: 0.58 + hash1(hKey + 23) * 0.40,
+              yaw: hash1(hKey + 29) * Math.PI * 2,
+              color: rockColors[cellIdx % rockColors.length],
+            });
+          }
+
+          // Layered evergreen & azalea shrub cluster inside planter
+          const shrubN = isMega ? 4 : 3;
+          for (let si = 0; si < shrubN; si++) {
+            const offX = (hash1(hKey + si * 41 + 3) - 0.5) * (pw - 2.2);
+            const offZ = (hash1(hKey + si * 43 + 5) - 0.5) * (pd - 2.2);
+            const [sx, sz] = toWorld(lx + offX, lz + offZ);
+            const sc = 0.72 + hash1(hKey + si * 47) * 0.45;
+            roofShrubs.push({
+              x: sx,
+              y: roofY + 0.46,
+              z: sz,
+              sx: sc * 1.15,
+              sy: sc * 0.72,
+              sz: sc * 1.05,
+              yaw: hash1(hKey + si * 53) * Math.PI * 2,
+              color: shrubColors[(cellIdx + si) % shrubColors.length],
+            });
+          }
+
+          // Realistic multi-branch rooftop ornamental tree (0.55–0.80× roof-garden height: 3.5–6.5m)
+          const tOffX = (hash1(hKey + 61) - 0.5) * Math.min(2.4, pw * 0.32);
+          const tOffZ = (hash1(hKey + 67) - 0.5) * Math.min(1.8, pd * 0.32);
+          const [tx, tz] = toWorld(lx + tOffX, lz + tOffZ);
+          if (isBoxClearOfTowers(tx, tz, 1.4, 1.4, cosY, sinY, taller, 2.65)) {
+            const sp = (cellIdx + pSeed) % 4; // 0=zelkova, 1=pine, 2=cherry, 3=maple
+            const tints = treeTints[sp];
+            roofTrees.push({
+              x: tx,
+              y: roofY + 0.46,
+              z: tz,
+              scale: 0.58 + hash1(hKey + 71) * 0.22,
+              yaw: hash1(hKey + 73) * Math.PI * 2,
+              species: sp,
+              tint: tints[cellIdx % tints.length],
+            });
+          }
+
+          // Warm 3000K garden bollard lamp along the promenade edge of every 2nd planter
+          if (cellIdx % 2 === 0) {
+            const [bx, bz] = toWorld(lx + hw + 0.55, lz - hd * 0.35);
+            if (pointInRing(bx, bz, ring) && isBoxClearOfTowers(bx, bz, 0.25, 0.25, cosY, sinY, taller, 2.0)) {
+              roofBollards.push({ x: bx, y: roofY + 0.10, z: bz });
+            }
+          }
+        }
+      }
+
+      if (podHasContent) {
+        this.rooftopSkyGardenStats.podiumsLandscaped++;
+      }
+    }
+
+    // --- Finalize Batched Rooftop Sky-Garden Meshes (minimal draw calls!) ---
+    if (deckIdx.length > 0) {
+      const dGeom = new THREE.BufferGeometry();
+      dGeom.setAttribute('position', new THREE.Float32BufferAttribute(deckPos, 3));
+      dGeom.setAttribute('color', new THREE.Float32BufferAttribute(deckCol, 3));
+      dGeom.setIndex(deckIdx);
+      dGeom.computeVertexNormals();
+      dGeom.computeBoundingSphere();
+
+      const dMat = new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: 0.82,
+        metalness: 0.03,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2,
+      });
+      // Modular warm travertine/sandstone rooftop designer tile + charcoal accent grid!
+      dMat.onBeforeCompile = (shader) => {
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vRoofDeckWorld;')
+          .replace(
+            '#include <worldpos_vertex>',
+            '#include <worldpos_vertex>\nvRoofDeckWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;'
+          );
+        shader.fragmentShader = shader.fragmentShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+            varying vec3 vRoofDeckWorld;
+            float rdHash(vec2 p) {
+              return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+            }`
+          )
+          .replace(
+            '#include <map_fragment>',
+            `#include <map_fragment>
+            float fade = 1.0 - smoothstep(45.0, 260.0, length(cameraPosition - vRoofDeckWorld));
+            vec3 tileSand = vec3(0.36, 0.31, 0.24);
+            vec3 tileStone = vec3(0.26, 0.245, 0.22);
+            vec3 tileSlate = vec3(0.10, 0.105, 0.115);
+            vec2 tc = vec2(vRoofDeckWorld.x / 0.85, vRoofDeckWorld.z / 0.45);
+            tc.x += mod(floor(tc.y), 2.0) * 0.5;
+            vec2 cid = floor(tc);
+            vec2 cuv = fract(tc);
+            vec3 col = rdHash(cid) < 0.60 ? tileSand : tileStone;
+            col += (rdHash(cid + 13.1) - 0.5) * 0.03;
+            vec2 blk = fract(vRoofDeckWorld.xz / 4.2);
+            float band = max(1.0 - smoothstep(0.0, 0.055, min(blk.x, 1.0 - blk.x)), 1.0 - smoothstep(0.0, 0.055, min(blk.y, 1.0 - blk.y)));
+            col = mix(col, tileSlate, band * 0.78);
+            if (fade > 0.01) {
+              float grout = max(1.0 - smoothstep(0.0, 0.05, min(cuv.x, 1.0 - cuv.x)), 1.0 - smoothstep(0.0, 0.07, min(cuv.y, 1.0 - cuv.y)));
+              col = mix(col, col * 0.60, grout * 0.68 * fade);
+            }
+            diffuseColor.rgb = clamp(mix(tileSand * 0.92, col, 0.35 + 0.65 * fade), 0.0, 1.0);`
+          );
+      };
+      const dMesh = new THREE.Mesh(dGeom, dMat);
+      dMesh.receiveShadow = true;
+      dMesh.name = 'PodiumRooftopDesignerDecks';
+      this.group.add(dMesh);
+    }
+
+    if (lawnBuf.idx.length > 0) {
+      const lMat = new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: 0.95,
+        metalness: 0.0,
+      });
+      lMat.onBeforeCompile = (shader) => {
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vRLawnW;')
+          .replace(
+            '#include <worldpos_vertex>',
+            '#include <worldpos_vertex>\nvRLawnW = (modelMatrix * vec4(transformed, 1.0)).xyz;'
+          );
+        shader.fragmentShader = shader.fragmentShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+            varying vec3 vRLawnW;
+            float rlHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }`
+          )
+          .replace(
+            '#include <map_fragment>',
+            `#include <map_fragment>
+            float fade = 1.0 - smoothstep(25.0, 160.0, length(cameraPosition - vRLawnW));
+            float m = sin(vRLawnW.x * 0.35 + cos(vRLawnW.z * 0.30)) * 0.5 + 0.5;
+            vec3 turf = mix(vec3(0.065, 0.145, 0.042), vec3(0.118, 0.232, 0.062), m);
+            if (fade > 0.01) turf += (rlHash(floor(vRLawnW.xz * 10.0)) - 0.5) * 0.028 * fade;
+            diffuseColor.rgb = clamp(mix(diffuseColor.rgb, turf, 0.72), 0.0, 1.0);`
+          );
+      };
+      this.group.add(this.finalizeBuf(lawnBuf, lMat, 'PodiumRooftopLawns', false));
+    }
+
+    if (solidBuf.idx.length > 0) {
+      this.group.add(
+        this.finalizeBuf(
+          solidBuf,
+          new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0.05 }),
+          'PodiumRooftopStructures',
+          true
+        )
+      );
+    }
+    if (metalBuf.idx.length > 0) {
+      this.group.add(
+        this.finalizeBuf(
+          metalBuf,
+          new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.34, metalness: 0.72 }),
+          'PodiumRooftopMetal',
+          true
+        )
+      );
+    }
+    if (glassBuf.idx.length > 0) {
+      this.group.add(
+        this.finalizeBuf(
+          glassBuf,
+          new THREE.MeshStandardMaterial({
+            vertexColors: true,
+            roughness: 0.12,
+            metalness: 0.45,
+            transparent: true,
+            opacity: 0.56,
+            side: THREE.DoubleSide,
+          }),
+          'PodiumRooftopGlassRails',
+          false
+        )
+      );
+    }
+    if (waterBuf.idx.length > 0) {
+      this.group.add(
+        this.finalizeBuf(waterBuf, this.createDanjiWaterMaterial(), 'PodiumRooftopPools', false)
+      );
+    }
+    if (glowBuf.idx.length > 0) {
+      if (!this.facilityGlowMat) {
+        this.facilityGlowMat = new THREE.MeshStandardMaterial({
+          vertexColors: true,
+          emissive: new THREE.Color(0xffcf80),
+          emissiveIntensity: 0.16,
+          roughness: 0.25,
+        });
+      }
+      this.group.add(this.finalizeBuf(glowBuf, this.facilityGlowMat, 'PodiumRooftopWarmGlow', false));
+    }
+
+    const dummy = new THREE.Object3D();
+
+    if (roofShrubs.length > 0) {
+      this.rooftopSkyGardenStats.rooftopShrubs = roofShrubs.length;
+      const shrubGeom = this.createMultiLobeShrubGeometry();
+      const shrubMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        vertexColors: true,
+        roughness: 0.92,
+        metalness: 0.0,
+        flatShading: true,
+      });
+      const inst = new THREE.InstancedMesh(shrubGeom, shrubMat, roofShrubs.length);
+      for (let i = 0; i < roofShrubs.length; i++) {
+        const s = roofShrubs[i];
+        dummy.position.set(s.x, s.y, s.z);
+        dummy.rotation.set(0, s.yaw, 0);
+        dummy.scale.set(s.sx, s.sy, s.sz);
+        dummy.updateMatrix();
+        inst.setMatrixAt(i, dummy.matrix);
+        inst.setColorAt(i, s.color);
+      }
+      inst.instanceMatrix.needsUpdate = true;
+      inst.instanceColor!.needsUpdate = true;
+      inst.castShadow = true;
+      inst.receiveShadow = true;
+      inst.name = 'PodiumRooftopShrubs';
+      this.group.add(inst);
+    }
+
+    if (roofBoulders.length > 0) {
+      const rockGeom = this.createFacetedBoulderGeometry();
+      const rockMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        vertexColors: true,
+        roughness: 0.86,
+        metalness: 0.04,
+        flatShading: true,
+      });
+      const inst = new THREE.InstancedMesh(rockGeom, rockMat, roofBoulders.length);
+      for (let i = 0; i < roofBoulders.length; i++) {
+        const r = roofBoulders[i];
+        dummy.position.set(r.x, r.y, r.z);
+        dummy.rotation.set(0, r.yaw, 0);
+        dummy.scale.set(r.sx, r.sy, r.sz);
+        dummy.updateMatrix();
+        inst.setMatrixAt(i, dummy.matrix);
+        inst.setColorAt(i, r.color);
+      }
+      inst.instanceMatrix.needsUpdate = true;
+      inst.instanceColor!.needsUpdate = true;
+      inst.receiveShadow = true;
+      inst.name = 'PodiumRooftopBoulders';
+      this.group.add(inst);
+    }
+
+    if (roofTrees.length > 0) {
+      this.rooftopSkyGardenStats.rooftopTrees = roofTrees.length;
+      const { trunkGeom, canopyGeom } = this.createRooftopTreeGeometries();
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4f3a2a, roughness: 0.94, metalness: 0.0 });
+      const canopyMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        vertexColors: true,
+        roughness: 0.88,
+        metalness: 0.0,
+        flatShading: true,
+      });
+      const tInst = new THREE.InstancedMesh(trunkGeom, trunkMat, roofTrees.length);
+      const cInst = new THREE.InstancedMesh(canopyGeom, canopyMat, roofTrees.length);
+      for (let i = 0; i < roofTrees.length; i++) {
+        const t = roofTrees[i];
+        dummy.position.set(t.x, t.y, t.z);
+        dummy.rotation.set(0, t.yaw, 0);
+        // Sculpted pines slightly wider & lower; zelkova/cherry/maple taller & fuller
+        const sy = t.species === 1 ? t.scale * 0.92 : t.scale * 1.06;
+        const sxz = t.species === 1 ? t.scale * 1.08 : t.scale * 1.0;
+        dummy.scale.set(sxz, sy, sxz);
+        dummy.updateMatrix();
+        tInst.setMatrixAt(i, dummy.matrix);
+        cInst.setMatrixAt(i, dummy.matrix);
+        cInst.setColorAt(i, t.tint);
+      }
+      tInst.instanceMatrix.needsUpdate = true;
+      cInst.instanceMatrix.needsUpdate = true;
+      cInst.instanceColor!.needsUpdate = true;
+      tInst.castShadow = true;
+      cInst.castShadow = true;
+      cInst.receiveShadow = true;
+      tInst.name = 'PodiumRooftopTreeTrunks';
+      cInst.name = 'PodiumRooftopTreeCanopies';
+      this.group.add(tInst, cInst);
+    }
+
+    if (roofBollards.length > 0) {
+      this.rooftopSkyGardenStats.rooftopBollards = roofBollards.length;
+      if (!this.bollardGlowMat) {
+        this.bollardGlowMat = new THREE.MeshStandardMaterial({
+          color: 0xffe8be,
+          emissive: new THREE.Color(0xffbd63),
+          emissiveIntensity: 0.08,
+        });
+      }
+      const postGeom = this.mergeSimpleGeoms([
+        { g: new THREE.CylinderGeometry(0.075, 0.09, 0.65, 6), ty: 0.325, tz: 0 },
+        { g: new THREE.CylinderGeometry(0.11, 0.11, 0.05, 6), ty: 0.90, tz: 0 },
+      ]);
+      const headGeom = new THREE.CylinderGeometry(0.07, 0.07, 0.22, 6);
+      headGeom.translate(0, 0.76, 0);
+      const bronzeMat = new THREE.MeshStandardMaterial({ color: 0x302e2c, metalness: 0.62, roughness: 0.42 });
+
+      const pInst = new THREE.InstancedMesh(postGeom, bronzeMat, roofBollards.length);
+      const hInst = new THREE.InstancedMesh(headGeom, this.bollardGlowMat, roofBollards.length);
+      for (let i = 0; i < roofBollards.length; i++) {
+        const b = roofBollards[i];
+        dummy.position.set(b.x, b.y, b.z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        pInst.setMatrixAt(i, dummy.matrix);
+        hInst.setMatrixAt(i, dummy.matrix);
+      }
+      pInst.instanceMatrix.needsUpdate = true;
+      hInst.instanceMatrix.needsUpdate = true;
+      pInst.name = 'PodiumRooftopBollardPosts';
+      hInst.name = 'PodiumRooftopBollardLanterns';
+      this.group.add(pInst, hInst);
+    }
+  }
+
+  /** Multi-forked woody trunk + dense layered organic foliage crown for rooftop sky-gardens (~7.2m at scale=1.0 -> 4.2–5.8m at 0.58–0.80×!) */
+  private createRooftopTreeGeometries(): {
+    trunkGeom: THREE.BufferGeometry;
+    canopyGeom: THREE.BufferGeometry;
+  } {
+    const trunkParts: Array<{ g: THREE.BufferGeometry; ty: number; tz: number }> = [];
+    const mainTrunk = new THREE.CylinderGeometry(0.14, 0.26, 3.0, 6);
+    trunkParts.push({ g: mainTrunk, ty: 1.45, tz: 0 });
+    const branchSpecs: Array<[number, number, number, number, number]> = [
+      [0.42, 0.15, 0.48, 2.8, 0.12],
+      [-0.38, -0.25, -0.52, 2.75, -0.18],
+      [0.18, -0.45, 0.36, 3.1, -0.28],
+      [-0.22, 0.38, -0.35, 3.05, 0.30],
+    ];
+    for (const [rx, rz, ox, oy, oz] of branchSpecs) {
+      const br = new THREE.CylinderGeometry(0.06, 0.12, 2.1, 5);
+      br.rotateZ(rz);
+      br.rotateX(rx);
+      br.translate(ox, 0, 0);
+      trunkParts.push({ g: br, ty: oy, tz: oz });
+    }
+    const trunkGeom = this.mergeSimpleGeoms(trunkParts);
+
+    // 14 overlapping irregular leaf-cluster rosettes with radial canopy normals & deep inner AO
+    const clusters: Array<[number, number, number, number, number, number]> = [
+      [0.0, 5.2, 0.0, 1.55, 1.05, 1.48],
+      [1.35, 4.45, 0.45, 1.15, 0.85, 1.12],
+      [-1.30, 4.35, 0.55, 1.18, 0.88, 1.10],
+      [0.55, 4.40, -1.25, 1.12, 0.84, 1.15],
+      [-0.65, 4.30, -1.20, 1.10, 0.82, 1.08],
+      [0.95, 5.55, 0.55, 1.02, 0.78, 0.98],
+      [-0.90, 5.50, -0.45, 1.05, 0.80, 1.02],
+      [0.25, 5.95, 0.15, 0.95, 0.74, 0.92],
+      [-0.35, 3.85, 0.85, 0.96, 0.72, 0.95],
+      [0.85, 3.80, -0.65, 0.95, 0.70, 0.92],
+      [-1.15, 3.95, -0.35, 0.88, 0.68, 0.90],
+      [0.10, 4.25, 1.38, 1.05, 0.78, 0.98],
+      [1.45, 4.10, -0.25, 0.92, 0.70, 0.88],
+      [-0.20, 5.15, 1.05, 0.95, 0.74, 0.92],
+    ];
+    const base = new THREE.IcosahedronGeometry(1, 0);
+    const bPos = base.attributes.position as THREE.BufferAttribute;
+    const pos: number[] = [];
+    const norm: number[] = [];
+    const col: number[] = [];
+    const idx: number[] = [];
+    let vOff = 0;
+
+    for (let ci = 0; ci < clusters.length; ci++) {
+      const [ox, oy, oz, rx, ry, rz] = clusters[ci];
+      for (let i = 0; i < bPos.count; i++) {
+        const vx = bPos.getX(i), vy = bPos.getY(i), vz = bPos.getZ(i);
+        const n = 0.80 + 0.36 * hash1(ci * 97 + i * 29);
+        const px = ox + vx * rx * n;
+        const py = oy + vy * ry * n;
+        const pz = oz + vz * rz * n;
+        pos.push(px, py, pz);
+        const nx = px, ny = py - 3.6, nz = pz;
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        norm.push(nx / nl, ny / nl, nz / nl);
+        const ao = THREE.MathUtils.clamp(0.45 + (py - 3.2) * 0.24, 0.42, 1.12);
+        col.push(ao, ao, ao);
+      }
+      if (base.index) {
+        const arr = base.index.array;
+        for (let i = 0; i < arr.length; i++) idx.push(vOff + arr[i]);
+      } else {
+        for (let i = 0; i < bPos.count; i++) idx.push(vOff + i);
+      }
+      vOff += bPos.count;
+    }
+    base.dispose();
+
+    const canopyGeom = new THREE.BufferGeometry();
+    canopyGeom.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    canopyGeom.setAttribute('normal', new THREE.Float32BufferAttribute(norm, 3));
+    canopyGeom.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    canopyGeom.setIndex(idx);
+    canopyGeom.computeBoundingSphere();
+    return { trunkGeom, canopyGeom };
   }
 }

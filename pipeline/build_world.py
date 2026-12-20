@@ -2628,17 +2628,105 @@ def solve_road_pt_ys(
         is_chi = bool(chidong_prep is not None and chidong_prep.intersects(ln_b))
         _linearize_bridge(i, 0.018 if is_chi else 0.022)
 
-    # Round 20 Task B: Level twin 11자상가 치동천 bridges (동탄순환대로 SB & NB near 2465,-450) strictly flush!
-    _sh_chi_br = [
-        i for i in bridge_idxs
-        if "동탄순환대로" in (roads_out[i].get("name") or "")
-        and 2430.0 <= LineString(roads_out[i]["pts"]).centroid.x <= 2500.0
-        and -490.0 <= LineString(roads_out[i]["pts"]).centroid.y <= -415.0
-    ]
-    if len(_sh_chi_br) >= 2:
-        _flat_y = float(np.mean([v for bi in _sh_chi_br for v in (pt_ys_all[bi][0], pt_ys_all[bi][-1])]))
-        for bi in _sh_chi_br:
-            pt_ys_all[bi] = [_flat_y for _ in pt_ys_all[bi]]
+    # Round 21: ONE single unified tabletop elevation (36.50m) across 치동천5교 twin bridges +
+    # 치동천5교교차로 4-way box + SW/NE right-turn slip lanes (0.000m shared-endpoint steps!)
+    CHI5_Y = 36.50
+    _chi5_locked: set[tuple[int, int]] = set()
+    for i in veh_l0_idxs:
+        pts_i = roads_out[i]["pts"]
+        ys_i = pt_ys_all[i]
+        changed_i = False
+        for k, (px_k, pz_k) in enumerate(pts_i):
+            if 2440.0 <= px_k <= 2555.0 and -480.0 <= pz_k <= -340.0:
+                ys_i[k] = CHI5_Y
+                _chi5_locked.add((i, k))
+                changed_i = True
+        if changed_i:
+            # Make sure all interior bridge vertices on 치동천5교 are dead-flat 36.50m
+            if roads_out[i].get("isBridge"):
+                pt_ys_all[i] = [CHI5_Y for _ in pts_i]
+                for k in range(len(pts_i)):
+                    _chi5_locked.add((i, k))
+    # Propagate 36.50m cleanly onto ALL connected outward legs (0.000m step at every shared endpoint inside r=155m!)
+    _chi5_node_targets: dict[tuple[int, int], float] = {}
+    for i in veh_l0_idxs:
+        pts_i = roads_out[i]["pts"]
+        for k in (0, len(pts_i) - 1):
+            if (i, k) in _chi5_locked:
+                kb = (int(round(pts_i[k][0] / 1.8)), int(round(pts_i[k][1] / 1.8)))
+                _chi5_node_targets[kb] = CHI5_Y
+    for i in veh_l0_idxs:
+        pts_i = roads_out[i]["pts"]
+        n_i = len(pts_i)
+        ys_i = pt_ys_all[i]
+        d0 = d1 = 0.0
+        for is_s, k in ((True, 0), (False, n_i - 1)):
+            if (i, k) in _chi5_locked:
+                continue
+            ep = pts_i[k]
+            if math.hypot(ep[0] - 2498.0, ep[1] + 385.0) > 155.0:
+                continue
+            kx, kz = int(round(ep[0] / 1.8)), int(round(ep[1] / 1.8))
+            hit_t = None
+            for dxk in (-1, 0, 1):
+                for dzk in (-1, 0, 1):
+                    if (kx + dxk, kz + dzk) in _chi5_node_targets:
+                        hit_t = _chi5_node_targets[(kx + dxk, kz + dzk)]
+                        break
+                if hit_t is not None:
+                    break
+            if hit_t is not None:
+                if is_s:
+                    d0 = hit_t - ys_i[0]
+                else:
+                    d1 = hit_t - ys_i[-1]
+        if abs(d0) > 1e-6 or abs(d1) > 1e-6:
+            cum = [0.0]
+            for k in range(1, n_i):
+                cum.append(cum[-1] + math.hypot(pts_i[k][0] - pts_i[k - 1][0], pts_i[k][1] - pts_i[k - 1][1]))
+            tot_l = max(1e-3, cum[-1])
+            for k in range(n_i):
+                if (i, k) not in _chi5_locked:
+                    ys_i[k] = ys_i[k] + d0 * (1.0 - cum[k] / tot_l) + d1 * (cum[k] / tot_l)
+    # Smooth any short-stub transition right outside the locked 36.50m box so outward legs ramp gently!
+    for _sf in range(6):
+        for i in veh_l0_idxs:
+            if roads_out[i].get("isBridge"):
+                continue
+            pts_i = roads_out[i]["pts"]
+            if not any(math.hypot(p[0] - 2498.0, p[1] + 385.0) <= 185.0 for p in pts_i):
+                continue
+            ys_i = pt_ys_all[i]
+            for k in range(1, len(pts_i)):
+                sl = max(0.5, math.hypot(pts_i[k][0] - pts_i[k - 1][0], pts_i[k][1] - pts_i[k - 1][1]))
+                max_dh = 0.025 * sl
+                diff = ys_i[k] - ys_i[k - 1]
+                if abs(diff) > max_dh:
+                    lk0 = (i, k - 1) in _chi5_locked
+                    lk1 = (i, k) in _chi5_locked
+                    if lk0 and not lk1:
+                        ys_i[k] = ys_i[k - 1] + max_dh * (1.0 if diff > 0 else -1.0)
+                    elif lk1 and not lk0:
+                        ys_i[k - 1] = ys_i[k] - max_dh * (1.0 if diff > 0 else -1.0)
+                    elif not lk0 and not lk1:
+                        adj = 0.5 * (abs(diff) - max_dh) * (1.0 if diff > 0 else -1.0)
+                        ys_i[k - 1] += adj
+                        ys_i[k] -= adj
+        # Re-snap shared endpoints within r=155m to exact mean (keeping _chi5_locked strictly 36.50m!)
+        _ep_tmp: dict[tuple[int, int], list[tuple[int, int]]] = {}
+        for i in veh_l0_idxs:
+            pts_i = roads_out[i]["pts"]
+            for k in (0, len(pts_i) - 1):
+                px_k, pz_k = pts_i[k]
+                if math.hypot(px_k - 2498.0, pz_k + 385.0) <= 155.0:
+                    _ep_tmp.setdefault((int(round(px_k / 1.5)), int(round(pz_k / 1.5))), []).append((i, k))
+        for items in _ep_tmp.values():
+            if len(items) < 2:
+                continue
+            has_lk = any((i, k) in _chi5_locked for i, k in items)
+            tgt_y = CHI5_Y if has_lk else float(np.mean([pt_ys_all[i][k] for i, k in items]))
+            for i, k in items:
+                pt_ys_all[i][k] = tgt_y
 
     # Also protect ground edges near water in Pass 6 sync (dist <= 6.0m locked so carved waterbeds never rise!)
 
@@ -3471,6 +3559,20 @@ def main() -> None:
                         lanes = 6
                         seg_ow_w = 13.6
                         seg_ow_l = 4
+                # Round 21: Upgrade 동탄순환대로 (excl ~길) to primary 3+3 (왕복 6차선, 10.5m)
+                # matching 동탄치동천로 (primary, 11.0m) identically at 치동천5교교차로!
+                elif "동탄순환대로" in nm and "길" not in nm and seg_cls != "footway" and seg_cls in ("tertiary", "secondary"):
+                    seg_cls = "primary"
+                    if is_oneway:
+                        w = 10.5
+                        lanes = 3
+                        seg_ow_w = 10.5
+                        seg_ow_l = 3
+                    else:
+                        w = 21.0
+                        lanes = 6
+                        seg_ow_w = 10.5
+                        seg_ow_l = 3
                 if is_lk and seg_cls in ("motorway", "trunk", "primary"):
                     # Interchange ramps are clean 1-2 lane curved flyovers rather than 6-lane mainlines
                     w = min(w, 8.8 if seg_cls == "motorway" else 7.8)
@@ -6796,9 +6898,20 @@ def main() -> None:
             if _is_2204 or _is_2205 or _is_2223:
                 r20_jct_deleted += 1
                 continue
-            # Corner slip ramps [2201] c=(2458.3,-398.0) & [2220] c=(2549.2,-366.3) primary -> tertiary
-            if _rr["cls"] == "primary" and (math.hypot(_cx - 2458.3, _cz + 398.0) < 10.0 or math.hypot(_cx - 2549.2, _cz + 366.3) < 10.0):
+            # Round 21: Corner right-turn slip lanes [2201] SW & [2218] NE -> flush 1-lane 4.5m bypass pockets!
+            if math.hypot(_cx - 2458.3, _cz + 398.0) < 12.0 or (
+                math.hypot(_p0[0] - 2541.5, _p0[1] + 340.8) < 8.0 and math.hypot(_pN[0] - 2567.0, _pN[1] + 384.5) < 8.0
+            ):
                 _rr["cls"] = "tertiary"
+                _rr["width"] = 4.5
+                _rr["lanes"] = 1
+                _rr["isOneWay"] = True
+                r20_jct_reclassed += 1
+            elif _rr["cls"] == "primary" and math.hypot(_cx - 2549.2, _cz + 366.3) < 10.0:
+                _rr["cls"] = "tertiary"
+                _rr["width"] = 4.5
+                _rr["lanes"] = 1
+                _rr["isOneWay"] = True
                 r20_jct_reclassed += 1
         _keep_r.append(_rr)
         _keep_ow.append(_ow)
@@ -7155,6 +7268,82 @@ def main() -> None:
         f"max_bulge={r20_dj_stats['maxBulgeBefore']:.2f}m -> {r20_dj_stats['maxBulgeAfter']:.2f}m | "
         f"시범호반/호반써밋={r20_dj_stats['hobanBefore']:.2f}m -> {r20_dj_stats['hobanAfter']:.2f}m"
     )
+
+    # Round 21: Restore flat earth plateau (36.05m) strictly east of 치동천 under 치동천5교교차로
+    # (x=2462..2555, z=-416..-342, >=10m clear of water!) + raise citywide cratered >=3-way intersections!
+    _r21_arr = dem["_array"]
+    _r21_rows, _r21_cols = _r21_arr.shape
+    _r21_xs, _r21_zs = dem["_xs"], dem["_zs"]
+    _r21_dx = (dem["maxX"] - dem["minX"]) / (_r21_cols - 1)
+    _r21_dz = (dem["maxZ"] - dem["minZ"]) / (_r21_rows - 1)
+    _r21_w_dist_lock = np.zeros((_r21_rows, _r21_cols), dtype=bool)
+    for _wi in water_items:
+        _wp = _wi["poly"]
+        _mnx, _mnz, _mxx, _mxz = _wp.bounds
+        _c0 = max(0, int(math.floor((_mnx - 10.0 - dem["minX"]) / _r21_dx)))
+        _c1 = min(_r21_cols, int(math.ceil((_mxx + 10.0 - dem["minX"]) / _r21_dx)) + 1)
+        _r0 = max(0, int(math.floor((_mnz - 10.0 - dem["minZ"]) / _r21_dz)))
+        _r1 = min(_r21_rows, int(math.ceil((_mxz + 10.0 - dem["minZ"]) / _r21_dz)) + 1)
+        if _c1 > _c0 and _r1 > _r0:
+            _xx, _zz = np.meshgrid(_r21_xs[_c0:_c1], _r21_zs[_r0:_r1])
+            _r21_w_dist_lock[_r0:_r1, _c0:_c1] |= (shapely.distance(shapely.points(_xx, _zz), _wp) < 10.0)
+
+    # 1) 치동천5교교차로 exact plateau box (2462..2555, -416..-342) -> 36.05m (smooth 10m fade outward!)
+    _p_box = box(2462.0, -416.0, 2555.0, -342.0)
+    _c0 = max(0, int(math.floor((2450.0 - dem["minX"]) / _r21_dx)))
+    _c1 = min(_r21_cols, int(math.ceil((2567.0 - dem["minX"]) / _r21_dx)) + 1)
+    _r0 = max(0, int(math.floor((-428.0 - dem["minZ"]) / _r21_dz)))
+    _r1 = min(_r21_rows, int(math.ceil((-330.0 - dem["minZ"]) / _r21_dz)) + 1)
+    if _c1 > _c0 and _r1 > _r0:
+        _xx, _zz = np.meshgrid(_r21_xs[_c0:_c1], _r21_zs[_r0:_r1])
+        _d_pb = shapely.distance(shapely.points(_xx, _zz), _p_box).astype(np.float32)
+        _t_pb = np.clip(_d_pb / 10.0, 0.0, 1.0)
+        _bl_pb = (1.0 - (3.0 * _t_pb * _t_pb - 2.0 * _t_pb * _t_pb * _t_pb))
+        _bl_pb[_r21_w_dist_lock[_r0:_r1, _c0:_c1]] = 0.0
+        _act_pb = _bl_pb > 0.01
+        if np.any(_act_pb):
+            _sub = _r21_arr[_r0:_r1, _c0:_c1]
+            _sub[_act_pb] = _sub[_act_pb] * (1.0 - _bl_pb[_act_pb]) + 36.05 * _bl_pb[_act_pb]
+
+    # 2) Citywide cratered >=3-way intersections (roadY - terrain > 0.75m, strictly >=10m clear of water!)
+    _r21_node_b: dict[tuple[int, int], list[tuple[int, int]]] = {}
+    for _ri, _rr in enumerate(roads_out):
+        if _rr.get("isTunnel") or _rr.get("isBridge") or (_rr.get("layer") or 0) != 0 or _rr["cls"] == "footway" or len(_rr["pts"]) < 2:
+            continue
+        for _k in (0, -1):
+            _p = _rr["pts"][_k]
+            _r21_node_b.setdefault((int(round(_p[0] / 1.5)), int(round(_p[1] / 1.5))), []).append((_ri, _k))
+    _r21_craters_fixed = 0
+    for _items in _r21_node_b.values():
+        if len(_items) < 3:
+            continue
+        _px, _pz = roads_out[_items[0][0]]["pts"][_items[0][1]]
+        _ry = max(roads_out[_ri]["ptYs"][_k] for _ri, _k in _items)
+        _ty = sample_dem_bary(dem, _r21_arr, _px, _pz)
+        if _ry - _ty <= 0.75:
+            continue
+        if not water_union.is_empty and Point(_px, _pz).distance(water_union) < 10.0:
+            continue
+        _tgt_y = _ry - 0.35
+        _c0 = max(0, int(math.floor((_px - 28.0 - dem["minX"]) / _r21_dx)))
+        _c1 = min(_r21_cols, int(math.ceil((_px + 28.0 - dem["minX"]) / _r21_dx)) + 1)
+        _r0 = max(0, int(math.floor((_pz - 28.0 - dem["minZ"]) / _r21_dz)))
+        _r1 = min(_r21_rows, int(math.ceil((_pz + 28.0 - dem["minZ"]) / _r21_dz)) + 1)
+        if _c1 <= _c0 or _r1 <= _r0:
+            continue
+        _xx, _zz = np.meshgrid(_r21_xs[_c0:_c1], _r21_zs[_r0:_r1])
+        _d = np.hypot(_xx - _px, _zz - _pz).astype(np.float32)
+        _t = np.clip((_d - 14.0) / 14.0, 0.0, 1.0)
+        _bl = (1.0 - (3.0 * _t * _t - 2.0 * _t * _t * _t))
+        _bl[_r21_w_dist_lock[_r0:_r1, _c0:_c1]] = 0.0
+        _act = _bl > 0.01
+        if np.any(_act):
+            _sub = _r21_arr[_r0:_r1, _c0:_c1]
+            _lifted = _sub[_act] * (1.0 - _bl[_act]) + _tgt_y * _bl[_act]
+            _sub[_act] = np.maximum(_sub[_act], _lifted)
+            _r21_craters_fixed += 1
+    dem["_array"] = _r21_arr
+    print(f"      Round 21 plateau fix: 치동천5교교차로=36.05m (roads=36.50m) | citywide cratered nodes lifted={_r21_craters_fixed}")
 
     # Run Dense 3m Barycentric Water-Bed Deepening -> Exact Barycentric Road Corridor Clearance (respecting water_ceil_grid!)
     # Guarantees BOTH road_pokes_rem == 0 AND water_bed_pokes == 0 simultaneously!
@@ -9004,11 +9193,42 @@ def main() -> None:
         _lm("sinjugeo", "신주거문화타운", "신동 · 왕배산·신리천", 37.1855, 127.1365, -1.1),
     ]
 
+    # Round 21 HARD ASSERTIONS: 치동천5교 + 치동천5교교차로 (0.000m steps, flat box, no crater!)
+    # Run BEFORE dem.pop("_array") so sample_dem works cleanly!
+    _c5_box_ys = []
+    _c5_box_gaps = []
+    _c5_ep_b: dict[tuple[int, int], list[float]] = {}
+    for _rr in roads_out:
+        if _rr.get("isTunnel") or _rr["cls"] == "footway":
+            continue
+        _pts_c = _rr["pts"]
+        _ys_c = _rr["ptYs"]
+        for _k in range(len(_pts_c)):
+            _px, _pz = _pts_c[_k]
+            if 2480.0 <= _px <= 2530.0 and -405.0 <= _pz <= -365.0:
+                _c5_box_ys.append(_ys_c[_k])
+                if water_union.is_empty or Point(_px, _pz).distance(water_union) >= 10.0:
+                    _c5_box_gaps.append(_ys_c[_k] - sample_dem(dem, _px, _pz))
+        for _k in (0, -1):
+            _px, _pz = _pts_c[_k]
+            if math.hypot(_px - 2498.0, _pz + 385.0) <= 150.0:
+                _c5_ep_b.setdefault((int(round(_px / 1.5)), int(round(_pz / 1.5))), []).append(_ys_c[_k])
+    _c5_max_step = max((max(_vs) - min(_vs) for _vs in _c5_ep_b.values() if len(_vs) >= 2), default=0.0)
+    _c5_box_spread = (max(_c5_box_ys) - min(_c5_box_ys)) if _c5_box_ys else 0.0
+    _c5_max_gap = max(_c5_box_gaps) if _c5_box_gaps else 0.0
+    print(
+        f"      Round 21 치동천5교교차로 audit: max_shared_ep_step={_c5_max_step:.4f}m | "
+        f"box_Y_spread={_c5_box_spread:.4f}m | max(roadY-terrain)={_c5_max_gap:.3f}m"
+    )
+    assert _c5_max_step <= 0.005, f"FATAL: 치동천5교 shared-endpoint step {_c5_max_step:.4f}m > 0.005m!"
+    assert _c5_box_spread <= 0.05, f"FATAL: 치동천5교교차로 Y spread {_c5_box_spread:.4f}m > 0.05m!"
+    assert _c5_max_gap <= 0.55, f"FATAL: 치동천5교교차로 crater gap {_c5_max_gap:.3f}m > 0.55m!"
+
     for priv_key in ("_source", "_array", "_pre_array", "_xs", "_zs", "_dev_mask", "_stream_profiles"):
         dem.pop(priv_key, None)
 
     dataset = {
-        "version": 20,
+        "version": 21,
         "originWgs84": [ORIGIN_LAT, ORIGIN_LON],
         "epsg": "EPSG:5179",
         "chunkSize": CHUNK_SIZE,

@@ -627,6 +627,37 @@ export class DongtanTramSystem {
         const bedHalfW0 = hs0 + RAIL_HALF_GAUGE + 0.72;
         const bedHalfW1 = hs1 + RAIL_HALF_GAUGE + 0.72;
         const avgBedHalfW = (bedHalfW0 + bedHalfW1) * 0.5;
+        const midX = (p0.x + p1.x) * 0.5;
+        const midY = (p0.y + p1.y) * 0.5;
+        const midZ = (p0.z + p1.z) * 0.5;
+        const inCrossStreet = Boolean(
+          this.roadsAndWater?.isAtGradeCrossStreet(midX, midZ, tx0, tz0, midY, 3.0)
+        );
+
+        if (inCrossStreet) {
+          // Flush embedded streetcar rails (노면 매립 궤도) across intersecting car lanes — ZERO raised grass bed, curbs, or bridge walls!
+          const flushCol = new THREE.Color('#2c3036');
+          for (const trackSide of [-1, 1]) {
+            const tcOff0 = trackSide * hs0;
+            const tcOff1 = trackSide * hs1;
+            curbBuilder.addSegmentPrism(
+              p0.x + nx0 * tcOff0, p0.z + nz0 * tcOff0, p0.y - 0.04, p0.y + 0.015, nx0, nz0,
+              p1.x + nx1 * tcOff1, p1.z + nz1 * tcOff1, p1.y - 0.04, p1.y + 0.015, nx1, nz1,
+              RAIL_HALF_GAUGE + 0.16, flushCol
+            );
+            for (const rSide of [-1, 1]) {
+              const rOff0 = tcOff0 + rSide * RAIL_HALF_GAUGE;
+              const rOff1 = tcOff1 + rSide * RAIL_HALF_GAUGE;
+              railBuilder.addSegmentPrism(
+                p0.x + nx0 * rOff0, p0.z + nz0 * rOff0, p0.y + 0.01, p0.y + 0.055, nx0, nz0,
+                p1.x + nx1 * rOff1, p1.z + nz1 * rOff1, p1.y + 0.01, p1.y + 0.055, nx1, nz1,
+                0.045, railSteel
+              );
+            }
+          }
+          continue;
+        }
+
         grassTrackBuilder.addSegmentPrism(
           p0.x, p0.z, p0.y - 0.14, p0.y + 0.02, nx0, nz0,
           p1.x, p1.z, p1.y - 0.14, p1.y + 0.02, nx1, nz1,
