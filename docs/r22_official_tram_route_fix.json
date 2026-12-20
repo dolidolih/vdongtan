@@ -1,8 +1,8 @@
 {
   "meta": {
-    "round": 24,
+    "round": 25,
     "worldSource": "public/world/dongtan2_world.json (v21)",
-    "reason": "Round 24 station cleanup: removed off-map Dongtan 1 stations 104 (석우동·한림대병원) and 105 (예당마을 푸르지오, Dongtan 1), keeping Line 1 track running cleanly west past 동탄역 푸르지오 to x=-120; positioned 106 한미약품·치동중 right beside 치동중·고/한미약품/동탄역 푸르지오 at z=-920 on true 동탄기흥로 centerline."
+    "reason": "Round 25: moved 106 한미약품·치동중 from 동탄기흥로 onto official 동탄순환대로 centerline (595.0, -1036.x) directly north of 치동중학교, east of 동탄역 푸르지오, and ~101m west of 한미약품 사거리."
   },
   "forbiddenZoneCleared": {
     "description": "Gyeongbu Expressway surface crossing east of 동탄기흥로 (z=-1150..-850, x=720..1180)",
@@ -1117,16 +1117,16 @@
       "line": 1,
       "nameKo": "한미약품·치동중",
       "nameEn": "Hanmi Pharm / Chidong MS",
-      "x": 696.65,
-      "z": -919.99,
-      "yaw": -0.0105,
-      "chainageM": 925.2,
-      "snapDistM": 0.65,
-      "medianGapM": 6.36,
+      "x": 595.0,
+      "z": -1036.04,
+      "yaw": 1.5628,
+      "chainageM": 715.0,
+      "snapDistM": 0.04,
+      "medianGapM": 3.2,
       "platformType": "staggered_side",
       "layout": "staggered_side",
       "isTransfer": false,
-      "notes": "화성시 영천동 805 일대 · 한미약품 연구센터(859.8,-1066.0)·치동중/고·동탄역 푸르지오 인근 동탄기흥로 중앙"
+      "notes": "화성시 영천동 805 일대 · 동탄순환대로 중앙 (동탄역 푸르지오 동북측 · 치동중/고 바로 북측 · 한미약품 사거리 서측 ~101m)"
     },
     {
       "code": "107",
