@@ -101,6 +101,276 @@ function minDistToRing(px: number, pz: number, ring: [number, number][]): number
   return Math.sqrt(minSq);
 }
 
+function minDistToPolygonRings(px: number, pz: number, rings: [number, number][][]): number {
+  let minD = Infinity;
+  for (let r = 0; r < rings.length; r++) {
+    const d = minDistToRing(px, pz, rings[r]);
+    if (d < minD) minD = d;
+  }
+  return minD;
+}
+
+/**
+ * Pure-TS Bowyer-Watson Delaunay triangulation on 2D [x, z] points.
+ * Returns flat triangle index triples [a, b, c, ...].
+ */
+function bowyerWatsonDelaunay(pts: [number, number][]): number[] {
+  const n = pts.length;
+  if (n < 3) return [];
+
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (let i = 0; i < n; i++) {
+    const x = pts[i][0], z = pts[i][1];
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (z < minZ) minZ = z;
+    if (z > maxZ) maxZ = z;
+  }
+  const dx = maxX - minX;
+  const dz = maxZ - minZ;
+  const dmax = Math.max(dx, dz, 1.0);
+  const midX = (minX + maxX) * 0.5;
+  const midZ = (minZ + maxZ) * 0.5;
+
+  // Super-triangle vertices appended after real points
+  const all: [number, number][] = pts.slice();
+  const s0 = n, s1 = n + 1, s2 = n + 2;
+  all.push(
+    [midX - 20 * dmax, midZ - dmax],
+    [midX, midZ + 20 * dmax],
+    [midX + 20 * dmax, midZ - dmax]
+  );
+
+  interface DTri {
+    a: number;
+    b: number;
+    c: number;
+    cx: number;
+    cz: number;
+    r2: number;
+  }
+
+  const makeTri = (a: number, b: number, c: number): DTri | null => {
+    const ax = all[a][0], az = all[a][1];
+    const bx = all[b][0], bz = all[b][1];
+    const cx = all[c][0], cz = all[c][1];
+    const d = 2 * (ax * (bz - cz) + bx * (cz - az) + cx * (az - bz));
+    if (Math.abs(d) < 1e-10) return null;
+    const a2 = ax * ax + az * az;
+    const b2 = bx * bx + bz * bz;
+    const c2 = cx * cx + cz * cz;
+    const ux = (a2 * (bz - cz) + b2 * (cz - az) + c2 * (az - bz)) / d;
+    const uz = (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / d;
+    const r2 = (ax - ux) * (ax - ux) + (az - uz) * (az - uz);
+    return { a, b, c, cx: ux, cz: uz, r2 };
+  };
+
+  const root = makeTri(s0, s1, s2);
+  if (!root) return [];
+  let triangles: DTri[] = [root];
+
+  for (let p = 0; p < n; p++) {
+    const px = all[p][0], pz = all[p][1];
+    const bad: DTri[] = [];
+    const nextTris: DTri[] = [];
+
+    for (let ti = 0; ti < triangles.length; ti++) {
+      const t = triangles[ti];
+      const ex = px - t.cx;
+      const ez = pz - t.cz;
+      if (ex * ex + ez * ez <= t.r2 + 1e-9) {
+        bad.push(t);
+      } else {
+        nextTris.push(t);
+      }
+    }
+
+    // Extract boundary polygon edges of the cavity (edges occurring exactly once)
+    const edgeCount = new Map<string, [number, number, number]>();
+    const addEdge = (u: number, v: number) => {
+      const key = u < v ? `${u}_${v}` : `${v}_${u}`;
+      const prev = edgeCount.get(key);
+      if (prev) prev[2]++;
+      else edgeCount.set(key, [u, v, 1]);
+    };
+
+    for (let bi = 0; bi < bad.length; bi++) {
+      const t = bad[bi];
+      addEdge(t.a, t.b);
+      addEdge(t.b, t.c);
+      addEdge(t.c, t.a);
+    }
+
+    edgeCount.forEach((e) => {
+      if (e[2] === 1) {
+        const nt = makeTri(e[0], e[1], p);
+        if (nt) nextTris.push(nt);
+      }
+    });
+
+    triangles = nextTris;
+  }
+
+  const out: number[] = [];
+  for (let ti = 0; ti < triangles.length; ti++) {
+    const t = triangles[ti];
+    if (t.a >= n || t.b >= n || t.c >= n) continue;
+    out.push(t.a, t.b, t.c);
+  }
+  return out;
+}
+
+/**
+ * Triangulates a polygon (with optional holes) using boundary edge subdivision + interior
+ * Steiner grid + Bowyer-Watson Delaunay so every triangle tightly conforms to the DEM terrain.
+ * Falls back cleanly to `earcut` when no interior Steiner points exist or coverage is incomplete.
+ */
+function triangulateTerrainConformingPolygon(
+  rings: [number, number][][],
+  maxEdgeStep: number,
+  steinerStep: number
+): { pts: [number, number][]; tris: number[] } {
+  const flatCoords: number[] = [];
+  const holeIndices: number[] = [];
+  const boundaryPts: [number, number][] = [];
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+
+  for (let r = 0; r < rings.length; r++) {
+    const ring = rings[r];
+    if (ring.length < 3) continue;
+    if (r > 0) holeIndices.push(flatCoords.length / 2);
+    for (let i = 0; i < ring.length; i++) {
+      const p0 = ring[i];
+      const p1 = ring[(i + 1) % ring.length];
+      if (r === 0) {
+        if (p0[0] < minX) minX = p0[0];
+        if (p0[0] > maxX) maxX = p0[0];
+        if (p0[1] < minZ) minZ = p0[1];
+        if (p0[1] > maxZ) maxZ = p0[1];
+      }
+      const d = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+      const steps = Math.max(1, Math.min(12, Math.ceil(d / maxEdgeStep)));
+      for (let s = 0; s < steps; s++) {
+        const t = s / steps;
+        const px = p0[0] + (p1[0] - p0[0]) * t;
+        const pz = p0[1] + (p1[1] - p0[1]) * t;
+        flatCoords.push(px, pz);
+        boundaryPts.push([px, pz]);
+      }
+    }
+  }
+
+  if (boundaryPts.length < 3) return { pts: [], tris: [] };
+
+  // Compute earcut baseline (and reference area for safety fallback)
+  const earTris = earcut(flatCoords, holeIndices, 2);
+  let refArea = 0;
+  for (let i = 0; i < earTris.length; i += 3) {
+    const ia = earTris[i], ib = earTris[i + 1], ic = earTris[i + 2];
+    const ax = boundaryPts[ia][0], az = boundaryPts[ia][1];
+    const bx = boundaryPts[ib][0], bz = boundaryPts[ib][1];
+    const cx = boundaryPts[ic][0], cz = boundaryPts[ic][1];
+    refArea += Math.abs((bx - ax) * (cz - az) - (bz - az) * (cx - ax)) * 0.5;
+  }
+
+  // Generate interior Steiner grid points strictly inside polygon & away from edges
+  const interiorPts: [number, number][] = [];
+  const margin = steinerStep * 0.28;
+  const spanX = maxX - minX;
+  const spanZ = maxZ - minZ;
+  if (spanX > steinerStep * 0.8 && spanZ > steinerStep * 0.8) {
+    const cols = Math.min(18, Math.max(1, Math.floor(spanX / steinerStep)));
+    const rows = Math.min(18, Math.max(1, Math.floor(spanZ / steinerStep)));
+    const stepX = spanX / (cols + 1);
+    const stepZ = spanZ / (rows + 1);
+    for (let ix = 1; ix <= cols; ix++) {
+      const gx = minX + ix * stepX;
+      for (let iz = 1; iz <= rows; iz++) {
+        const gz = minZ + iz * stepZ;
+        if (!pointInPolygonRings(gx, gz, rings)) continue;
+        if (minDistToPolygonRings(gx, gz, rings) < margin) continue;
+        interiorPts.push([gx, gz]);
+      }
+    }
+  }
+
+  if (interiorPts.length === 0) {
+    // Orient earcut triangles upward (+Y)
+    const out: number[] = [];
+    for (let i = 0; i < earTris.length; i += 3) {
+      const ia = earTris[i], ib = earTris[i + 1], ic = earTris[i + 2];
+      const ax = boundaryPts[ia][0], az = boundaryPts[ia][1];
+      const bx = boundaryPts[ib][0], bz = boundaryPts[ib][1];
+      const cx = boundaryPts[ic][0], cz = boundaryPts[ic][1];
+      if ((bx - ax) * (cz - az) - (bz - az) * (cx - ax) < 0) out.push(ia, ib, ic);
+      else out.push(ia, ic, ib);
+    }
+    return { pts: boundaryPts, tris: out };
+  }
+
+  // Deduplicate points (tolerance 0.05m) before Delaunay
+  const pts: [number, number][] = [];
+  const seen = new Set<string>();
+  const addPt = (p: [number, number]) => {
+    const key = `${Math.round(p[0] * 20)}_${Math.round(p[1] * 20)}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      pts.push(p);
+    }
+  };
+  for (const p of boundaryPts) addPt(p);
+  for (const p of interiorPts) addPt(p);
+
+  const rawTris = bowyerWatsonDelaunay(pts);
+  const kept: number[] = [];
+  let keptArea = 0;
+
+  const insideOrEdge = (x: number, z: number): boolean =>
+    pointInPolygonRings(x, z, rings) || minDistToPolygonRings(x, z, rings) < 0.08;
+
+  for (let i = 0; i < rawTris.length; i += 3) {
+    const ia = rawTris[i], ib = rawTris[i + 1], ic = rawTris[i + 2];
+    const ax = pts[ia][0], az = pts[ia][1];
+    const bx = pts[ib][0], bz = pts[ib][1];
+    const cx = pts[ic][0], cz = pts[ic][1];
+    const cross = (bx - ax) * (cz - az) - (bz - az) * (cx - ax);
+    const area = Math.abs(cross) * 0.5;
+    if (area < 1e-4) continue;
+
+    // Reject triangles outside polygon or bridging across concave notches/holes
+    const centX = (ax + bx + cx) / 3;
+    const centZ = (az + bz + cz) / 3;
+    if (!pointInPolygonRings(centX, centZ, rings)) continue;
+    if (
+      !insideOrEdge((ax + bx) * 0.5, (az + bz) * 0.5) ||
+      !insideOrEdge((bx + cx) * 0.5, (bz + cz) * 0.5) ||
+      !insideOrEdge((cx + ax) * 0.5, (cz + az) * 0.5)
+    ) {
+      continue;
+    }
+
+    keptArea += area;
+    if (cross < 0) kept.push(ia, ib, ic);
+    else kept.push(ia, ic, ib);
+  }
+
+  // Safety fallback if Delaunay dropped >10% of area on a pathological narrow polygon
+  if (refArea > 1.0 && keptArea < refArea * 0.90) {
+    const out: number[] = [];
+    for (let i = 0; i < earTris.length; i += 3) {
+      const ia = earTris[i], ib = earTris[i + 1], ic = earTris[i + 2];
+      const ax = boundaryPts[ia][0], az = boundaryPts[ia][1];
+      const bx = boundaryPts[ib][0], bz = boundaryPts[ib][1];
+      const cx = boundaryPts[ic][0], cz = boundaryPts[ic][1];
+      if ((bx - ax) * (cz - az) - (bz - az) * (cx - ax) < 0) out.push(ia, ib, ic);
+      else out.push(ia, ic, ib);
+    }
+    return { pts: boundaryPts, tris: out };
+  }
+
+  return { pts, tris: kept };
+}
+
 /**
  * High-detail Korean Apartment Complex Inner Design (단지내 설계) Builder for all ~281 Dongtan 2 complexes:
  * - Architectural granite/brick plazas, fire-lane boulevards + statutory `소방차 전용구역` markings
@@ -270,24 +540,7 @@ export class DanjiLandscapeBuilder {
     for (const p of plazas) {
       if (!p.rings.length) continue;
 
-      const flatCoords: number[] = [];
-      const holeIndices: number[] = [];
-      for (let r = 0; r < p.rings.length; r++) {
-        const ring = p.rings[r];
-        if (r > 0) holeIndices.push(flatCoords.length / 2);
-        for (let i = 0; i < ring.length; i++) {
-          const p0 = ring[i];
-          const p1 = ring[(i + 1) % ring.length];
-          const d = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
-          const steps = Math.max(1, Math.min(6, Math.ceil(d / 16.0)));
-          for (let s = 0; s < steps; s++) {
-            const t = s / steps;
-            flatCoords.push(p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t);
-          }
-        }
-      }
-      if (flatCoords.length < 6) continue;
-      const tris = earcut(flatCoords, holeIndices, 2);
+      const { pts, tris } = triangulateTerrainConformingPolygon(p.rings, 10.0, 12.0);
       if (!tris.length) continue;
 
       const tint =
@@ -296,13 +549,12 @@ export class DanjiLandscapeBuilder {
           : p.style === 'sunken_plaza'
           ? cSunken
           : cCentral;
-      const yOff = p.style === 'entry_plaza' ? 0.115 : 0.105;
+      // Seated cleanly above base danji (+0.20m) and below raised vehicle roads (+0.34m)
+      const yOff = p.style === 'entry_plaza' ? 0.255 : 0.24;
 
-      const numPts = flatCoords.length / 2;
-      for (let i = 0; i < numPts; i++) {
-        const wx = flatCoords[i * 2];
-        const wz = flatCoords[i * 2 + 1];
-        const wy = this.terrain.getHeightAt(wx, wz) + yOff;
+      const samplePlazaY = (wx: number, wz: number) => this.terrain.getHeightAt(wx, wz) + yOff;
+      const pushPlazaVert = (wx: number, wz: number): number => {
+        const wy = samplePlazaY(wx, wz);
         pos.push(wx, wy, wz);
         const vShift = ((Math.sin(wx * 0.08 + wz * 0.06) + 1) * 0.5 - 0.5) * 0.03;
         col.push(
@@ -310,24 +562,58 @@ export class DanjiLandscapeBuilder {
           THREE.MathUtils.clamp(tint.g + vShift, 0, 1),
           THREE.MathUtils.clamp(tint.b + vShift, 0, 1)
         );
+        return vOff++;
+      };
+
+      const baseV = vOff;
+      for (let i = 0; i < pts.length; i++) {
+        pushPlazaVert(pts[i][0], pts[i][1]);
       }
 
-      for (let i = 0; i < tris.length; i += 3) {
-        const ia = tris[i], ib = tris[i + 1], ic = tris[i + 2];
-        const ax = flatCoords[ia * 2], az = flatCoords[ia * 2 + 1];
-        const bx = flatCoords[ib * 2], bz = flatCoords[ib * 2 + 1];
-        const cx = flatCoords[ic * 2], cz = flatCoords[ic * 2 + 1];
-        if ((bx - ax) * (cz - az) - (bz - az) * (cx - ax) < 0) {
-          idx.push(vOff + ia, vOff + ib, vOff + ic);
-        } else {
-          idx.push(vOff + ia, vOff + ic, vOff + ib);
+      const emitPlazaTri = (ia: number, ib: number, ic: number, depth: number): void => {
+        const ax = pos[ia * 3], ay = pos[ia * 3 + 1], az = pos[ia * 3 + 2];
+        const bx = pos[ib * 3], by = pos[ib * 3 + 1], bz = pos[ib * 3 + 2];
+        const cx = pos[ic * 3], cy = pos[ic * 3 + 1], cz = pos[ic * 3 + 2];
+        const lab = (ax - bx) * (ax - bx) + (az - bz) * (az - bz);
+        const lbc = (bx - cx) * (bx - cx) + (bz - cz) * (bz - cz);
+        const lca = (cx - ax) * (cx - ax) + (cz - az) * (cz - az);
+        const maxL2 = Math.max(lab, lbc, lca);
+        const centX = (ax + bx + cx) / 3, centZ = (az + bz + cz) / 3;
+        const centY = (ay + by + cy) / 3;
+        const centTerr = this.terrain.getHeightAt(centX, centZ);
+        if (depth < 4 && (maxL2 > 144.0 || centY < centTerr + 0.14)) {
+          if (lab >= lbc && lab >= lca) {
+            const m = pushPlazaVert((ax + bx) * 0.5, (az + bz) * 0.5);
+            emitPlazaTri(ia, m, ic, depth + 1);
+            emitPlazaTri(m, ib, ic, depth + 1);
+          } else if (lbc >= lab && lbc >= lca) {
+            const m = pushPlazaVert((bx + cx) * 0.5, (bz + cz) * 0.5);
+            emitPlazaTri(ia, ib, m, depth + 1);
+            emitPlazaTri(ia, m, ic, depth + 1);
+          } else {
+            const m = pushPlazaVert((cx + ax) * 0.5, (cz + az) * 0.5);
+            emitPlazaTri(ia, ib, m, depth + 1);
+            emitPlazaTri(m, ib, ic, depth + 1);
+          }
+          return;
         }
+        // Final micro-clearance lift if a tiny ridge still sits inside a small triangle
+        const need = centTerr + 0.16 - centY;
+        if (need > 0) {
+          pos[ia * 3 + 1] += need;
+          pos[ib * 3 + 1] += need;
+          pos[ic * 3 + 1] += need;
+        }
+        idx.push(ia, ib, ic);
+      };
+
+      for (let i = 0; i < tris.length; i += 3) {
+        emitPlazaTri(baseV + tris[i], baseV + tris[i + 1], baseV + tris[i + 2], 0);
       }
-      vOff += numPts;
 
       // Subtle granite coping edge along central & sunken plaza borders
       if (p.style !== 'entry_plaza' && p.rings[0].length >= 3) {
-        this.appendPerimeterCurb(p.rings[0], 0.22, p.curbHeight ?? 0.19, cCoping, curbBuf);
+        this.appendPerimeterCurb(p.rings[0], 0.22, p.curbHeight ?? 0.22, cCoping, curbBuf, 0.20);
       }
     }
 
@@ -344,8 +630,8 @@ export class DanjiLandscapeBuilder {
         roughness: 0.84,
         metalness: 0.03,
         polygonOffset: true,
-        polygonOffsetFactor: -1.5,
-        polygonOffsetUnits: -1.5,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2,
       });
 
       // Procedural Korean Multi-Tone Designer Plaza Tiles (warm sandstone + clay-taupe + dark slate frame bands!)
@@ -446,7 +732,7 @@ export class DanjiLandscapeBuilder {
       if (fl.pts.length < 2) continue;
 
       const halfW = fl.width * 0.5;
-      const resampled = this.resamplePolyline(fl.pts, 12.0);
+      const resampled = this.resamplePolyline(fl.pts, 6.0);
       const startV = vOff;
       let along = 0;
 
@@ -454,16 +740,28 @@ export class DanjiLandscapeBuilder {
         const [px, pz] = resampled[i];
         if (i > 0) along += Math.hypot(px - resampled[i - 1][0], pz - resampled[i - 1][1]);
         const [nx, nz] = this.polylineNormalAt(resampled, i);
-        const yL = this.terrain.getHeightAt(px - nx * halfW, pz - nz * halfW) + 0.12;
-        const yR = this.terrain.getHeightAt(px + nx * halfW, pz + nz * halfW) + 0.12;
-        pos.push(px - nx * halfW, yL, pz - nz * halfW, px + nx * halfW, yR, pz + nz * halfW);
+        const hL = this.terrain.getHeightAt(px - nx * halfW, pz - nz * halfW);
+        const hC = this.terrain.getHeightAt(px, pz);
+        const hR = this.terrain.getHeightAt(px + nx * halfW, pz + nz * halfW);
+        const yTop = Math.max(hL, hC, hR) + 0.23;
+        pos.push(px - nx * halfW, yTop, pz - nz * halfW, px + nx * halfW, yTop, pz + nz * halfW);
         uv.push(-1, along, 1, along);
         vOff += 2;
       }
 
       for (let i = 0; i < resampled.length - 1; i++) {
         const a = startV + i * 2;
-        idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+        const t1a = a, t1b = a + 1, t1c = a + 2;
+        const t2a = a + 1, t2b = a + 3, t2c = a + 2;
+        const c1x = (pos[t1a*3] + pos[t1b*3] + pos[t1c*3]) / 3;
+        const c1z = (pos[t1a*3+2] + pos[t1b*3+2] + pos[t1c*3+2]) / 3;
+        const n1 = this.terrain.getHeightAt(c1x, c1z) + 0.18 - (pos[t1a*3+1] + pos[t1b*3+1] + pos[t1c*3+1]) / 3;
+        if (n1 > 0) { pos[t1a*3+1] += n1; pos[t1b*3+1] += n1; pos[t1c*3+1] += n1; }
+        const c2x = (pos[t2a*3] + pos[t2b*3] + pos[t2c*3]) / 3;
+        const c2z = (pos[t2a*3+2] + pos[t2b*3+2] + pos[t2c*3+2]) / 3;
+        const n2 = this.terrain.getHeightAt(c2x, c2z) + 0.18 - (pos[t2a*3+1] + pos[t2b*3+1] + pos[t2c*3+1]) / 3;
+        if (n2 > 0) { pos[t2a*3+1] += n2; pos[t2b*3+1] += n2; pos[t2c*3+1] += n2; }
+        idx.push(t1a, t1b, t1c, t2a, t2b, t2c);
       }
     }
 
@@ -480,8 +778,8 @@ export class DanjiLandscapeBuilder {
         roughness: 0.86,
         metalness: 0.03,
         polygonOffset: true,
-        polygonOffsetFactor: -2,
-        polygonOffsetUnits: -2,
+        polygonOffsetFactor: -2.5,
+        polygonOffsetUnits: -2.5,
       });
 
       // Korean Eco-Grass Paver Fire Lanes (`잔디블록 / 패턴 투수블록 소방차 동선`) with granite curbs!
@@ -563,7 +861,14 @@ export class DanjiLandscapeBuilder {
         6.5,
         false,
         (inst, p, idxInChunk, box) => {
-          const y = this.terrain.getHeightAt(p.x, p.z) + 0.145;
+          const cy = Math.cos(-p.yaw);
+          const sy = Math.sin(-p.yaw);
+          const hC = this.terrain.getHeightAt(p.x, p.z);
+          const h1 = this.terrain.getHeightAt(p.x + 5.8 * cy - 2.7 * sy, p.z + 5.8 * sy + 2.7 * cy);
+          const h2 = this.terrain.getHeightAt(p.x - 5.8 * cy - 2.7 * sy, p.z - 5.8 * sy + 2.7 * cy);
+          const h3 = this.terrain.getHeightAt(p.x + 5.8 * cy + 2.7 * sy, p.z + 5.8 * sy - 2.7 * cy);
+          const h4 = this.terrain.getHeightAt(p.x - 5.8 * cy + 2.7 * sy, p.z - 5.8 * sy - 2.7 * cy);
+          const y = Math.max(hC, h1, h2, h3, h4) + 0.265;
           dummy.position.set(p.x, y, p.z);
           dummy.rotation.set(0, -p.yaw, 0);
           dummy.scale.set(1, 1, 1);
@@ -652,10 +957,10 @@ export class DanjiLandscapeBuilder {
     for (const w of walkways) {
       if (w.pts.length < 2) continue;
       const halfW = w.width * 0.5;
-      const yLift = w.style === 'promenade' ? 0.155 : w.style === 'entry' ? 0.165 : 0.145;
+      const yLift = w.style === 'promenade' ? 0.27 : w.style === 'entry' ? 0.28 : 0.25;
       const tint = w.style === 'promenade' ? cProm : w.style === 'entry' ? cEntry : cTrail;
       const sVal = w.style === 'promenade' ? 0.0 : w.style === 'trail' ? 1.0 : 2.0;
-      const resampled = this.resamplePolyline(w.pts, 12.0);
+      const resampled = this.resamplePolyline(w.pts, 6.0);
 
       const startV = vOff;
       let along = 0;
@@ -663,9 +968,11 @@ export class DanjiLandscapeBuilder {
         const [px, pz] = resampled[i];
         if (i > 0) along += Math.hypot(px - resampled[i - 1][0], pz - resampled[i - 1][1]);
         const [nx, nz] = this.polylineNormalAt(resampled, i);
-        const yL = this.terrain.getHeightAt(px - nx * halfW, pz - nz * halfW) + yLift;
-        const yR = this.terrain.getHeightAt(px + nx * halfW, pz + nz * halfW) + yLift;
-        pos.push(px - nx * halfW, yL, pz - nz * halfW, px + nx * halfW, yR, pz + nz * halfW);
+        const hL = this.terrain.getHeightAt(px - nx * halfW, pz - nz * halfW);
+        const hC = this.terrain.getHeightAt(px, pz);
+        const hR = this.terrain.getHeightAt(px + nx * halfW, pz + nz * halfW);
+        const yTop = Math.max(hL, hC, hR) + yLift;
+        pos.push(px - nx * halfW, yTop, pz - nz * halfW, px + nx * halfW, yTop, pz + nz * halfW);
         uv.push(-1, along, 1, along);
         col.push(tint.r, tint.g, tint.b, tint.r, tint.g, tint.b);
         styleAttr.push(sVal, sVal);
@@ -674,7 +981,17 @@ export class DanjiLandscapeBuilder {
 
       for (let i = 0; i < resampled.length - 1; i++) {
         const a = startV + i * 2;
-        idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+        const t1a = a, t1b = a + 1, t1c = a + 2;
+        const t2a = a + 1, t2b = a + 3, t2c = a + 2;
+        const c1x = (pos[t1a*3] + pos[t1b*3] + pos[t1c*3]) / 3;
+        const c1z = (pos[t1a*3+2] + pos[t1b*3+2] + pos[t1c*3+2]) / 3;
+        const n1 = this.terrain.getHeightAt(c1x, c1z) + 0.18 - (pos[t1a*3+1] + pos[t1b*3+1] + pos[t1c*3+1]) / 3;
+        if (n1 > 0) { pos[t1a*3+1] += n1; pos[t1b*3+1] += n1; pos[t1c*3+1] += n1; }
+        const c2x = (pos[t2a*3] + pos[t2b*3] + pos[t2c*3]) / 3;
+        const c2z = (pos[t2a*3+2] + pos[t2b*3+2] + pos[t2c*3+2]) / 3;
+        const n2 = this.terrain.getHeightAt(c2x, c2z) + 0.18 - (pos[t2a*3+1] + pos[t2b*3+1] + pos[t2c*3+1]) / 3;
+        if (n2 > 0) { pos[t2a*3+1] += n2; pos[t2b*3+1] += n2; pos[t2c*3+1] += n2; }
+        idx.push(t1a, t1b, t1c, t2a, t2b, t2c);
       }
     }
 
@@ -693,8 +1010,8 @@ export class DanjiLandscapeBuilder {
       roughness: 0.84,
       metalness: 0.02,
       polygonOffset: true,
-      polygonOffsetFactor: -2.5,
-      polygonOffsetUnits: -2.5,
+      polygonOffsetFactor: -3,
+      polygonOffsetUnits: -3,
     });
 
     // Procedural Korean Designer Interlocking Tiles (`디자인 보도블럭` / Herringbone Clay Brick / Granite Entry Carpet)!
@@ -869,12 +1186,12 @@ export class DanjiLandscapeBuilder {
           ? 0.58
           : 0.32;
 
-      // A. Crisp 3D Granite Curbstone Wall (`화강석 경계석`) around outer border
-      this.appendPerimeterCurb(outer, 0.24, curbH, cCurb, curbBuf);
+      // A. Crisp 3D Granite Curbstone Wall (`화강석 경계석`) around outer border seated on +0.20m danji base
+      const bedBaseLift = 0.20;
+      this.appendPerimeterCurb(outer, 0.24, curbH, cCurb, curbBuf, bedBaseLift);
 
-      // B. Mounded Earth & Groundcover Surface inside the curbed bed
+      // B. Terrain-Conforming Mounded Earth & Groundcover Surface (interior 10m Steiner Delaunay grid!)
       let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-      let cx = 0, cz = 0;
       let signedArea2 = 0;
       for (let i = 0; i < outer.length; i++) {
         const [px, pz] = outer[i];
@@ -883,127 +1200,82 @@ export class DanjiLandscapeBuilder {
         if (px > maxX) maxX = px;
         if (pz < minZ) minZ = pz;
         if (pz > maxZ) maxZ = pz;
-        cx += px;
-        cz += pz;
         signedArea2 += px * qz - qx * pz;
       }
       const bedArea = Math.abs(signedArea2) * 0.5;
-      cx /= outer.length;
-      cz /= outer.length;
-
-      // Check if simple star-shaped polygon around centroid -> build smooth 3D domed mound!
-      let isStarShaped = bed.rings.length === 1 && outer.length <= 40 && pointInRing(cx, cz, outer);
-      if (isStarShaped) {
-        let sign = 0;
-        for (let i = 0; i < outer.length; i++) {
-          const a = outer[i];
-          const b = outer[(i + 1) % outer.length];
-          const cross = (a[0] - cx) * (b[1] - cz) - (a[1] - cz) * (b[0] - cx);
-          if (Math.abs(cross) < 1e-4) {
-            isStarShaped = false;
-            break;
-          }
-          const s = cross > 0 ? 1 : -1;
-          if (sign === 0) sign = s;
-          else if (s !== sign) {
-            isStarShaped = false;
-            break;
-          }
-        }
-      }
+      const spanX = maxX - minX;
+      const spanZ = maxZ - minZ;
 
       const edgeCol = bed.style === 'rock_garden' ? cRockSoil : cMulch;
       const peakCol = bed.style === 'rock_garden' ? cMoss.clone().lerp(cRockSoil, 0.45) : cMoss;
+      const moundRadius = Math.max(2.0, Math.min(spanX, spanZ) * 0.35);
 
-      if (isStarShaped) {
-        const n = outer.length;
-        const baseIdx = sc.vOff;
-        // Ring 0: outer perimeter at curb top - 0.05m
-        for (let i = 0; i < n; i++) {
-          const [wx, wz] = outer[i];
-          const wy = this.terrain.getHeightAt(wx, wz) + curbH - 0.05;
+      const { pts: bedPts, tris: bedTris } = triangulateTerrainConformingPolygon(bed.rings, 10.0, 12.0);
+      if (bedTris.length > 0) {
+        const pushBedVert = (wx: number, wz: number): number => {
+          const edgeD = minDistToPolygonRings(wx, wz, bed.rings);
+          const moundFactor = Math.min(1.0, edgeD / moundRadius);
+          const wy =
+            this.terrain.getHeightAt(wx, wz) +
+            bedBaseLift +
+            curbH -
+            0.04 +
+            moundPeak * moundFactor * 0.85;
           soilPos.push(wx, wy, wz);
-          soilCol.push(edgeCol.r, edgeCol.g, edgeCol.b);
-        }
-        // Ring 1: inner 52% ring raised +72% of moundPeak
-        for (let i = 0; i < n; i++) {
-          const wx = cx + (outer[i][0] - cx) * 0.52;
-          const wz = cz + (outer[i][1] - cz) * 0.52;
-          const wy = this.terrain.getHeightAt(wx, wz) + curbH + moundPeak * 0.72;
-          soilPos.push(wx, wy, wz);
-          const midC = edgeCol.clone().lerp(peakCol, 0.65);
-          soilCol.push(midC.r, midC.g, midC.b);
-        }
-        // Center peak vertex
-        const cy = this.terrain.getHeightAt(cx, cz) + curbH + moundPeak;
-        soilPos.push(cx, cy, cz);
-        soilCol.push(peakCol.r, peakCol.g, peakCol.b);
-        const centerV = baseIdx + n * 2;
+          const blend = Math.min(1.0, moundFactor * 0.9 + 0.1 * (0.5 + 0.5 * Math.sin(wx * 0.25 + wz * 0.2)));
+          const mc = edgeCol.clone().lerp(peakCol, blend);
+          soilCol.push(mc.r, mc.g, mc.b);
+          return sc.vOff++;
+        };
 
-        // Check outer winding for upward (+Y) triangles
-        const a0 = outer[0], a1 = outer[1];
-        const ccw = (a0[0] - cx) * (a1[1] - cz) - (a0[1] - cz) * (a1[0] - cx) < 0;
-        for (let i = 0; i < n; i++) {
-          const j = (i + 1) % n;
-          const o0 = baseIdx + i, o1 = baseIdx + j;
-          const m0 = baseIdx + n + i, m1 = baseIdx + n + j;
-          if (ccw) {
-            soilIdx.push(o0, o1, m1, o0, m1, m0);
-            soilIdx.push(m0, m1, centerV);
-          } else {
-            soilIdx.push(o0, m1, o1, o0, m0, m1);
-            soilIdx.push(m0, centerV, m1);
-          }
+        const baseV = sc.vOff;
+        for (let i = 0; i < bedPts.length; i++) {
+          pushBedVert(bedPts[i][0], bedPts[i][1]);
         }
-        sc.vOff += n * 2 + 1;
-      } else {
-        // General non-convex / holed polygon via earcut
-        const flatCoords: number[] = [];
-        const holeIndices: number[] = [];
-        for (let r = 0; r < bed.rings.length; r++) {
-          const ring = bed.rings[r];
-          if (r > 0) holeIndices.push(flatCoords.length / 2);
-          for (let i = 0; i < ring.length; i++) {
-            const p0 = ring[i];
-            const p1 = ring[(i + 1) % ring.length];
-            const d = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
-            const steps = Math.max(1, Math.min(5, Math.ceil(d / 12.0)));
-            for (let s = 0; s < steps; s++) {
-              const t = s / steps;
-              flatCoords.push(p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t);
-            }
-          }
-        }
-        if (flatCoords.length >= 6) {
-          const tris = earcut(flatCoords, holeIndices, 2);
-          const numPts = flatCoords.length / 2;
-          for (let i = 0; i < numPts; i++) {
-            const wx = flatCoords[i * 2];
-            const wz = flatCoords[i * 2 + 1];
-            const wy = this.terrain.getHeightAt(wx, wz) + curbH - 0.03;
-            soilPos.push(wx, wy, wz);
-            const blend = 0.5 + 0.3 * Math.sin(wx * 0.25 + wz * 0.2);
-            const mc = edgeCol.clone().lerp(peakCol, blend);
-            soilCol.push(mc.r, mc.g, mc.b);
-          }
-          for (let i = 0; i < tris.length; i += 3) {
-            const ia = tris[i], ib = tris[i + 1], ic = tris[i + 2];
-            const ax = flatCoords[ia * 2], az = flatCoords[ia * 2 + 1];
-            const bx = flatCoords[ib * 2], bz = flatCoords[ib * 2 + 1];
-            const cx2 = flatCoords[ic * 2], cz2 = flatCoords[ic * 2 + 1];
-            if ((bx - ax) * (cz2 - az) - (bz - az) * (cx2 - ax) < 0) {
-              soilIdx.push(sc.vOff + ia, sc.vOff + ib, sc.vOff + ic);
+
+        const minBedClear = bedBaseLift + curbH - 0.14;
+        const emitBedTri = (ia: number, ib: number, ic: number, depth: number): void => {
+          const ax = soilPos[ia * 3], ay = soilPos[ia * 3 + 1], az = soilPos[ia * 3 + 2];
+          const bx = soilPos[ib * 3], by = soilPos[ib * 3 + 1], bz = soilPos[ib * 3 + 2];
+          const cx = soilPos[ic * 3], cy = soilPos[ic * 3 + 1], cz = soilPos[ic * 3 + 2];
+          const lab = (ax - bx) * (ax - bx) + (az - bz) * (az - bz);
+          const lbc = (bx - cx) * (bx - cx) + (bz - cz) * (bz - cz);
+          const lca = (cx - ax) * (cx - ax) + (cz - az) * (cz - az);
+          const maxL2 = Math.max(lab, lbc, lca);
+          const centX = (ax + bx + cx) / 3, centZ = (az + bz + cz) / 3;
+          const centY = (ay + by + cy) / 3;
+          const centTerr = this.terrain.getHeightAt(centX, centZ);
+          if (depth < 4 && (maxL2 > 144.0 || centY < centTerr + minBedClear)) {
+            if (lab >= lbc && lab >= lca) {
+              const m = pushBedVert((ax + bx) * 0.5, (az + bz) * 0.5);
+              emitBedTri(ia, m, ic, depth + 1);
+              emitBedTri(m, ib, ic, depth + 1);
+            } else if (lbc >= lab && lbc >= lca) {
+              const m = pushBedVert((bx + cx) * 0.5, (bz + cz) * 0.5);
+              emitBedTri(ia, ib, m, depth + 1);
+              emitBedTri(ia, m, ic, depth + 1);
             } else {
-              soilIdx.push(sc.vOff + ia, sc.vOff + ic, sc.vOff + ib);
+              const m = pushBedVert((cx + ax) * 0.5, (cz + az) * 0.5);
+              emitBedTri(ia, ib, m, depth + 1);
+              emitBedTri(m, ib, ic, depth + 1);
             }
+            return;
           }
-          sc.vOff += numPts;
+          const need = centTerr + Math.max(0.18, minBedClear - 0.04) - centY;
+          if (need > 0) {
+            soilPos[ia * 3 + 1] += need;
+            soilPos[ib * 3 + 1] += need;
+            soilPos[ic * 3 + 1] += need;
+          }
+          soilIdx.push(ia, ib, ic);
+        };
+
+        for (let i = 0; i < bedTris.length; i += 3) {
+          emitBedTri(baseV + bedTris[i], baseV + bedTris[i + 1], baseV + bedTris[i + 2], 0);
         }
       }
 
       // C. Populate Dense Clustered Korean Shrub Hedges, Ornamental Grasses & Garden Rocks inside EVERY bed!
-      const spanX = maxX - minX;
-      const spanZ = maxZ - minZ;
       if (spanX < 1.2 || spanZ < 1.2) continue;
 
       const isHeroBed = Boolean(bed.complexName?.includes('동탄역 푸르지오'));
@@ -1040,10 +1312,13 @@ export class DanjiLandscapeBuilder {
           const edgeD = minDistToRing(wx, wz, outer);
           if (edgeD < 0.45) continue;
 
-          const moundFactor = isStarShaped
-            ? Math.min(1.0, edgeD / Math.max(2.0, Math.min(spanX, spanZ) * 0.35))
-            : Math.min(0.65, edgeD * 0.25);
-          const groundY = this.terrain.getHeightAt(wx, wz) + curbH - 0.04 + moundPeak * moundFactor * 0.82;
+          const moundFactor = Math.min(1.0, edgeD / moundRadius);
+          const groundY =
+            this.terrain.getHeightAt(wx, wz) +
+            bedBaseLift +
+            curbH -
+            0.04 +
+            moundPeak * moundFactor * 0.82;
           const roll = hash1(hKey + 29);
 
           const rockChance = bed.style === 'rock_garden' ? 0.34 : 0.11;
@@ -1490,7 +1765,7 @@ export class DanjiLandscapeBuilder {
 
     for (const st of streams) {
       if (st.pts.length < 2) continue;
-      const resampled = this.resamplePolyline(st.pts, 4.5);
+      const resampled = this.resamplePolyline(st.pts, 4.0);
       const halfW = Math.max(0.75, st.width * 0.5);
 
       const startW = wOff;
@@ -1504,10 +1779,13 @@ export class DanjiLandscapeBuilder {
         const [px, pz] = resampled[i];
         if (i > 0) along += Math.hypot(px - resampled[i - 1][0], pz - resampled[i - 1][1]);
         const [nx, nz] = this.polylineNormalAt(resampled, i);
-        const gy = this.terrain.getHeightAt(px, pz);
+        const hL = this.terrain.getHeightAt(px - nx * halfW, pz - nz * halfW);
+        const hC = this.terrain.getHeightAt(px, pz);
+        const hR = this.terrain.getHeightAt(px + nx * halfW, pz + nz * halfW);
+        const gy = Math.max(hL, hC, hR);
 
-        // Shimmering turquoise-slate shallow water ribbon
-        const wy = gy + 0.21;
+        // Shimmering turquoise-slate shallow water ribbon cleanly above +0.20m danji base
+        const wy = gy + 0.27;
         waterPos.push(px - nx * halfW, wy, pz - nz * halfW, px + nx * halfW, wy, pz + nz * halfW);
         waterCol.push(cWater.r, cWater.g, cWater.b, cWater.r, cWater.g, cWater.b);
         wOff += 2;
@@ -1521,7 +1799,7 @@ export class DanjiLandscapeBuilder {
             const az = pz + nz * (halfW + 0.16) * side;
             const bx = qx + nx2 * (halfW + 0.16) * side;
             const bz = qz + nz2 * (halfW + 0.16) * side;
-            this.appendCurbSegment(ax, az, bx, bz, 0.26, 0.26, cCoping, stoneBuf);
+            this.appendCurbSegment(ax, az, bx, bz, 0.26, 0.28, cCoping, stoneBuf, 0.20);
           }
           // Cobble streambed apron directly under water
           const mx = (px + qx) * 0.5;
@@ -1530,12 +1808,12 @@ export class DanjiLandscapeBuilder {
           const segYaw = Math.atan2(qz - pz, qx - px);
           const frame: LocalFrame = {
             cx: mx,
-            cy: this.terrain.getHeightAt(mx, mz),
+            cy: Math.max(gy, this.terrain.getHeightAt(mx, mz)),
             cz: mz,
             cosY: Math.cos(segYaw),
             sinY: Math.sin(segYaw),
           };
-          this.pushBox(frame, 0, 0.12, 0, segLen + 0.2, 0.12, halfW * 2.15, cCobble, stoneBuf, false);
+          this.pushBox(frame, 0, 0.18, 0, segLen + 0.2, 0.12, halfW * 2.15, cCobble, stoneBuf, false);
         }
 
         // Miniature arched wooden footbridge near midpoint of longer streams
@@ -1723,7 +2001,7 @@ export class DanjiLandscapeBuilder {
       const cosY = Math.cos(effYaw);
       const sinY = Math.sin(effYaw);
 
-      // Grounding helper: sample center + 4 corners so no facility floats on Dongtan hills!
+      // Grounding helper: sample center + 4 corners so no facility sinks under bumps or floats on hills!
       const hC = this.terrain.getHeightAt(f.x, f.z);
       const hw = f.w * 0.45;
       const hd = f.d * 0.45;
@@ -1734,9 +2012,10 @@ export class DanjiLandscapeBuilder {
         this.terrain.getHeightAt(f.x - hw * cosY + hd * sinY, f.z - hw * sinY - hd * cosY),
       ];
       const minCorner = Math.min(hC, ...cornerHs);
+      const maxCorner = Math.max(hC, ...cornerHs);
       const avgCorner = (cornerHs[0] + cornerHs[1] + cornerHs[2] + cornerHs[3]) * 0.25;
-      const gy = Math.max(hC, Math.min(hC + 0.45, avgCorner + 0.04));
-      const skirtH = Math.max(0.45, gy - minCorner + 0.35);
+      const gy = Math.max(hC + 0.14, Math.min(hC + 0.65, Math.max(avgCorner + 0.16, maxCorner - 0.06)));
+      const skirtH = Math.max(0.65, gy - minCorner + 0.55);
 
       const fr: LocalFrame = { cx: f.x, cy: gy, cz: f.z, cosY, sinY };
       const brand = getBrandPalette(f.brandId);
@@ -2588,7 +2867,7 @@ export class DanjiLandscapeBuilder {
 
       const applyStreet = (inst: THREE.InstancedMesh, l: LampPlacementRecord, idxInChunk: number, box: THREE.Box3) => {
         const y = this.terrain.getHeightAt(l.x, l.z);
-        dummy.position.set(l.x, y, l.z);
+        dummy.position.set(l.x, y + 0.16, l.z);
         dummy.rotation.set(0, l.yaw, 0);
         dummy.scale.set(1, 1, 1);
         dummy.updateMatrix();
@@ -2621,7 +2900,7 @@ export class DanjiLandscapeBuilder {
 
       const applyBollard = (inst: THREE.InstancedMesh, l: LampPlacementRecord, idxInChunk: number, box: THREE.Box3) => {
         const y = this.terrain.getHeightAt(l.x, l.z);
-        dummy.position.set(l.x, y + 0.08, l.z);
+        dummy.position.set(l.x, y + 0.22, l.z);
         dummy.rotation.set(0, 0, 0);
         dummy.scale.set(1, 1, 1);
         dummy.updateMatrix();
@@ -2840,14 +3119,15 @@ export class DanjiLandscapeBuilder {
     width: number,
     height: number,
     c: THREE.Color,
-    buf: MeshBuf
+    buf: MeshBuf,
+    baseLift = 0
   ): void {
     for (let i = 0; i < ring.length; i++) {
       const a = ring[i];
       const b = ring[(i + 1) % ring.length];
       const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
       if (len < 0.35) continue;
-      const steps = Math.max(1, Math.min(8, Math.ceil(len / 8.0)));
+      const steps = Math.max(1, Math.min(10, Math.ceil(len / 6.0)));
       for (let s = 0; s < steps; s++) {
         const t0 = s / steps;
         const t1 = (s + 1) / steps;
@@ -2859,7 +3139,8 @@ export class DanjiLandscapeBuilder {
           width,
           height,
           c,
-          buf
+          buf,
+          baseLift
         );
       }
     }
@@ -2873,7 +3154,8 @@ export class DanjiLandscapeBuilder {
     width: number,
     height: number,
     c: THREE.Color,
-    buf: MeshBuf
+    buf: MeshBuf,
+    baseLift = 0
   ): void {
     const dx = x1 - x0, dz = z1 - z0;
     const len = Math.hypot(dx, dz);
@@ -2881,10 +3163,12 @@ export class DanjiLandscapeBuilder {
     const nx = -dz / len, nz = dx / len;
     const halfW = width * 0.5;
 
-    const y0Bot = this.terrain.getHeightAt(x0, z0) - 0.14;
-    const y1Bot = this.terrain.getHeightAt(x1, z1) - 0.14;
-    const y0Top = y0Bot + 0.14 + height;
-    const y1Top = y1Bot + 0.14 + height;
+    const h0 = this.terrain.getHeightAt(x0, z0);
+    const h1 = this.terrain.getHeightAt(x1, z1);
+    const y0Bot = h0 - 0.35;
+    const y1Bot = h1 - 0.35;
+    const y0Top = h0 + baseLift + height;
+    const y1Top = h1 + baseLift + height;
 
     const axL = x0 - nx * halfW, azL = z0 - nz * halfW;
     const axR = x0 + nx * halfW, azR = z0 + nz * halfW;

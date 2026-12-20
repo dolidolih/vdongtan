@@ -381,13 +381,13 @@ export class RoadAndWaterBuilder {
   }
 
   private static readonly LAYER_Y: Record<RoadSegmentRecord['cls'], number> = {
-    footway: 0.15,
-    residential: 0.18,
-    tertiary: 0.22,
-    secondary: 0.26,
-    primary: 0.30,
-    trunk: 0.33,
-    motorway: 0.36,
+    footway: 0.24,
+    residential: 0.36,
+    tertiary: 0.40,
+    secondary: 0.44,
+    primary: 0.48,
+    trunk: 0.51,
+    motorway: 0.54,
   };
   private chevronTex?: THREE.CanvasTexture;
   private lcsArrowTex?: THREE.CanvasTexture;
@@ -1552,7 +1552,7 @@ export class RoadAndWaterBuilder {
       commercial: { color: '#686b70', yOff: 0.05, surfaceKind: 0, layerKey: 'base' },
       school: { color: '#8f755b', yOff: 0.06, surfaceKind: 2, layerKey: 'base' },
       park: { color: '#456f32', yOff: 0.015, surfaceKind: 1, layerKey: 'base' },
-      danji: { color: '#ffffff', yOff: 0.08, surfaceKind: 3, layerKey: 'base' },
+      danji: { color: '#ffffff', yOff: 0.20, surfaceKind: 3, layerKey: 'base' },
       pitch: { color: '#2d7a47', yOff: 0.11, surfaceKind: 1, layerKey: 'base' },
       parking: { color: '#3b3f46', yOff: 0.055, surfaceKind: 4, layerKey: 'base' },
       golf_fairway: { color: '#3e7d34', yOff: 0.10, surfaceKind: 5, layerKey: 'golf_fairway' },
@@ -1573,7 +1573,8 @@ export class RoadAndWaterBuilder {
       if (!spec) continue;
       const buf = layers[spec.layerKey];
       const isGolf = spec.layerKey !== 'base';
-      const maxEdgeStep = isGolf ? 7.5 : 24.0;
+      const isDanji = z.kind === 'danji';
+      const maxEdgeStep = isGolf ? 7.5 : isDanji ? 12.0 : 24.0;
 
       const flatCoords: number[] = [];
       const holeIndices: number[] = [];
@@ -1598,10 +1599,7 @@ export class RoadAndWaterBuilder {
       if (!tris.length) continue;
 
       tmpC.set(spec.color);
-      const numPts = flatCoords.length / 2;
-      for (let i = 0; i < numPts; i++) {
-        const wx = flatCoords[i * 2];
-        const wz = flatCoords[i * 2 + 1];
+      const pushZoneVert = (wx: number, wz: number): number => {
         const wy = this.terrain.getHeightAt(wx, wz) + spec.yOff;
         buf.pos.push(wx, wy, wz);
         buf.kindAttr.push(spec.surfaceKind);
@@ -1611,20 +1609,73 @@ export class RoadAndWaterBuilder {
           THREE.MathUtils.clamp(tmpC.g + jitter, 0, 1),
           THREE.MathUtils.clamp(tmpC.b + jitter, 0, 1)
         );
-      }
+        return buf.vOff++;
+      };
 
-      for (let i = 0; i < tris.length; i += 3) {
-        const ia = tris[i], ib = tris[i + 1], ic = tris[i + 2];
-        const ax = flatCoords[ia * 2], az = flatCoords[ia * 2 + 1];
-        const bx = flatCoords[ib * 2], bz = flatCoords[ib * 2 + 1];
-        const cx = flatCoords[ic * 2], cz = flatCoords[ic * 2 + 1];
-        if ((bx - ax) * (cz - az) - (bz - az) * (cx - ax) < 0) {
-          buf.idx.push(buf.vOff + ia, buf.vOff + ib, buf.vOff + ic);
-        } else {
-          buf.idx.push(buf.vOff + ia, buf.vOff + ic, buf.vOff + ib);
+      if (isDanji) {
+        // Recursive 14m midpoint subdivision for danji base polygons so huge complexes (e.g. 시범호반 635×202m) hug VWorld DEM with zero terrain pokes!
+        const emitDanjiTri = (
+          ax: number, az: number,
+          bx: number, bz: number,
+          cx: number, cz: number,
+          depth: number
+        ): void => {
+          const dab = Math.hypot(bx - ax, bz - az);
+          const dbc = Math.hypot(cx - bx, cz - bz);
+          const dca = Math.hypot(ax - cx, az - cz);
+          const maxL = Math.max(dab, dbc, dca);
+          if (maxL > 14.0 && depth < 5) {
+            if (dab >= dbc && dab >= dca) {
+              const mx = (ax + bx) * 0.5, mz = (az + bz) * 0.5;
+              emitDanjiTri(ax, az, mx, mz, cx, cz, depth + 1);
+              emitDanjiTri(mx, mz, bx, bz, cx, cz, depth + 1);
+            } else if (dbc >= dca) {
+              const mx = (bx + cx) * 0.5, mz = (bz + cz) * 0.5;
+              emitDanjiTri(ax, az, bx, bz, mx, mz, depth + 1);
+              emitDanjiTri(ax, az, mx, mz, cx, cz, depth + 1);
+            } else {
+              const mx = (cx + ax) * 0.5, mz = (cz + az) * 0.5;
+              emitDanjiTri(ax, az, bx, bz, mx, mz, depth + 1);
+              emitDanjiTri(mx, mz, bx, bz, cx, cz, depth + 1);
+            }
+            return;
+          }
+          const ia = pushZoneVert(ax, az);
+          const ib = pushZoneVert(bx, bz);
+          const ic = pushZoneVert(cx, cz);
+          if ((bx - ax) * (cz - az) - (bz - az) * (cx - ax) < 0) {
+            buf.idx.push(ia, ib, ic);
+          } else {
+            buf.idx.push(ia, ic, ib);
+          }
+        };
+        for (let i = 0; i < tris.length; i += 3) {
+          const ia = tris[i], ib = tris[i + 1], ic = tris[i + 2];
+          emitDanjiTri(
+            flatCoords[ia * 2], flatCoords[ia * 2 + 1],
+            flatCoords[ib * 2], flatCoords[ib * 2 + 1],
+            flatCoords[ic * 2], flatCoords[ic * 2 + 1],
+            0
+          );
+        }
+      } else {
+        const numPts = flatCoords.length / 2;
+        const baseV = buf.vOff;
+        for (let i = 0; i < numPts; i++) {
+          pushZoneVert(flatCoords[i * 2], flatCoords[i * 2 + 1]);
+        }
+        for (let i = 0; i < tris.length; i += 3) {
+          const ia = tris[i], ib = tris[i + 1], ic = tris[i + 2];
+          const ax = flatCoords[ia * 2], az = flatCoords[ia * 2 + 1];
+          const bx = flatCoords[ib * 2], bz = flatCoords[ib * 2 + 1];
+          const cx = flatCoords[ic * 2], cz = flatCoords[ic * 2 + 1];
+          if ((bx - ax) * (cz - az) - (bz - az) * (cx - ax) < 0) {
+            buf.idx.push(baseV + ia, baseV + ib, baseV + ic);
+          } else {
+            buf.idx.push(baseV + ia, baseV + ic, baseV + ib);
+          }
         }
       }
-      buf.vOff += numPts;
 
       // 3D Championship Golf Flagstick (깃대 + red/yellow flag + white cup rim) at every Riviera CC putting green center!
       if ((z.kind as string) === 'golf_green' && z.rings[0].length >= 3) {
@@ -5013,9 +5064,13 @@ export class RoadAndWaterBuilder {
                   liftVal = Math.max(liftVal, finalSurfaceY - civilY);
                 }
               }
-              // Only guard tiny positive DEM micro-bulges above flat surface roads (never inside tunnel portal cuts)
+              // Raise all non-tunnel surface vehicle roads cleanly >= +0.24m above center & outer terrain edges (ZERO sunken trenches!)
               const inPortal = !isFoot && portalY < civilY - 0.05;
-              roadY = inPortal ? finalSurfaceY : Math.max(finalSurfaceY, centerH + 0.08);
+              roadY = inPortal
+                ? finalSurfaceY
+                : isFoot
+                  ? Math.max(finalSurfaceY, centerH + 0.18)
+                  : Math.max(finalSurfaceY, centerH + 0.24, lh + 0.24, rh + 0.24);
             }
           }
         } else {
@@ -5050,7 +5105,11 @@ export class RoadAndWaterBuilder {
                   liftVal = Math.max(liftVal, finalSurfaceY - (centerH + baseOffset));
                 }
               }
-              roadY = finalSurfaceY;
+              const maxEdgeGuard = isFoot ? centerH + 0.18 : Math.max(lh, centerH, rh) + 0.24;
+              roadY =
+                !isFoot && portalY < rampBoostY - 0.05
+                  ? finalSurfaceY
+                  : Math.max(finalSurfaceY, maxEdgeGuard);
             }
           }
         }
@@ -5579,11 +5638,12 @@ export class RoadAndWaterBuilder {
               }
             }
           } else {
-            // Crisp 0.45m granite curb at outer ground road edge transitioning into green grass embankment (skip unified inner edge!)
-            if (!(segHasUnifiedInner && innerSide === -1) && (y0 - sampleLeftEdgeH[i] > 0.14 || y1 - sampleLeftEdgeH[i + 1] > 0.14)) {
+            const crbDrop = Math.min(0.55, Math.max(0.28, r.cls === 'motorway' || r.cls === 'trunk' ? 0.50 : 0.40));
+            // Crisp granite curb apron at outer ground road edge transitioning seamlessly into green grass embankment!
+            if (!(segHasUnifiedInner && innerSide === -1) && (y0 - sampleLeftEdgeH[i] > 0.10 || y1 - sampleLeftEdgeH[i + 1] > 0.10)) {
               const lx0 = resampled[i][0] - nx0 * halfW, lz0 = resampled[i][1] - nz0 * halfW;
               const lx1 = resampled[i + 1][0] - nx1 * halfW, lz1 = resampled[i + 1][1] - nz1 * halfW;
-              const lCurb0 = y0 - 0.45, lCurb1 = y1 - 0.45;
+              const lCurb0 = y0 - crbDrop, lCurb1 = y1 - crbDrop;
               roadSkirtBuilder.addQuad(
                 lx1, lCurb1, lz1,
                 lx0, lCurb0, lz0,
@@ -5604,10 +5664,10 @@ export class RoadAndWaterBuilder {
                 );
               }
             }
-            if (!(segHasUnifiedInner && innerSide === 1) && (y0 - sampleRightEdgeH[i] > 0.14 || y1 - sampleRightEdgeH[i + 1] > 0.14)) {
+            if (!(segHasUnifiedInner && innerSide === 1) && (y0 - sampleRightEdgeH[i] > 0.10 || y1 - sampleRightEdgeH[i + 1] > 0.10)) {
               const rx0 = resampled[i][0] + nx0 * halfW, rz0 = resampled[i][1] + nz0 * halfW;
               const rx1 = resampled[i + 1][0] + nx1 * halfW, rz1 = resampled[i + 1][1] + nz1 * halfW;
-              const rCurb0 = y0 - 0.45, rCurb1 = y1 - 0.45;
+              const rCurb0 = y0 - crbDrop, rCurb1 = y1 - crbDrop;
               roadSkirtBuilder.addQuad(
                 rx0, rCurb0, rz0,
                 rx1, rCurb1, rz1,
@@ -6032,25 +6092,71 @@ export class RoadAndWaterBuilder {
     // Expose exact rendered surface road & flush bridge elevation lookups so crosswalks, intersection pads & Dongtan Tram rails align to 0.000m!
     this.surfaceRoadLookup = (x: number, z: number, maxDist = 8.0) =>
       lookupSurfaceNodeY(x, z, false, maxDist);
-    const bridgeSamplePts: Array<{ x: number; z: number; y: number }> = [];
-    for (const sp of this.bridgeRoadSpans) {
-      if (sp.isFoot || sp.layer >= 1 || !sp.pts || !sp.deckYs) continue;
-      for (let i = 0; i < sp.pts.length; i++) {
-        bridgeSamplePts.push({ x: sp.pts[i][0], z: sp.pts[i][1], y: sp.deckYs[i] });
+
+    const FLANK_CELL = 16;
+    interface FlankPt { x: number; z: number; y: number; isBridge: boolean }
+    const flankGrid = new Map<string, FlankPt[]>();
+    const addFlankPt = (x: number, z: number, y: number, isBridge: boolean) => {
+      const key = `${Math.floor(x / FLANK_CELL)}_${Math.floor(z / FLANK_CELL)}`;
+      let arr = flankGrid.get(key);
+      if (!arr) {
+        arr = [];
+        flankGrid.set(key, arr);
       }
-    }
-    this.bridgeRoadLookup = (x: number, z: number, maxDist = 8.0): number | null => {
-      let bestD = maxDist;
-      let bestY: number | null = null;
-      for (let i = 0; i < bridgeSamplePts.length; i++) {
-        const p = bridgeSamplePts[i];
-        const d = Math.hypot(p.x - x, p.z - z);
-        if (d < bestD) {
-          bestD = d;
-          bestY = p.y;
+      arr.push({ x, z, y, isBridge });
+    };
+    const bridgeSamplePts: Array<{ x: number; z: number; y: number }> = [];
+    for (const pr of preparedRoads) {
+      if (pr.isFoot || pr.r.isTunnel || pr.r.underBridge) continue;
+      // Include ground/arterial roads, flush river bridges & 동탄순환대로 raised overpass (exclude high IC ramps > 9m)
+      if (pr.effLayer >= 2) continue;
+      const isMajor =
+        pr.r.cls === 'primary' || pr.r.cls === 'secondary' || pr.r.cls === 'trunk' || pr.r.cls === 'motorway';
+      if (!isMajor && !pr.effBridge) continue;
+      for (let i = 0; i < pr.resampled.length; i++) {
+        const [px, pz] = pr.resampled[i];
+        const py = pr.sampleYs[i];
+        addFlankPt(px, pz, py, pr.effBridge);
+        if (pr.effBridge && pr.effLayer === 0) {
+          bridgeSamplePts.push({ x: px, z: pz, y: py });
         }
       }
-      return bestY;
+    }
+    this.bridgeRoadLookup = (x: number, z: number, maxDist = 28.0): number | null => {
+      const rCells = Math.ceil(maxDist / FLANK_CELL);
+      const cx = Math.floor(x / FLANK_CELL);
+      const cz = Math.floor(z / FLANK_CELL);
+      // Collect nearest flush-bridge point and nearest road point (and weighted average of top 2 opposite flanking points!)
+      const candidates: Array<{ d: number; y: number; dx: number; dz: number; isBridge: boolean }> = [];
+      for (let dz = -rCells; dz <= rCells; dz++) {
+        for (let dx = -rCells; dx <= rCells; dx++) {
+          const arr = flankGrid.get(`${cx + dx}_${cz + dz}`);
+          if (!arr) continue;
+          for (let i = 0; i < arr.length; i++) {
+            const p = arr[i];
+            const vx = p.x - x, vz = p.z - z;
+            const d = Math.hypot(vx, vz);
+            if (d <= maxDist) {
+              candidates.push({ d, y: p.y, dx: vx, dz: vz, isBridge: p.isBridge });
+            }
+          }
+        }
+      }
+      if (!candidates.length) return null;
+      candidates.sort((a, b) => a.d - b.d);
+      const nearBridges = candidates.filter((c) => c.isBridge && c.d <= maxDist);
+      const pool = nearBridges.length > 0 && nearBridges[0].d <= 24.0 ? nearBridges : candidates;
+      const a = pool[0];
+      // Find closest flanking point on the OPPOSITE side of (x, z) so wide 동탄대로 NB/SB pairs average cleanly!
+      for (let i = 1; i < Math.min(pool.length, 48); i++) {
+        const b = pool[i];
+        if (b.d > maxDist) break;
+        const dot = a.dx * b.dx + a.dz * b.dz;
+        if (dot < -0.2 * a.d * b.d && Math.abs(b.y - a.y) < 3.5) {
+          return (a.y + b.y) * 0.5;
+        }
+      }
+      return a.y;
     };
 
     // Clean Dark-Asphalt Intersection Junction Pads matched to exact linear asphalt albedo & rendered road height
@@ -6259,9 +6365,12 @@ export class RoadAndWaterBuilder {
 
     const inst = new THREE.InstancedMesh(plane, mat, crosswalks.length);
     const dummy = new THREE.Object3D();
-    crosswalks.forEach((cw, i) => {
+    const crosswalkRefY = (cw: CrosswalkRecord) => {
       const roadY = this.surfaceRoadLookup ? this.surfaceRoadLookup(cw.x, cw.z, 9.0) : null;
-      const y = roadY !== null ? roadY + 0.032 : this.terrain.getHeightAt(cw.x, cw.z) + 0.35;
+      return roadY !== null ? roadY + 0.032 : this.terrain.getHeightAt(cw.x, cw.z) + 0.48;
+    };
+    crosswalks.forEach((cw, i) => {
+      const y = crosswalkRefY(cw);
       dummy.position.set(cw.x, y, cw.z);
       dummy.rotation.set(0, -cw.yaw + Math.PI * 0.5, 0);
       dummy.scale.set(cw.width, 1, cw.length);

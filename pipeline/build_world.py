@@ -2628,6 +2628,18 @@ def solve_road_pt_ys(
         is_chi = bool(chidong_prep is not None and chidong_prep.intersects(ln_b))
         _linearize_bridge(i, 0.018 if is_chi else 0.022)
 
+    # Round 20 Task B: Level twin 11자상가 치동천 bridges (동탄순환대로 SB & NB near 2465,-450) strictly flush!
+    _sh_chi_br = [
+        i for i in bridge_idxs
+        if "동탄순환대로" in (roads_out[i].get("name") or "")
+        and 2430.0 <= LineString(roads_out[i]["pts"]).centroid.x <= 2500.0
+        and -490.0 <= LineString(roads_out[i]["pts"]).centroid.y <= -415.0
+    ]
+    if len(_sh_chi_br) >= 2:
+        _flat_y = float(np.mean([v for bi in _sh_chi_br for v in (pt_ys_all[bi][0], pt_ys_all[bi][-1])]))
+        for bi in _sh_chi_br:
+            pt_ys_all[bi] = [_flat_y for _ in pt_ys_all[bi]]
+
     # Also protect ground edges near water in Pass 6 sync (dist <= 6.0m locked so carved waterbeds never rise!)
 
     # --- Pass 5 & 6: Stamp ptYs/startY/endY/deckY onto roads_out & bridges_out ---
@@ -2808,6 +2820,334 @@ def solve_road_pt_ys(
         "artOver45": art_over_45,
         "artMaxGrade": art_max_g,
         "streamBridgeDipsGt025": br_dips_gt_025,
+    }
+
+
+def stitch_citywide_road_gaps(
+    roads_out: list[dict],
+    final_layers: list[int],
+    water_union,
+    tunnels_out: list[dict],
+    keep_slope_pts: list[tuple[float, float]],
+) -> dict:
+    """
+    Round 20 Citywide Disconnected Road Gap Stitcher:
+    - Computes endpoint degree across ALL non-tunnel layer==0 vehicle roads INCLUDING isBridge
+      (so bridge abutments are never misclassified as dangling gaps!).
+    - Protects map borders, tunnel portals (<=18m), KEEP_REAL_SLOPE guards (<=14m), rivers/water,
+      and opposite parallel dual carriageways.
+    - Projects every real broken degree==1 endpoint (1.0m..28.0m) onto its compatible same-layer
+      target road, snapping to an existing vertex within 2.2m OR inserting the projected junction
+      vertex into the target polyline so both polylines share the exact node (0.000m ptYs step!).
+    """
+    from collections import Counter
+
+    veh_all_idxs = [
+        i for i, r in enumerate(roads_out)
+        if not r.get("isTunnel") and (final_layers[i] or 0) == 0 and r["cls"] != "footway" and len(r["pts"]) >= 2
+    ]
+    deg = Counter()
+    for i in veh_all_idxs:
+        pts_i = roads_out[i]["pts"]
+        deg[(int(round(pts_i[0][0] / 1.6)), int(round(pts_i[0][1] / 1.6)))] += 1
+        deg[(int(round(pts_i[-1][0] / 1.6)), int(round(pts_i[-1][1] / 1.6)))] += 1
+
+    tun_pts = [(float(t[pk]["x"]), float(t[pk]["z"])) for t in tunnels_out for pk in ("startPortal", "endPortal")]
+
+    def _near(x: float, z: float, ref: list[tuple[float, float]], r_m: float) -> bool:
+        r2 = r_m * r_m
+        return any((x - rx) ** 2 + (z - rz) ** 2 <= r2 for rx, rz in ref)
+
+    def _count_dangling(cur_deg: Counter, lns_list: list[LineString], tree_s: STRtree) -> int:
+        cnt = 0
+        for pi, i in enumerate(veh_all_idxs):
+            r = roads_out[i]
+            if r.get("isBridge"):
+                continue
+            pts_i = r["pts"]
+            for is_s in (True, False):
+                ep = pts_i[0] if is_s else pts_i[-1]
+                adj = pts_i[1] if is_s else pts_i[-2]
+                if cur_deg[(int(round(ep[0] / 1.6)), int(round(ep[1] / 1.6)))] >= 2:
+                    continue
+                if ep[0] < -1400.0 or ep[0] > 7000.0 or ep[1] < -2400.0 or ep[1] > 6600.0:
+                    continue
+                if _near(ep[0], ep[1], keep_slope_pts, 14.0) or _near(ep[0], ep[1], tun_pts, 18.0):
+                    continue
+                tx, tz = ep[0] - adj[0], ep[1] - adj[1]
+                tl = math.hypot(tx, tz) or 1.0
+                tx /= tl
+                tz /= tl
+                pt_e = Point(ep[0], ep[1])
+                for ci in tree_s.query(pt_e.buffer(28.0)):
+                    ti = veh_all_idxs[int(ci)]
+                    if ti == i:
+                        continue
+                    tln = lns_list[int(ci)]
+                    d = pt_e.distance(tln)
+                    if d < 1.0 or d > 28.0:
+                        continue
+                    ps = tln.project(pt_e)
+                    ph = tln.interpolate(ps)
+                    pa = tln.interpolate(max(0.0, ps - 2.0))
+                    pb = tln.interpolate(min(tln.length, ps + 2.0))
+                    ttx, ttz = pb.x - pa.x, pb.y - pa.y
+                    ttl = math.hypot(ttx, ttz) or 1.0
+                    ang_dot = abs((tx * ttx + tz * ttz) / ttl)
+                    vx, vz = ph.x - ep[0], ph.y - ep[1]
+                    vl = math.hypot(vx, vz) or 1.0
+                    vx /= vl
+                    vz /= vl
+                    if ang_dot > 0.80 and abs(tx * vx + tz * vz) < 0.55:
+                        continue
+                    cnt += 1
+                    break
+        return cnt
+
+    veh_lns = [LineString(roads_out[i]["pts"]) for i in veh_all_idxs]
+    vtree = STRtree(veh_lns) if veh_lns else None
+    if vtree is None:
+        return {"before": 0, "stitched": 0, "after": 0}
+    before_cnt = _count_dangling(deg, veh_lns, vtree)
+
+    def _insert_vertex_on_target(t_idx: int, hx: float, hz: float) -> tuple[float, float]:
+        tpts = roads_out[t_idx]["pts"]
+        # Snap to existing vertex if within 2.2m
+        best_v = None
+        best_vd = 2.2
+        for vx_t, vz_t in tpts:
+            vd = math.hypot(vx_t - hx, vz_t - hz)
+            if vd < best_vd:
+                best_vd = vd
+                best_v = (vx_t, vz_t)
+        if best_v is not None:
+            return best_v
+        # Otherwise insert exact projected vertex on closest segment
+        best_k = 1
+        best_sd = 1e9
+        sx_out, sz_out = round(hx, 1), round(hz, 1)
+        for k in range(len(tpts) - 1):
+            ax, az = tpts[k]
+            bx, bz = tpts[k + 1]
+            dx_s, dz_s = bx - ax, bz - az
+            l2 = dx_s * dx_s + dz_s * dz_s
+            u = 0.0 if l2 < 1e-6 else max(0.0, min(1.0, ((hx - ax) * dx_s + (hz - az) * dz_s) / l2))
+            px_s, pz_s = ax + dx_s * u, az + dz_s * u
+            sd = math.hypot(hx - px_s, hz - pz_s)
+            if sd < best_sd:
+                best_sd = sd
+                best_k = k + 1
+                sx_out, sz_out = round(px_s, 1), round(pz_s, 1)
+        tpts.insert(best_k, [sx_out, sz_out])
+        return (sx_out, sz_out)
+
+    stitched = 0
+    for pi, i in enumerate(veh_all_idxs):
+        r = roads_out[i]
+        if r.get("isBridge"):
+            continue
+        pts_i = r["pts"]
+        is_self_synth = "이택지길" in (r.get("name") or "")
+        for is_s in (True, False):
+            ep = pts_i[0] if is_s else pts_i[-1]
+            adj = pts_i[1] if is_s else pts_i[-2]
+            if deg[(int(round(ep[0] / 1.6)), int(round(ep[1] / 1.6)))] >= 2:
+                continue
+            if ep[0] < -1400.0 or ep[0] > 7000.0 or ep[1] < -2400.0 or ep[1] > 6600.0:
+                continue
+            if _near(ep[0], ep[1], keep_slope_pts, 14.0) or _near(ep[0], ep[1], tun_pts, 18.0):
+                continue
+            tx, tz = ep[0] - adj[0], ep[1] - adj[1]
+            tl = math.hypot(tx, tz) or 1.0
+            tx /= tl
+            tz /= tl
+            pt_e = Point(ep[0], ep[1])
+
+            best = None
+            for ci in vtree.query(pt_e.buffer(28.0)):
+                ti = veh_all_idxs[int(ci)]
+                if ti == i:
+                    continue
+                rt = roads_out[ti]
+                # Prefer not snapping a real arterial road sideways onto a synthetic 이택지길
+                if not is_self_synth and "이택지길" in (rt.get("name") or ""):
+                    continue
+                tln = veh_lns[int(ci)]
+                d = pt_e.distance(tln)
+                if d < 1.0 or d > 28.0:
+                    continue
+                ps = tln.project(pt_e)
+                ph = tln.interpolate(ps)
+                pa = tln.interpolate(max(0.0, ps - 2.0))
+                pb = tln.interpolate(min(tln.length, ps + 2.0))
+                ttx, ttz = pb.x - pa.x, pb.y - pa.y
+                ttl = math.hypot(ttx, ttz) or 1.0
+                ang_dot = abs((tx * ttx + tz * ttz) / ttl)
+                vx, vz = ph.x - ep[0], ph.y - ep[1]
+                vl = math.hypot(vx, vz) or 1.0
+                vx /= vl
+                vz /= vl
+                # Reject parallel opposite carriageway welding & extreme backward kinks
+                if ang_dot > 0.80 and abs(tx * vx + tz * vz) < 0.55:
+                    continue
+                if not is_self_synth and (tx * vx + tz * vz) < -0.25 and d > 4.0:
+                    continue
+                if _near(ph.x, ph.y, keep_slope_pts, 10.0) or _near(ph.x, ph.y, tun_pts, 14.0):
+                    continue
+                if not water_union.is_empty and LineString([ep, (ph.x, ph.y)]).intersects(water_union.buffer(0.8)):
+                    continue
+                if best is None or d < best[0]:
+                    best = (d, ti, ph.x, ph.y)
+            if best is None:
+                continue
+            _, t_idx, hx, hz = best
+            if math.hypot(hx - adj[0], hz - adj[1]) < 1.5:
+                continue
+            sx, sz = _insert_vertex_on_target(t_idx, hx, hz)
+            if is_s:
+                pts_i[0] = [round(sx, 1), round(sz, 1)]
+            else:
+                pts_i[-1] = [round(sx, 1), round(sz, 1)]
+            veh_lns[pi] = LineString(pts_i)
+            deg[(int(round(sx / 1.6)), int(round(sz / 1.6)))] += 2
+            stitched += 1
+
+    # Recompute exact AFTER count
+    veh_lns_after = [LineString(roads_out[i]["pts"]) for i in veh_all_idxs]
+    vtree_after = STRtree(veh_lns_after)
+    deg_after = Counter()
+    for i in veh_all_idxs:
+        pts_i = roads_out[i]["pts"]
+        deg_after[(int(round(pts_i[0][0] / 1.6)), int(round(pts_i[0][1] / 1.6)))] += 1
+        deg_after[(int(round(pts_i[-1][0] / 1.6)), int(round(pts_i[-1][1] / 1.6)))] += 1
+    after_cnt = _count_dangling(deg_after, veh_lns_after, vtree_after)
+    return {"before": before_cnt, "stitched": stitched, "after": after_cnt}
+
+
+def smooth_danji_interiors(
+    dem: dict,
+    danji_records: list[dict],
+    water_items: list[dict],
+    roads_out: list[dict],
+) -> dict:
+    """
+    Round 20 Danji Interior Bulge Flattener (시범호반써밋, 반도유보라2차, 동탄파크자이 등):
+    Fits a gentle low-slope civil terrace plane (max_slope <= 0.6%) strictly to each danji's
+    perimeter curb elevations and smoothly blends interior VWorld DEM cells onto that plane
+    while locking riverbeds (dist <= 4.0m) and perimeter roadbed edges!
+    """
+    arr: np.ndarray = dem["_array"]
+    rows, cols = arr.shape
+    dx = (dem["maxX"] - dem["minX"]) / (cols - 1)
+    dz = (dem["maxZ"] - dem["minZ"]) / (rows - 1)
+    xs: np.ndarray = dem["_xs"]
+    zs: np.ndarray = dem["_zs"]
+
+    water_lock = np.zeros((rows, cols), dtype=bool)
+    for item in water_items:
+        poly: Polygon = item["poly"]
+        minx, minz, maxx, maxz = poly.bounds
+        c0 = max(0, int(math.floor((minx - 4.0 - dem["minX"]) / dx)))
+        c1 = min(cols, int(math.ceil((maxx + 4.0 - dem["minX"]) / dx)) + 1)
+        r0 = max(0, int(math.floor((minz - 4.0 - dem["minZ"]) / dz)))
+        r1 = min(rows, int(math.ceil((maxz + 4.0 - dem["minZ"]) / dz)) + 1)
+        if c1 > c0 and r1 > r0:
+            xx_s, zz_s = np.meshgrid(xs[c0:c1], zs[r0:r1])
+            water_lock[r0:r1, c0:c1] |= (shapely.distance(shapely.points(xx_s, zz_s), poly) <= 4.0)
+
+    road_lock = np.zeros((rows, cols), dtype=bool)
+    for r in roads_out:
+        if r.get("isTunnel") or r.get("isBridge") or (r.get("layer") or 0) != 0 or r["cls"] == "footway" or len(r["pts"]) < 2:
+            continue
+        rln = LineString(r["pts"])
+        hw = float(r["width"]) * 0.5 + 2.0
+        minx, minz, maxx, maxz = rln.bounds
+        c0 = max(0, int(math.floor((minx - hw - dem["minX"]) / dx)))
+        c1 = min(cols, int(math.ceil((maxx + hw - dem["minX"]) / dx)) + 1)
+        r0 = max(0, int(math.floor((minz - hw - dem["minZ"]) / dz)))
+        r1 = min(rows, int(math.ceil((maxz + hw - dem["minZ"]) / dz)) + 1)
+        if c1 > c0 and r1 > r0:
+            xx_s, zz_s = np.meshgrid(xs[c0:c1], zs[r0:r1])
+            road_lock[r0:r1, c0:c1] |= (shapely.distance(shapely.points(xx_s, zz_s), rln) <= hw)
+
+    def _measure_max_bulge(grid_a: np.ndarray) -> tuple[float, float]:
+        max_b = 0.0
+        hoban_b = 0.0
+        for dr in danji_records:
+            poly: Polygon = dr["poly"]
+            if poly.area < 400.0:
+                continue
+            ext = poly.exterior
+            n_r = max(12, min(48, int(ext.length / 20.0)))
+            rim = [sample_dem_arr(dem, grid_a, ext.interpolate(k / n_r, normalized=True).x, ext.interpolate(k / n_r, normalized=True).y) for k in range(n_r)]
+            rim_med = float(np.median(rim))
+            minx, minz, maxx, maxz = poly.bounds
+            ihs = []
+            gx = minx + 14.0
+            while gx < maxx:
+                gz = minz + 14.0
+                while gz < maxz:
+                    if poly.contains(Point(gx, gz)):
+                        ihs.append(sample_dem_arr(dem, grid_a, gx, gz))
+                    gz += 22.0
+                gx += 22.0
+            if not ihs:
+                continue
+            bg = max(ihs) - rim_med
+            if bg > max_b:
+                max_b = bg
+            if "시범호반" in (dr.get("name") or "") or "호반써밋" in (dr.get("name") or ""):
+                if bg > hoban_b:
+                    hoban_b = bg
+        return max_b, hoban_b
+
+    b_before, hob_before = _measure_max_bulge(arr)
+    patched = 0
+    for dr in danji_records:
+        poly: Polygon = dr["poly"]
+        if poly.area < 400.0:
+            continue
+        ext = poly.exterior
+        n_p = max(16, min(96, int(ext.length / 16.0)))
+        p_pts = [ext.interpolate(k / n_p, normalized=True) for k in range(n_p)]
+        p_xz = [(p.x, p.y) for p in p_pts]
+        p_hs = [sample_dem_arr(dem, arr, p.x, p.y) for p in p_pts]
+        cp = poly.centroid
+        a, b, c_val = _fit_low_slope_plane(p_xz, p_hs, cp.x, cp.y, 0.006)
+        minx, minz, maxx, maxz = poly.bounds
+        c0 = max(0, int(math.floor((minx - dem["minX"]) / dx)))
+        c1 = min(cols, int(math.ceil((maxx - dem["minX"]) / dx)) + 1)
+        r0 = max(0, int(math.floor((minz - dem["minZ"]) / dz)))
+        r1 = min(rows, int(math.ceil((maxz - dem["minZ"]) / dz)) + 1)
+        if c1 <= c0 or r1 <= r0:
+            continue
+        xx_s, zz_s = np.meshgrid(xs[c0:c1], zs[r0:r1])
+        pts_s = shapely.points(xx_s, zz_s)
+        inside = shapely.contains(poly, pts_s)
+        if not np.any(inside):
+            continue
+        d_edge = shapely.distance(pts_s, ext)
+        t_in = np.clip((d_edge - 2.0) / 14.0, 0.0, 1.0)
+        blend = (t_in * t_in * (3.0 - 2.0 * t_in)).astype(np.float32)
+        blend[~inside] = 0.0
+        blend[water_lock[r0:r1, c0:c1]] = 0.0
+        blend[road_lock[r0:r1, c0:c1]] = 0.0
+        act = blend > 0.01
+        if not np.any(act):
+            continue
+        plane_z = (a * (xx_s - cp.x) + b * (zz_s - cp.y) + c_val).astype(np.float32)
+        sub = arr[r0:r1, c0:c1]
+        sub[act] = sub[act] * (1.0 - blend[act]) + plane_z[act] * blend[act]
+        patched += 1
+
+    dem["_array"] = arr
+    b_after, hob_after = _measure_max_bulge(arr)
+    return {
+        "patched": patched,
+        "maxBulgeBefore": round(b_before, 2),
+        "maxBulgeAfter": round(b_after, 2),
+        "hobanBefore": round(hob_before, 2),
+        "hobanAfter": round(hob_after, 2),
     }
 
 
@@ -6436,6 +6776,43 @@ def main() -> None:
 
     print(f"      R17 Pass-2 topology: bridge_abutments_extended={r17_abut_extended} | post_trim_stitched dangling={r17_post_dangling}, synth_raycast={r17_post_synth}")
 
+    # Round 20 Task B: Rebuild `경남·모아·반도 × 동탄순환대로` junction (docs/r20_tram_north_and_sunhwan_junction.json)
+    # Match strictly by geometry/centroid (id-shift-safe): delete ghost bridge [2204], stub [2205],
+    # crooked median diagonal [2223]; downgrade unpaired corner slip ramps [2201, 2220] primary->tertiary!
+    r20_jct_deleted = 0
+    r20_jct_reclassed = 0
+    _keep_r, _keep_ow, _keep_or, _keep_ly = [], [], [], []
+    for _rr, _ow, _orc, _ly in zip(roads_out, roads_out_over_water, over_road_flags, final_layers):
+        _pts_j = _rr.get("pts") or []
+        if len(_pts_j) >= 2 and not (_rr.get("name") or "").strip() and _rr["cls"] != "footway":
+            _cx = sum(p[0] for p in _pts_j) / len(_pts_j)
+            _cz = sum(p[1] for p in _pts_j) / len(_pts_j)
+            _p0, _pN = _pts_j[0], _pts_j[-1]
+            # Ghost sunken bridge [2204] c=(2469,-434) & stub [2205] c=(2485.9,-424.6)
+            _is_2204 = _rr.get("isBridge") and math.hypot(_cx - 2469.0, _cz + 434.0) < 12.0 and math.hypot(_p0[0] - 2458.0, _p0[1] + 443.7) < 8.0
+            _is_2205 = (not _rr.get("isBridge")) and math.hypot(_cx - 2485.9, _cz + 424.6) < 8.0 and math.hypot(_p0[0] - 2480.9, _p0[1] + 423.5) < 6.0
+            # Crooked median diagonal stub [2223] c=(2527.4,-342.8)
+            _is_2223 = (not _rr.get("isBridge")) and math.hypot(_cx - 2527.4, _cz + 342.8) < 12.0 and math.hypot(_pN[0] - 2517.6, _pN[1] + 338.8) < 8.0
+            if _is_2204 or _is_2205 or _is_2223:
+                r20_jct_deleted += 1
+                continue
+            # Corner slip ramps [2201] c=(2458.3,-398.0) & [2220] c=(2549.2,-366.3) primary -> tertiary
+            if _rr["cls"] == "primary" and (math.hypot(_cx - 2458.3, _cz + 398.0) < 10.0 or math.hypot(_cx - 2549.2, _cz + 366.3) < 10.0):
+                _rr["cls"] = "tertiary"
+                r20_jct_reclassed += 1
+        _keep_r.append(_rr)
+        _keep_ow.append(_ow)
+        _keep_or.append(_orc)
+        _keep_ly.append(_ly)
+    roads_out, roads_out_over_water, over_road_flags, final_layers = _keep_r, _keep_ow, _keep_or, _keep_ly
+    print(f"      Round 20 경남·모아·반도 × 동탄순환대로 cleanup: deleted={r20_jct_deleted}, reclassified={r20_jct_reclassed}")
+
+    r20_gap_stats = stitch_citywide_road_gaps(roads_out, final_layers, water_union, tunnels_out, r17_keep_slope_pts)
+    print(
+        f"      Round 20 citywide road gap stitcher: before={r20_gap_stats['before']} | "
+        f"stitched={r20_gap_stats['stitched']} | after={r20_gap_stats['after']}"
+    )
+
     # Build finalized Vehicle Bridge footprints so footways NEVER slice through vehicle bridges and get tagged underBridge=True!
     veh_br_exact_polys = [
         LineString(r["pts"]).buffer(r["width"] * 0.5 + 0.6, cap_style=2)
@@ -6771,6 +7148,12 @@ def main() -> None:
     # along 동탄순환대로 East (11자상가 -> 목동) while preserving 0 water_bed_pokes & 0 road_pokes!
     r18_stats = solve_road_pt_ys(
         dem, roads_out, bridges_out, water_items, water_union, bld_polys_all=bld_polys_all, tunnels_out=tunnels_out
+    )
+    r20_dj_stats = smooth_danji_interiors(dem, danji_records_loc, water_items, roads_out)
+    print(
+        f"      Round 20 danji interior flattener: patched={r20_dj_stats['patched']} | "
+        f"max_bulge={r20_dj_stats['maxBulgeBefore']:.2f}m -> {r20_dj_stats['maxBulgeAfter']:.2f}m | "
+        f"시범호반/호반써밋={r20_dj_stats['hobanBefore']:.2f}m -> {r20_dj_stats['hobanAfter']:.2f}m"
     )
 
     # Run Dense 3m Barycentric Water-Bed Deepening -> Exact Barycentric Road Corridor Clearance (respecting water_ceil_grid!)
@@ -7259,6 +7642,18 @@ def main() -> None:
                     if ri.get("overRoad"):
                         um_rec["overRoad"] = True
                     unified_medians_out.append(um_rec)
+
+        # Round 20 Task B: Drop torn sliver/duplicate medians inside 경남·모아·반도 × 동탄순환대로 junction box
+        _um_before = len(unified_medians_out)
+        unified_medians_out = [
+            um for um in unified_medians_out
+            if not (
+                any(math.hypot(p[0] - 2505.0, p[1] + 385.0) < 34.0 or math.hypot(p[0] - 2470.0, p[1] + 445.0) < 28.0 for p in (um.get("pts") or []))
+                and (float(um.get("gapWidth", 99.0)) < 2.2 or float(um.get("gapWidth", 0.0)) > 12.0)
+            )
+        ]
+        if len(unified_medians_out) < _um_before:
+            print(f"      Round 20 dropped {_um_before - len(unified_medians_out)} torn/duplicate medians in 동탄순환대로 junction")
 
         # Enforce exact endpoint innerExpand continuity across shared vertices (eliminates sawtooth bridge/abutment steps!)
         ep_exp_groups: dict[tuple[int, int, int, str], list[tuple[int, int, float]]] = {}
@@ -8613,7 +9008,7 @@ def main() -> None:
         dem.pop(priv_key, None)
 
     dataset = {
-        "version": 19,
+        "version": 20,
         "originWgs84": [ORIGIN_LAT, ORIGIN_LON],
         "epsg": "EPSG:5179",
         "chunkSize": CHUNK_SIZE,

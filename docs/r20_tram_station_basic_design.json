@@ -1,0 +1,243 @@
+{
+  "meta": {
+    "round": 20,
+    "addendum": 2,
+    "reference": "화성시 동탄도시철도(동탄트램) 기본계획/기본설계 기준 및 국토교통부 「노면전차 건설 및 운전 등에 관한 규칙」",
+    "worldSource": "public/world/dongtan2_world.json (v20)"
+  },
+  "standards": {
+    "tramVehicleLengthM": 35.0,
+    "tramVehicleWidthM": 2.65,
+    "lowFloorHeightM": 0.35,
+    "platformLengthM": 38.0,
+    "canopyLengthM": 30.0,
+    "endRampLengthM": 4.0,
+    "boardingGapM": 0.125,
+    "orientationRule": "100% PARALLEL to spline tangent: rotation.y = Math.atan2(tx, tz) (NEVER Math.PI*0.5 - yaw!)",
+    "elevationRule": "Seat station Y strictly on post-guard spline pt.y so deck stays flush with rails across ramps & bridges.",
+    "layoutDimensions": {
+      "island": {
+        "koreanName": "섬식 승강장",
+        "trackHalfSpacingM": 2.95,
+        "splayTransitionM": 30.0,
+        "platformWidthM": 3.0,
+        "totalWidthM": 8.55,
+        "minMedianGapM": 9.0,
+        "notes": "Single central low-floor deck between splayed tracks; tactile blocks on BOTH track-facing edges; 4m end ramps to median crosswalks."
+      },
+      "side": {
+        "koreanName": "상대식 승강장",
+        "trackHalfSpacingM": 1.7,
+        "platformWidthM": 2.4,
+        "platformCenterOffsetM": 4.35,
+        "totalWidthM": 11.1,
+        "minMedianGapM": 11.5,
+        "notes": "Used at wide major transfer hubs (e.g. 동탄역 동측 107, gapWidth=14.99m); tempered glass windbreak + outer road-facing safety fence (방호울타리)."
+      },
+      "staggered_side": {
+        "koreanName": "엇갈림 상대식 승강장",
+        "trackHalfSpacingM": 1.7,
+        "platformWidthM": 2.4,
+        "platformCenterOffsetM": 4.35,
+        "staggerOffsetZM": 23.0,
+        "totalWidthM": 8.5,
+        "notes": "Used on narrower medians (<9.0m) and intersection-constrained corridors; +x platform at z=+23m, -x platform at z=-23m across central crosswalk gap so traffic lanes stay unobstructed."
+      }
+    },
+    "safetyAndAccessibility": [
+      "0.35m level boarding height matching 100% low-floor tram doors",
+      "Yellow tactile warning blocks (점자블록) ONLY along track-facing boarding edge",
+      "Road-facing outer safety fence (방호울타리) & tempered glass windbreak shelter",
+      "4m barrier-free sloped end ramps (경사로) connected directly to median crosswalks",
+      "Double-sided station signboard oriented parallel to the platform/track axis"
+    ]
+  },
+  "stations": [
+    {
+      "code": "104",
+      "line": 1,
+      "nameKo": "석우동·한림대병원",
+      "medianGapM": 6.57,
+      "layout": "staggered_side",
+      "note": "Narrow 동탄순환대로 west median"
+    },
+    {
+      "code": "105",
+      "line": 1,
+      "nameKo": "동탄역 푸르지오·예당",
+      "medianGapM": 7.72,
+      "layout": "staggered_side",
+      "note": "Hero complex access; keeps all 동탄순환대로 lanes clear"
+    },
+    {
+      "code": "106",
+      "line": 1,
+      "nameKo": "영천·테크노밸리",
+      "medianGapM": null,
+      "layout": "staggered_side",
+      "suggestedShift": {
+        "x": 830.0,
+        "z": -1039.5,
+        "reason": "Move off 경부고속도로 (x=909.8) onto west approach of 동탄순환대로 overpass (#285)"
+      }
+    },
+    {
+      "code": "107",
+      "line": 1,
+      "nameKo": "동탄역(동측)",
+      "medianGapM": 14.99,
+      "layout": "side",
+      "note": "Major SRT/GTX-A/Indong/Tram transfer hub; 11.1m fits cleanly inside 14.99m 동탄대로 median"
+    },
+    {
+      "code": "108",
+      "line": 1,
+      "nameKo": "청계·트레이더스",
+      "medianGapM": 16.68,
+      "layout": "island",
+      "note": "Wide 동탄대로 median"
+    },
+    {
+      "code": "109",
+      "line": 1,
+      "nameKo": "동탄경찰서",
+      "medianGapM": 9.03,
+      "layout": "island",
+      "note": "Fits 8.55m island cleanly inside 9.03m median"
+    },
+    {
+      "code": "110",
+      "line": 1,
+      "nameKo": "신리천2교·나래학교",
+      "medianGapM": 11.27,
+      "layout": "island",
+      "note": "Wide 동탄대로 median"
+    },
+    {
+      "code": "111",
+      "line": 1,
+      "nameKo": "동탄호수공원 북측",
+      "medianGapM": 14.3,
+      "layout": "island",
+      "note": "Wide 동탄대로 median"
+    },
+    {
+      "code": "112",
+      "line": 1,
+      "nameKo": "동탄호수공원 동측",
+      "medianGapM": 8.68,
+      "layout": "staggered_side",
+      "note": "Transfer hub on 8.68m 동탄대로 section; avoids encroaching on car lanes"
+    },
+    {
+      "code": "113",
+      "line": 1,
+      "nameKo": "장지동·화남초",
+      "medianGapM": 8.12,
+      "layout": "staggered_side",
+      "note": "8.12m median -> staggered_side"
+    },
+    {
+      "code": "114",
+      "line": 1,
+      "nameKo": "방교동·동탄산단",
+      "medianGapM": 9.12,
+      "layout": "island",
+      "note": "Fits 8.55m island cleanly inside 9.12m median"
+    },
+    {
+      "code": "307",
+      "line": 2,
+      "nameKo": "여울공원·반도7차",
+      "medianGapM": 3.4,
+      "layout": "staggered_side",
+      "note": "Narrow 동탄광역환승로; zero lane blockage"
+    },
+    {
+      "code": "201",
+      "line": 2,
+      "nameKo": "동탄역(서·북측)",
+      "medianGapM": null,
+      "layout": "staggered_side",
+      "note": "Undivided 2-lane 동탄역로; staggered_side keeps vehicle flow clear"
+    },
+    {
+      "code": "202",
+      "line": 2,
+      "nameKo": "영천·다원이음터",
+      "medianGapM": 6.74,
+      "layout": "staggered_side",
+      "note": "Narrow 6.74m north median"
+    },
+    {
+      "code": "203",
+      "line": 2,
+      "nameKo": "치동천·11자상가",
+      "medianGapM": 12.54,
+      "layout": "island",
+      "note": "Wide 동탄순환대로 median"
+    },
+    {
+      "code": "204",
+      "line": 2,
+      "nameKo": "청계중앙공원·카림애비뉴",
+      "medianGapM": 14.74,
+      "layout": "island",
+      "note": "Wide 동탄순환대로 median"
+    },
+    {
+      "code": "205",
+      "line": 2,
+      "nameKo": "목동 북측·이음터",
+      "medianGapM": 9.18,
+      "layout": "island",
+      "note": "Fits 8.55m island cleanly"
+    },
+    {
+      "code": "206",
+      "line": 2,
+      "nameKo": "목동 남측·신리천공원",
+      "medianGapM": 12.07,
+      "layout": "island",
+      "note": "Wide 동탄순환대로 median"
+    },
+    {
+      "code": "207",
+      "line": 2,
+      "nameKo": "산척동 북측·신리IC",
+      "medianGapM": 10.38,
+      "layout": "island",
+      "note": "Wide 동탄순환대로 median"
+    },
+    {
+      "code": "208",
+      "line": 2,
+      "nameKo": "산척동 남측·호수공원",
+      "medianGapM": 14.47,
+      "layout": "island",
+      "note": "Wide 동탄순환대로 median"
+    },
+    {
+      "code": "209",
+      "line": 2,
+      "nameKo": "동탄호수공원 환승",
+      "medianGapM": 8.14,
+      "layout": "staggered_side",
+      "note": "8.14m median near 112 transfer"
+    },
+    {
+      "code": "210",
+      "line": 2,
+      "nameKo": "장지동·차량기지",
+      "medianGapM": 9.68,
+      "layout": "island",
+      "note": "Fits 8.55m island cleanly"
+    }
+  ],
+  "summary": {
+    "totalStations": 22,
+    "island": 12,
+    "side": 1,
+    "staggered_side": 9
+  }
+}

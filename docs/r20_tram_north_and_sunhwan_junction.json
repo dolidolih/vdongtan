@@ -1,0 +1,1094 @@
+{
+  "meta": {
+    "round": 20,
+    "worldSource": "public/world/dongtan2_world.json (v19)",
+    "originWgs84": [
+      37.2,
+      127.085
+    ],
+    "epsg": "EPSG:5179"
+  },
+  "tramLine1North": {
+    "routeDescriptionKo": "동탄1 석우동/한림대병원(104) → 동탄순환대로 북측 → 동탄역 푸르지오/예당(105) → 동탄테크노밸리/치동초(106) → 동탄대로(107 동탄역) → 동탄호수공원(112) → 방교동(114)",
+    "heroComplex": {
+      "name": "동탄역 푸르지오",
+      "center": [
+        444.2,
+        -903.4
+      ]
+    },
+    "northLegPts": [
+      [
+        -120.0,
+        -1040.0
+      ],
+      [
+        -60.0,
+        -1039.8
+      ],
+      [
+        0.0,
+        -1039.6
+      ],
+      [
+        60.0,
+        -1039.5
+      ],
+      [
+        120.0,
+        -1039.3
+      ],
+      [
+        180.0,
+        -1039.2
+      ],
+      [
+        240.0,
+        -1039.0
+      ],
+      [
+        300.0,
+        -1038.2
+      ],
+      [
+        360.0,
+        -1037.7
+      ],
+      [
+        420.0,
+        -1037.3
+      ],
+      [
+        480.0,
+        -1036.9
+      ],
+      [
+        540.0,
+        -1036.5
+      ],
+      [
+        600.0,
+        -1036.1
+      ],
+      [
+        660.0,
+        -1035.6
+      ],
+      [
+        720.0,
+        -1034.8
+      ],
+      [
+        780.0,
+        -1033.0
+      ],
+      [
+        840.0,
+        -1031.0
+      ],
+      [
+        900.0,
+        -1029.7
+      ],
+      [
+        960.0,
+        -1028.7
+      ],
+      [
+        1020.0,
+        -1028.5
+      ],
+      [
+        1080.0,
+        -1030.1
+      ],
+      [
+        1140.0,
+        -1032.4
+      ],
+      [
+        1200.0,
+        -1032.5
+      ],
+      [
+        1218.0,
+        -1040.0
+      ],
+      [
+        1228.5,
+        -1034.0
+      ],
+      [
+        1230.1,
+        -1020.0
+      ]
+    ],
+    "northLegLengthM": 1365.9,
+    "optionalUpperDongtanDaeroSpurPts": [
+      [
+        1230.1,
+        -1070.0
+      ],
+      [
+        1230.4,
+        -1135.0
+      ],
+      [
+        1231.8,
+        -1200.0
+      ],
+      [
+        1238.7,
+        -1265.0
+      ],
+      [
+        1255.0,
+        -1330.0
+      ],
+      [
+        1282.8,
+        -1395.0
+      ],
+      [
+        1324.5,
+        -1460.0
+      ],
+      [
+        1387.1,
+        -1525.0
+      ],
+      [
+        1471.2,
+        -1590.0
+      ],
+      [
+        1558.7,
+        -1655.0
+      ],
+      [
+        1626.6,
+        -1720.0
+      ]
+    ],
+    "fullCombinedLine1Pts": [
+      [
+        -120.0,
+        -1040.0
+      ],
+      [
+        -60.0,
+        -1039.8
+      ],
+      [
+        0.0,
+        -1039.6
+      ],
+      [
+        60.0,
+        -1039.5
+      ],
+      [
+        120.0,
+        -1039.3
+      ],
+      [
+        180.0,
+        -1039.2
+      ],
+      [
+        240.0,
+        -1039.0
+      ],
+      [
+        300.0,
+        -1038.2
+      ],
+      [
+        360.0,
+        -1037.7
+      ],
+      [
+        420.0,
+        -1037.3
+      ],
+      [
+        480.0,
+        -1036.9
+      ],
+      [
+        540.0,
+        -1036.5
+      ],
+      [
+        600.0,
+        -1036.1
+      ],
+      [
+        660.0,
+        -1035.6
+      ],
+      [
+        720.0,
+        -1034.8
+      ],
+      [
+        780.0,
+        -1033.0
+      ],
+      [
+        840.0,
+        -1031.0
+      ],
+      [
+        900.0,
+        -1029.7
+      ],
+      [
+        960.0,
+        -1028.7
+      ],
+      [
+        1020.0,
+        -1028.5
+      ],
+      [
+        1080.0,
+        -1030.1
+      ],
+      [
+        1140.0,
+        -1032.4
+      ],
+      [
+        1200.0,
+        -1032.5
+      ],
+      [
+        1218.0,
+        -1040.0
+      ],
+      [
+        1228.5,
+        -1034.0
+      ],
+      [
+        1230.1,
+        -1020.0
+      ],
+      [
+        1230.2,
+        -1005.0
+      ],
+      [
+        1230.2,
+        -940.0
+      ],
+      [
+        1229.9,
+        -875.0
+      ],
+      [
+        1229.8,
+        -810.0
+      ],
+      [
+        1230.0,
+        -745.0
+      ],
+      [
+        1230.1,
+        -680.0
+      ],
+      [
+        1230.0,
+        -615.0
+      ],
+      [
+        1229.3,
+        -550.0
+      ],
+      [
+        1228.2,
+        -485.0
+      ],
+      [
+        1227.8,
+        -420.0
+      ],
+      [
+        1227.6,
+        -355.0
+      ],
+      [
+        1227.5,
+        -290.0
+      ],
+      [
+        1227.2,
+        -225.0
+      ],
+      [
+        1226.5,
+        -160.0
+      ],
+      [
+        1226.5,
+        -95.0
+      ],
+      [
+        1226.3,
+        -30.0
+      ],
+      [
+        1226.0,
+        35.0
+      ],
+      [
+        1225.6,
+        100.0
+      ],
+      [
+        1225.1,
+        165.0
+      ],
+      [
+        1224.0,
+        230.0
+      ],
+      [
+        1223.3,
+        295.0
+      ],
+      [
+        1222.8,
+        360.0
+      ],
+      [
+        1222.5,
+        425.0
+      ],
+      [
+        1222.3,
+        490.0
+      ],
+      [
+        1222.3,
+        555.0
+      ],
+      [
+        1222.0,
+        620.0
+      ],
+      [
+        1221.3,
+        685.0
+      ],
+      [
+        1221.1,
+        750.0
+      ],
+      [
+        1221.0,
+        815.0
+      ],
+      [
+        1220.9,
+        880.0
+      ],
+      [
+        1220.9,
+        945.0
+      ],
+      [
+        1221.2,
+        1010.0
+      ],
+      [
+        1224.8,
+        1075.0
+      ],
+      [
+        1235.5,
+        1140.0
+      ],
+      [
+        1252.5,
+        1205.0
+      ],
+      [
+        1276.3,
+        1270.0
+      ],
+      [
+        1302.1,
+        1335.0
+      ],
+      [
+        1327.8,
+        1400.0
+      ],
+      [
+        1353.2,
+        1465.0
+      ],
+      [
+        1377.4,
+        1530.0
+      ],
+      [
+        1401.4,
+        1595.0
+      ],
+      [
+        1424.6,
+        1660.0
+      ],
+      [
+        1447.9,
+        1725.0
+      ],
+      [
+        1470.9,
+        1790.0
+      ],
+      [
+        1495.1,
+        1855.0
+      ],
+      [
+        1519.1,
+        1920.0
+      ],
+      [
+        1543.2,
+        1985.0
+      ],
+      [
+        1567.2,
+        2050.0
+      ],
+      [
+        1593.6,
+        2115.0
+      ],
+      [
+        1617.4,
+        2180.0
+      ],
+      [
+        1641.5,
+        2245.0
+      ],
+      [
+        1666.5,
+        2310.0
+      ],
+      [
+        1691.5,
+        2375.0
+      ],
+      [
+        1716.5,
+        2440.0
+      ],
+      [
+        1741.1,
+        2505.0
+      ],
+      [
+        1765.1,
+        2570.0
+      ],
+      [
+        1789.2,
+        2635.0
+      ],
+      [
+        1813.4,
+        2700.0
+      ],
+      [
+        1838.7,
+        2765.0
+      ],
+      [
+        1863.4,
+        2830.0
+      ],
+      [
+        1886.4,
+        2895.0
+      ],
+      [
+        1903.7,
+        2960.0
+      ],
+      [
+        1913.1,
+        3025.0
+      ],
+      [
+        1916.2,
+        3090.0
+      ],
+      [
+        1915.8,
+        3155.0
+      ],
+      [
+        1914.4,
+        3220.0
+      ],
+      [
+        1911.6,
+        3285.0
+      ],
+      [
+        1904.4,
+        3350.0
+      ],
+      [
+        1901.6,
+        3415.0
+      ],
+      [
+        1903.4,
+        3480.0
+      ],
+      [
+        1910.3,
+        3545.0
+      ],
+      [
+        1912.6,
+        3610.0
+      ],
+      [
+        1912.7,
+        3675.0
+      ],
+      [
+        1912.8,
+        3740.0
+      ],
+      [
+        1913.3,
+        3805.0
+      ],
+      [
+        1914.2,
+        3870.0
+      ],
+      [
+        1914.0,
+        3935.0
+      ],
+      [
+        1909.1,
+        4000.0
+      ],
+      [
+        1894.2,
+        4065.0
+      ],
+      [
+        1870.5,
+        4130.0
+      ],
+      [
+        1840.9,
+        4195.0
+      ],
+      [
+        1806.4,
+        4260.0
+      ],
+      [
+        1769.2,
+        4325.0
+      ],
+      [
+        1733.9,
+        4390.0
+      ],
+      [
+        1698.9,
+        4455.0
+      ],
+      [
+        1662.6,
+        4520.0
+      ],
+      [
+        1627.8,
+        4585.0
+      ],
+      [
+        1594.7,
+        4650.0
+      ],
+      [
+        1559.9,
+        4715.0
+      ],
+      [
+        1526.7,
+        4780.0
+      ],
+      [
+        1494.6,
+        4845.0
+      ]
+    ],
+    "fullCombinedLine1LengthM": 7452.2,
+    "stationsNorth": [
+      {
+        "code": "104",
+        "line": 1,
+        "nameKo": "석우동·한림대병원",
+        "nameEn": "Seogu / Hallym Univ. Hospital",
+        "x": -95.0,
+        "z": -1039.9,
+        "yaw": 1.5675,
+        "chainageM": 25.0,
+        "snapDistM": 2.1,
+        "platformType": "side",
+        "isTransfer": false,
+        "notes": "동탄1 석우동·삼성반도체 후문·한림대동탄성심병원 진입부"
+      },
+      {
+        "code": "105",
+        "line": 1,
+        "nameKo": "동탄역 푸르지오·예당",
+        "nameEn": "Dongtan Station Prugio / Yedang",
+        "x": 444.0,
+        "z": -1037.1,
+        "yaw": 1.5641,
+        "chainageM": 564.0,
+        "snapDistM": 4.9,
+        "platformType": "island",
+        "isTransfer": false,
+        "notes": "동탄역 푸르지오(Hero) 북측 직결 · 동부대로/동탄순환대로 교차 · 예당중·고교 인근"
+      },
+      {
+        "code": "106",
+        "line": 1,
+        "nameKo": "영천·테크노밸리",
+        "nameEn": "Yeongcheon / Techno Valley",
+        "x": 909.8,
+        "z": -1029.5,
+        "yaw": 1.5541,
+        "chainageM": 1029.9,
+        "snapDistM": 10.5,
+        "platformType": "island",
+        "isTransfer": true,
+        "notes": "동탄테크노밸리 남측 · IT타워 · 치동초·중·고교 · 동탄역 북측 진입"
+      }
+    ],
+    "integrationNote": "In DongtanTramSystem.ts, prepend northLegPts (stopping at Station 106/1230.1,-1040) to the existing Line 1 동탄대로 spine (z >= -1035), and place Stations 104, 105 (동탄역 푸르지오), and 106 along the northern leg. Also note Line 2 currently overlaps 106->202 at (1227,-1032) cleanly as a transfer!"
+  },
+  "sunhwanJunctionForensics": {
+    "locationNameKo": "동탄순환대로 × 동탄치동천로 교차로 및 치동천교 (경남아너스빌 · 모아미래도 · 시범반도유보라)",
+    "center": {
+      "x": 2505.0,
+      "z": -385.0
+    },
+    "bridgeCenter": {
+      "x": 2470.0,
+      "z": -445.0
+    },
+    "surroundingComplexes": [
+      {
+        "name": "경남아너스빌",
+        "quadrant": "NW",
+        "center": [
+          2294.0,
+          -549.5
+        ]
+      },
+      {
+        "name": "모아미래도",
+        "quadrant": "NE/E",
+        "center": [
+          2676.2,
+          -285.1
+        ]
+      },
+      {
+        "name": "시범반도유보라 아이비파크",
+        "quadrant": "SW/W",
+        "center": [
+          2397.2,
+          -244.0
+        ]
+      }
+    ],
+    "rootCauses": [
+      "CRITICAL: road[2204] (BR[111], 30.7m) is a sunken (deckY=31.27m vs twins 37.0m/39.41m), dangling dead-end ghost bridge stub sitting between twin 치동천 bridges road[2040] and road[2207], causing a -8m cliff via road[2205] (16.3m, ptY=29.67->37.70m, 49% grade!).",
+      "road[2223] (53.4m, pair=None) is a crooked diagonal stub cutting across the 동탄순환대로 median between (2547.2,-329.9) and (2517.6,-338.8) — does NOT exist on Z=17 satellite imagery.",
+      "road[2201] (47.8m, cls=primary, pair=None) and road[2220] (58.1m, cls=primary, pair=None) are misclassified unpaired slip ramps inside the intersection box.",
+      "동탄순환대로 SB/NB approaches are shattered into 10 micro-fragments (4.0m–13.7m: [2219],[2224],[2214],[2229],[2208],[2211],[2209],[2210],[2041],[2202]) causing torn/overlapping steel_median ribbons (M[548..580], incl. duplicate gapW=15.3/15.5m M[567]/[568] and paper-thin gapW=1.0–1.8m slivers crossing straight through the junction box!).",
+      "road[2257] (residential, 359m) ends dangling at (2573.1,-512.2), ~8m short of 동탄순환대로24길 [2260]."
+    ],
+    "actions": [
+      {
+        "op": "DELETE_ROAD",
+        "roadIndices": [
+          2204,
+          2205
+        ],
+        "bridgeIndices": [
+          111
+        ],
+        "reason": "Ghost sunken (-8m, 49% cliff) dangling bridge stub between twin 치동천 bridges [2040]/[2207]."
+      },
+      {
+        "op": "DELETE_ROAD",
+        "roadIndices": [
+          2223
+        ],
+        "reason": "Non-existent crooked 53.4m diagonal stub slicing across 동탄순환대로 median."
+      },
+      {
+        "op": "RECLASSIFY_OR_DELETE_SLIP",
+        "roadIndices": [
+          2201,
+          2220
+        ],
+        "targetCls": "tertiary",
+        "reason": "Curved corner turn lanes currently tagged primary with pair=None; downgrade to tertiary one-way slip or absorb into clean intersection pad."
+      },
+      {
+        "op": "MERGE_AND_REPAIR_CORRIDOR",
+        "corridor": "동탄순환대로 SB (west/southbound)",
+        "roadIndices": [
+          2039,
+          2041,
+          2040,
+          2211,
+          2206,
+          2214,
+          2225,
+          2262
+        ],
+        "targetCls": "secondary",
+        "targetPair": "SB↔NB unified",
+        "flatBridgeY": 35.8,
+        "reason": "Merge shattered micro-shards into 1 continuous smooth carriageway flat across 치동천."
+      },
+      {
+        "op": "MERGE_AND_REPAIR_CORRIDOR",
+        "corridor": "동탄순환대로 NB (east/northbound)",
+        "roadIndices": [
+          2042,
+          2202,
+          2210,
+          2209,
+          2207,
+          2208,
+          2229,
+          2228,
+          2224,
+          2222,
+          2219,
+          2263
+        ],
+        "targetCls": "secondary",
+        "targetPair": "SB↔NB unified",
+        "flatBridgeY": 37.5,
+        "reason": "Merge shattered micro-shards into 1 continuous smooth carriageway flat across 치동천 (align bridge deck height to match SB!)."
+      },
+      {
+        "op": "REBUILD_MEDIANS",
+        "medianIndicesToDrop": [
+          548,
+          549,
+          551,
+          552,
+          553,
+          562,
+          563,
+          564,
+          565,
+          566,
+          567,
+          568,
+          569,
+          570,
+          571,
+          572,
+          573,
+          574,
+          575,
+          579,
+          580
+        ],
+        "reason": "Drop duplicate/overlapping gapW=1.0–1.8m slivers and junction-box medians; regenerate ONE clean steel_median per leg outside the (2505,-385) r=32m intersection box."
+      },
+      {
+        "op": "STITCH_DANGLING_ENDPOINT",
+        "roadIndex": 2257,
+        "endpoint": "end",
+        "from": [
+          2573.1,
+          -512.2
+        ],
+        "targetRoadIndex": 2260,
+        "targetRoadName": "동탄순환대로24길",
+        "reason": "Connect dangling 359m residential street cleanly to 동탄순환대로24길 (~8m north)."
+      },
+      {
+        "op": "KEEP_CLEAN",
+        "roadIndices": [
+          2200,
+          2199,
+          2260,
+          2271,
+          2032,
+          2033,
+          2259,
+          2266,
+          2284,
+          2299
+        ],
+        "reason": "Valid surrounding collector/arterial legs & east 치동천 bridge [2271]; verify smooth ptY tie-in at intersection (~36.5–37.8m)."
+      }
+    ],
+    "intersectionBoxClearance": {
+      "cx": 2505.0,
+      "cz": -385.0,
+      "radiusM": 32.0
+    }
+  },
+  "sunkenDanjiDiagnostic": {
+    "rootCause": "Un-subdivided outer-ring earcut danji ground polygons dip beneath interior VWorld contour terrain bumps whenever interior terrain exceeds rim elevation (and/or relief > 2m across large 250–600m pads).",
+    "sibeomHoban": {
+      "name": "시범호반베르디움",
+      "nBlds": 17,
+      "cx": 2196.9,
+      "cz": 202.1,
+      "sizeM": "560x198",
+      "rimMinY": 27.12,
+      "rimAvgY": 32.52,
+      "intAvgY": 31.33,
+      "intMaxY": 34.88,
+      "bulgeOverAvgM": 2.36,
+      "bulgeOverMinM": 7.75,
+      "totalReliefM": 11.51
+    },
+    "totalRealComplexesChecked": 136,
+    "top15Complexes": [
+      {
+        "name": "동탄2LH4단지아파트",
+        "nBlds": 18,
+        "cx": 3245.4,
+        "cz": -654.2,
+        "sizeM": "461x368",
+        "rimMinY": 30.85,
+        "rimAvgY": 63.25,
+        "intAvgY": 60.34,
+        "intMaxY": 105.58,
+        "bulgeOverAvgM": 42.34,
+        "bulgeOverMinM": 74.73,
+        "totalReliefM": 84.32
+      },
+      {
+        "name": "반도 유보라 아이비파크 10.2",
+        "nBlds": 23,
+        "cx": 3974.5,
+        "cz": 3912.4,
+        "sizeM": "520x354",
+        "rimMinY": 64.78,
+        "rimAvgY": 91.84,
+        "intAvgY": 92.25,
+        "intMaxY": 133.31,
+        "bulgeOverAvgM": 41.46,
+        "bulgeOverMinM": 68.53,
+        "totalReliefM": 68.53
+      },
+      {
+        "name": "청계숲사랑으로부영",
+        "nBlds": 13,
+        "cx": 3184.7,
+        "cz": 179.5,
+        "sizeM": "397x355",
+        "rimMinY": 55.66,
+        "rimAvgY": 70.26,
+        "intAvgY": 71.59,
+        "intMaxY": 110.38,
+        "bulgeOverAvgM": 40.12,
+        "bulgeOverMinM": 54.72,
+        "totalReliefM": 54.72
+      },
+      {
+        "name": "동탄역포레너스아파트",
+        "nBlds": 18,
+        "cx": 2848.7,
+        "cz": -696.5,
+        "sizeM": "345x395",
+        "rimMinY": 27.33,
+        "rimAvgY": 55.43,
+        "intAvgY": 53.2,
+        "intMaxY": 95.08,
+        "bulgeOverAvgM": 39.65,
+        "bulgeOverMinM": 67.75,
+        "totalReliefM": 83.77
+      },
+      {
+        "name": "동탄파크자이",
+        "nBlds": 19,
+        "cx": 2568.2,
+        "cz": -1285.0,
+        "sizeM": "348x366",
+        "rimMinY": 52.29,
+        "rimAvgY": 69.47,
+        "intAvgY": 72.59,
+        "intMaxY": 100.92,
+        "bulgeOverAvgM": 31.45,
+        "bulgeOverMinM": 48.64,
+        "totalReliefM": 52.2
+      },
+      {
+        "name": "대원칸타빌포레지움",
+        "nBlds": 10,
+        "cx": 3231.1,
+        "cz": 497.2,
+        "sizeM": "286x250",
+        "rimMinY": 57.34,
+        "rimAvgY": 66.98,
+        "intAvgY": 65.87,
+        "intMaxY": 91.87,
+        "bulgeOverAvgM": 24.88,
+        "bulgeOverMinM": 34.53,
+        "totalReliefM": 34.53
+      },
+      {
+        "name": "동탄e편한세상",
+        "nBlds": 19,
+        "cx": 3727.4,
+        "cz": 904.3,
+        "sizeM": "322x439",
+        "rimMinY": 54.9,
+        "rimAvgY": 69.44,
+        "intAvgY": 65.2,
+        "intMaxY": 92.4,
+        "bulgeOverAvgM": 22.96,
+        "bulgeOverMinM": 37.5,
+        "totalReliefM": 54.14
+      },
+      {
+        "name": "금호펜테리움 센트럴파크동탄",
+        "nBlds": 13,
+        "cx": 2037.4,
+        "cz": 2154.8,
+        "sizeM": "464x174",
+        "rimMinY": 14.72,
+        "rimAvgY": 24.39,
+        "intAvgY": 20.4,
+        "intMaxY": 46.84,
+        "bulgeOverAvgM": 22.44,
+        "bulgeOverMinM": 32.12,
+        "totalReliefM": 44.86
+      },
+      {
+        "name": "e편한세상동탄파크아너스아파트",
+        "nBlds": 13,
+        "cx": 5660.9,
+        "cz": 2743.1,
+        "sizeM": "346x394",
+        "rimMinY": 78.04,
+        "rimAvgY": 98.39,
+        "intAvgY": 89.83,
+        "intMaxY": 120.68,
+        "bulgeOverAvgM": 22.29,
+        "bulgeOverMinM": 42.64,
+        "totalReliefM": 57.7
+      },
+      {
+        "name": "동탄2LH행복주택2단지",
+        "nBlds": 27,
+        "cx": 1843.9,
+        "cz": -1405.6,
+        "sizeM": "351x361",
+        "rimMinY": 29.68,
+        "rimAvgY": 39.74,
+        "intAvgY": 37.81,
+        "intMaxY": 61.8,
+        "bulgeOverAvgM": 22.06,
+        "bulgeOverMinM": 32.12,
+        "totalReliefM": 48.42
+      },
+      {
+        "name": "동탄2센트럴써밋아파트",
+        "nBlds": 8,
+        "cx": 3398.4,
+        "cz": 2717.8,
+        "sizeM": "202x314",
+        "rimMinY": 44.28,
+        "rimAvgY": 55.04,
+        "intAvgY": 52.91,
+        "intMaxY": 76.35,
+        "bulgeOverAvgM": 21.31,
+        "bulgeOverMinM": 32.07,
+        "totalReliefM": 42.32
+      },
+      {
+        "name": "동탄파크릭스 A51-2BL",
+        "nBlds": 9,
+        "cx": 4986.5,
+        "cz": 1119.5,
+        "sizeM": "176x243",
+        "rimMinY": 54.38,
+        "rimAvgY": 75.17,
+        "intAvgY": 74.39,
+        "intMaxY": 92.51,
+        "bulgeOverAvgM": 17.34,
+        "bulgeOverMinM": 38.13,
+        "totalReliefM": 49.33
+      },
+      {
+        "name": "동탄행복마을 푸르지오",
+        "nBlds": 12,
+        "cx": 3124.8,
+        "cz": -1258.9,
+        "sizeM": "277x332",
+        "rimMinY": 74.31,
+        "rimAvgY": 94.75,
+        "intAvgY": 87.9,
+        "intMaxY": 111.45,
+        "bulgeOverAvgM": 16.7,
+        "bulgeOverMinM": 37.14,
+        "totalReliefM": 53.67
+      },
+      {
+        "name": "화성동탄2 로렌하우스",
+        "nBlds": 29,
+        "cx": 5253.4,
+        "cz": 2046.8,
+        "sizeM": "432x188",
+        "rimMinY": 54.36,
+        "rimAvgY": 61.63,
+        "intAvgY": 60.69,
+        "intMaxY": 78.17,
+        "bulgeOverAvgM": 16.54,
+        "bulgeOverMinM": 23.81,
+        "totalReliefM": 27.76
+      },
+      {
+        "name": "금강펜테리움 센트럴파크2",
+        "nBlds": 10,
+        "cx": 2756.6,
+        "cz": 2521.8,
+        "sizeM": "256x250",
+        "rimMinY": 39.91,
+        "rimAvgY": 47.46,
+        "intAvgY": 44.71,
+        "intMaxY": 63.18,
+        "bulgeOverAvgM": 15.71,
+        "bulgeOverMinM": 23.27,
+        "totalReliefM": 25.68
+      }
+    ],
+    "recommendedFix": "Subdivide danji ground polygons with a 10m–14m interior Steiner grid (terrain.getHeightAt(x,z) + 0.20m per vertex + polygonOffset), seat walkways/plazas/beds at +0.22..0.28m, and gently smooth interior VWorld DEM cells inside danji pads."
+  }
+}

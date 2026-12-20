@@ -1,8 +1,12 @@
 import * as THREE from 'three';
 import tramSpecJson from '../../docs/dongtan_tram_and_station_exits_spec.json';
+import r20NorthJson from '../../docs/r20_tram_north_and_sunhwan_junction.json';
+import basicDesignJson from '../../docs/r20_tram_station_basic_design.json';
 import type { BuildingRecord, TunnelRecord } from '../types/world';
 import type { TerrainSystem } from './TerrainSampler';
 import type { RoadAndWaterBuilder } from './RoadAndWaterBuilder';
+
+type StationLayoutKind = 'island' | 'side' | 'staggered_side';
 
 interface RawTramLine {
   lineNumber: number;
@@ -25,9 +29,29 @@ interface RawTramStation {
   z: number;
   yaw: number;
   chainageM: number;
-  platformType: 'island' | 'side';
+  platformType: StationLayoutKind;
   isTransfer: boolean;
   notes?: string;
+}
+
+interface BasicDesignStationEntry {
+  code: string;
+  line: number;
+  nameKo: string;
+  layout: StationLayoutKind;
+  suggestedShift?: { x: number; z: number; reason?: string };
+}
+
+interface ResolvedStation {
+  raw: RawTramStation;
+  layout: StationLayoutKind;
+  splineIdx: number;
+  chainageM: number;
+  x: number;
+  y: number;
+  z: number;
+  tx: number;
+  tz: number;
 }
 
 interface SampledSpline {
@@ -37,19 +61,16 @@ interface SampledSpline {
   totalLen: number;
   inTunnel: boolean[];
   stationChainages: number[];
+  islandChainages: number[];
 }
 
 interface TramInstance {
   splineIdx: number;
-  /** Direction: +1 = forward along spline, -1 = reverse */
   dir: 1 | -1;
-  /** Distance (m) along spline of tram center (TP module) */
   dist: number;
   speed: number;
   dwellTimer: number;
   lastStationIdx: number;
-  trackOffset: number;
-  /** 5 articulated Hyundai Rotem modules [MC1, F1, TP, F2, MC2] + 4 bellows joints */
   modules: THREE.Group[];
   bellows: THREE.Mesh[];
   headlightMeshes: THREE.Mesh[];
@@ -59,11 +80,12 @@ interface TramInstance {
 const MODULE_LENGTHS = [8.2, 5.8, 7.0, 5.8, 8.2] as const;
 const ARTIC_GAP = 0.65;
 const TRAM_WIDTH = 2.65;
-const TRAM_HEIGHT = 3.55;
-const TRACK_HALF_SPACING = 1.7; // 3.4m center-to-center between opposing double tracks
+const TRACK_HALF_SPACING = 1.7; // Normal double-track half-spacing (3.4m center-to-center)
+const ISLAND_HALF_SPACING = 2.95; // Splayed half-spacing at island (섬식) stations -> 3.0m platform + 0.125m gap!
+const ISLAND_FLAT_HALF_M = 19.5; // ±19.5m flat zone covering 38m platform
+const ISLAND_SPLAY_TRANS_M = 30.0; // ±30m smoothstep splay transition
 const RAIL_HALF_GAUGE = 0.7175; // 1.435m standard gauge
 
-/** Signed offsets of each module center from the tram's center (TP module = 0) */
 const MODULE_OFFSETS: number[] = (() => {
   const gap = ARTIC_GAP;
   const tpHalf = MODULE_LENGTHS[2] * 0.5;
@@ -74,13 +96,30 @@ const MODULE_OFFSETS: number[] = (() => {
   return [mc1Center, f1Center, 0, f2Center, mc2Center];
 })();
 
-/** Midpoint offsets between consecutive modules for dark rubber articulated bellows */
 const BELLOWS_OFFSETS: number[] = [
   (MODULE_OFFSETS[0] + MODULE_LENGTHS[0] * 0.5 + MODULE_OFFSETS[1] - MODULE_LENGTHS[1] * 0.5) * 0.5,
   (MODULE_OFFSETS[1] + MODULE_LENGTHS[1] * 0.5 + MODULE_OFFSETS[2] - MODULE_LENGTHS[2] * 0.5) * 0.5,
   (MODULE_OFFSETS[2] + MODULE_LENGTHS[2] * 0.5 + MODULE_OFFSETS[3] - MODULE_LENGTHS[3] * 0.5) * 0.5,
   (MODULE_OFFSETS[3] + MODULE_LENGTHS[3] * 0.5 + MODULE_OFFSETS[4] - MODULE_LENGTHS[4] * 0.5) * 0.5,
 ];
+
+/** Exact splayed track half-spacing shared identically by rails, grass-trackbed & live animated tram modules! */
+function getTrackHalfSpacing(sp: SampledSpline, dist: number): number {
+  let maxSp = TRACK_HALF_SPACING;
+  for (let i = 0; i < sp.islandChainages.length; i++) {
+    const ad = Math.abs(dist - sp.islandChainages[i]);
+    if (ad <= ISLAND_FLAT_HALF_M) {
+      return ISLAND_HALF_SPACING;
+    }
+    if (ad < ISLAND_FLAT_HALF_M + ISLAND_SPLAY_TRANS_M) {
+      const t = 1.0 - (ad - ISLAND_FLAT_HALF_M) / ISLAND_SPLAY_TRANS_M;
+      const w = t * t * (3.0 - 2.0 * t);
+      const val = TRACK_HALF_SPACING + (ISLAND_HALF_SPACING - TRACK_HALF_SPACING) * w;
+      if (val > maxSp) maxSp = val;
+    }
+  }
+  return maxSp;
+}
 
 class TrackMeshBuilder {
   private readonly pos: number[] = [];
@@ -128,9 +167,26 @@ class TrackMeshBuilder {
     const bLx = x1 - nx1 * halfThick, bLz = z1 - nz1 * halfThick;
     const bRx = x1 + nx1 * halfThick, bRz = z1 + nz1 * halfThick;
     const shade = color.clone().multiplyScalar(0.86);
+    const bot = color.clone().multiplyScalar(0.76);
     this.addRibbonQuad(aLx, yTop0, aLz, aRx, yTop0, aRz, bRx, yTop1, bRz, bLx, yTop1, bLz, color);
+    this.addRibbonQuad(aRx, yBot0, aRz, aLx, yBot0, aLz, bLx, yBot1, bLz, bRx, yBot1, bRz, bot);
     this.addRibbonQuad(aRx, yBot0, aRz, bRx, yBot1, bRz, bRx, yTop1, bRz, aRx, yTop0, aRz, shade);
     this.addRibbonQuad(bLx, yBot1, bLz, aLx, yBot0, aLz, aLx, yTop0, aLz, bLx, yTop1, bLz, shade);
+  }
+
+  public addYawBox(
+    cx: number, cy: number, cz: number,
+    w: number, h: number, d: number,
+    tx: number, tz: number,
+    color: THREE.Color
+  ): void {
+    const nx = -tz, nz = tx;
+    const hw = w * 0.5, hd = d * 0.5;
+    this.addSegmentPrism(
+      cx - tx * hd, cz - tz * hd, cy - h * 0.5, cy + h * 0.5, nx, nz,
+      cx + tx * hd, cz + tz * hd, cy - h * 0.5, cy + h * 0.5, nx, nz,
+      hw, color
+    );
   }
 
   public get isEmpty(): boolean {
@@ -154,14 +210,12 @@ function makeStationSignTexture(code: string, nameKo: string, lineColor: string,
   canvas.height = 128;
   const ctx = canvas.getContext('2d')!;
 
-  // Dark brushed slate backing with crisp line-color band
   ctx.fillStyle = '#18202c';
   ctx.fillRect(0, 0, 512, 128);
   ctx.fillStyle = lineColor;
   ctx.fillRect(0, 0, 512, 18);
   ctx.fillRect(0, 110, 512, 18);
 
-  // Station code pill
   ctx.fillStyle = lineColor;
   ctx.beginPath();
   ctx.roundRect(22, 34, 96, 60, 16);
@@ -172,11 +226,10 @@ function makeStationSignTexture(code: string, nameKo: string, lineColor: string,
   ctx.textBaseline = 'middle';
   ctx.fillText(code, 70, 65);
 
-  // Station Korean name
   ctx.textAlign = 'left';
   ctx.fillStyle = '#f8fafc';
-  ctx.font = 'bold 42px "Noto Sans KR", "Apple SD Gothic Neo", sans-serif';
-  ctx.fillText(nameKo, 138, 66);
+  ctx.font = 'bold 38px "Noto Sans KR", "Apple SD Gothic Neo", sans-serif';
+  ctx.fillText(nameKo, 134, 66);
 
   if (isTransfer) {
     ctx.fillStyle = '#f59e0b';
@@ -219,8 +272,44 @@ export class DongtanTramSystem {
     this.group.name = 'DongtanTramSystem';
 
     const spec = (tramSpecJson as any).tram;
-    const rawLines = (spec?.lines ?? []) as RawTramLine[];
-    const rawStations = (spec?.stations ?? []) as RawTramStation[];
+    const rawLinesBase = ((spec?.lines ?? []) as RawTramLine[]).map((l) => ({ ...l, pts: [...l.pts] }));
+    const rawStationsBase = [...((spec?.stations ?? []) as RawTramStation[])];
+
+    // Official 화성시 동탄도시철도(동탄트램) 기본설계 station layout lookup (island / side / staggered_side)
+    const bdEntries = ((basicDesignJson as any)?.stations ?? []) as BasicDesignStationEntry[];
+    const bdMap = new Map<string, BasicDesignStationEntry>();
+    for (const e of bdEntries) bdMap.set(e.code, e);
+
+    // Round 20 Task A: Extend Line 1 North through 동탄역 푸르지오 / 영천동 / 테크노밸리 -> 동탄역!
+    const northSpec = (r20NorthJson as any).tramLine1North;
+    const combinedLine1Pts = northSpec?.fullCombinedLine1Pts as [number, number][] | undefined;
+    const stationsNorth = (northSpec?.stationsNorth ?? []) as RawTramStation[];
+
+    const line1 = rawLinesBase.find((l) => l.lineNumber === 1);
+    if (line1 && combinedLine1Pts && combinedLine1Pts.length >= 2) {
+      line1.pts = combinedLine1Pts;
+      line1.worldLengthM = northSpec.fullCombinedLine1LengthM ?? line1.worldLengthM;
+      line1.routeDescriptionKo = northSpec.routeDescriptionKo ?? line1.routeDescriptionKo;
+      line1.tramCountRecommended = 10;
+    }
+
+    // Apply suggested shifts (e.g. Station 106 moved off 경부고속도로 to X=830.0, Z=-1039.5!)
+    const northCodes = new Set(stationsNorth.map((s) => s.code));
+    const mergedStations: RawTramStation[] = [
+      ...stationsNorth,
+      ...rawStationsBase.filter((s) => !(s.line === 1 && northCodes.has(s.code))),
+    ].map((s) => {
+      const bd = bdMap.get(s.code);
+      if (!bd) return s;
+      return {
+        ...s,
+        nameKo: bd.nameKo || s.nameKo,
+        platformType: bd.layout,
+        x: bd.suggestedShift ? bd.suggestedShift.x : s.x,
+        z: bd.suggestedShift ? bd.suggestedShift.z : s.z,
+      };
+    });
+
     const vSpec = spec?.vehicleSpec;
     this.cruiseSpeed = vSpec?.cruiseSpeedMps ?? 11.5;
     this.dwellSec = vSpec?.stationDwellSec ?? 6.5;
@@ -238,19 +327,22 @@ export class DongtanTramSystem {
       roughness: 0.15,
     });
 
-    // 1. Sample tracks cleanly onto post-construction contour DEM / rendered road & bridge decks / tunnels
-    for (const line of rawLines) {
-      const sp = this.buildSampledSpline(line, rawStations);
+    // 1. Sample tracks strictly onto flanking road/bridge elevations (NEVER deepened -5m/-7m riverbeds!)
+    for (const line of rawLinesBase) {
+      const sp = this.buildSampledSpline(line);
       if (sp) this.splines.push(sp);
     }
 
-    // 2. Build double-track twin steel rails, manicured grass-track beds (잔디궤도) & granite curbs
+    // 2. Snap ALL 22 stations onto their post-guard spline (100% parallel tangent & exact railhead Y!)
+    const resolvedStations = this.resolveStationsOnSplines(mergedStations, bdMap);
+
+    // 3. Build double-track twin steel rails (with smooth ±30m track splays at island stations!), grass-track beds & concrete stream bridges
     this.buildTrackGeometry();
 
-    // 3. Build all 21 official Dongtan 2 Tram Stations (정류장) with Korean nameplates & evening LEDs
-    this.buildStations(rawStations, rawLines);
+    // 4. Build all 22 official 동탄트램 기본설계 stations (12 island, 1 side, 9 staggered_side)
+    this.buildStations(resolvedStations, rawLinesBase);
 
-    // 4. Spawn 16 live animated 5-module articulated catenary-free Hyundai Rotem trams (8 per line)
+    // 5. Spawn 18 live animated 5-module articulated catenary-free Hyundai Rotem trams (10 Line 1 + 8 Line 2)
     this.spawnTrams();
   }
 
@@ -258,7 +350,9 @@ export class DongtanTramSystem {
     for (let i = 0; i < this.tunnels.length; i++) {
       const t = this.tunnels[i];
       if (t.pts.length < 2) continue;
-      if (t.tunnelType === 'soundproof_arch') continue;
+      // Dongtan Tram ONLY travels THROUGH 동탄숲 생태터널 — every other tunnel runs UNDERNEATH the surface tram!
+      const label = `${t.name ?? ''} ${t.portalLabel ?? ''}`;
+      if (!label.includes('동탄숲')) continue;
       for (let k = 0; k < t.pts.length - 1; k++) {
         const [ax, az] = t.pts[k];
         const [bx, bz] = t.pts[k + 1];
@@ -266,7 +360,7 @@ export class DongtanTramSystem {
         const lSq = vx * vx + vz * vz;
         const u = lSq > 1e-4 ? Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / lSq)) : 0;
         const d = Math.hypot(x - (ax + vx * u), z - (az + vz * u));
-        if (d <= t.width * 0.5 + 16.0) {
+        if (d <= t.width * 0.5 + 10.0) {
           return t.floorY;
         }
       }
@@ -274,22 +368,21 @@ export class DongtanTramSystem {
     return null;
   }
 
-  private sampleTrackHeight(x: number, z: number): { y: number; inTunnel: boolean } {
+  private sampleTrackHeight(x: number, z: number): { y: number; inTunnel: boolean; matchedRoad: boolean } {
     const tY = this.sampleTunnelFloor(x, z);
     if (tY !== null) {
-      return { y: tY + 0.08, inTunnel: true };
+      return { y: tY + 0.08, inTunnel: true, matchedRoad: true };
     }
-    const brY = this.roadsAndWater?.getRoadElevationAt(x, z, 11.0);
-    if (brY !== null && brY !== undefined) {
-      return { y: brY + 0.06, inTunnel: false };
+    const roadY = this.roadsAndWater?.getRoadElevationAt(x, z, 28.0);
+    if (roadY !== null && roadY !== undefined) {
+      return { y: roadY + 0.04, inTunnel: false, matchedRoad: true };
     }
-    return { y: this.terrain.getHeightAt(x, z) + 0.30, inTunnel: false };
+    return { y: this.terrain.getHeightAt(x, z) + 0.48, inTunnel: false, matchedRoad: false };
   }
 
-  private buildSampledSpline(line: RawTramLine, allStations: RawTramStation[]): SampledSpline | null {
+  private buildSampledSpline(line: RawTramLine): SampledSpline | null {
     if (!line.pts || line.pts.length < 2) return null;
 
-    // Resample polyline smoothly at ~6.0m intervals
     const raw2d: [number, number][] = [line.pts[0]];
     for (let i = 1; i < line.pts.length; i++) {
       const [x0, z0] = line.pts[i - 1];
@@ -306,6 +399,7 @@ export class DongtanTramSystem {
 
     const pts: THREE.Vector3[] = [];
     const inTunnel: boolean[] = [];
+    const matchedRoad: boolean[] = [];
     const cum: number[] = [0];
     let total = 0;
 
@@ -319,13 +413,54 @@ export class DongtanTramSystem {
       }
       pts.push(v);
       inTunnel.push(h.inTunnel);
+      matchedRoad.push(h.matchedRoad);
     }
 
-    // Clamp & gently smooth vertical transitions (especially into/out of 동탄숲 생태터널!)
-    for (let pass = 0; pass < 4; pass++) {
-      for (let i = 1; i < pts.length - 1; i++) {
+    const n = pts.length;
+    // Hard Stream-Crossing Bridge-Chord Guard (0.00m river swoop!)
+    for (let pass = 0; pass < 3; pass++) {
+      for (let i = 1; i < n - 1; i++) {
         if (inTunnel[i]) continue;
-        // Clamp any spurious 1-point ridge jump near tunnel portals
+        let lIdx = i - 1;
+        while (lIdx > 0 && !matchedRoad[lIdx] && cum[i] - cum[lIdx] < 90) lIdx--;
+        let rIdx = i + 1;
+        while (rIdx < n - 1 && !matchedRoad[rIdx] && cum[rIdx] - cum[i] < 90) rIdx++;
+        if (matchedRoad[lIdx] && matchedRoad[rIdx] && !inTunnel[lIdx] && !inTunnel[rIdx]) {
+          const span = Math.max(0.01, cum[rIdx] - cum[lIdx]);
+          const chordY = THREE.MathUtils.lerp(pts[lIdx].y, pts[rIdx].y, (cum[i] - cum[lIdx]) / span);
+          if (pts[i].y < chordY - 0.65) pts[i].y = chordY;
+        }
+      }
+    }
+
+    // Remove any remaining narrow downward V-dips (<120m wide)
+    for (let pass = 0; pass < 2; pass++) {
+      let i = 1;
+      while (i < n - 1) {
+        if (inTunnel[i]) { i++; continue; }
+        const localMaxL = Math.max(pts[Math.max(0, i - 1)].y, pts[Math.max(0, i - 3)].y, pts[Math.max(0, i - 6)].y);
+        if (pts[i].y < localMaxL - 1.2) {
+          let j = i;
+          while (j < n - 1 && !inTunnel[j] && pts[j].y < localMaxL - 0.4 && cum[j] - cum[i - 1] < 130) j++;
+          if (j < n && cum[j] - cum[i - 1] < 130) {
+            const y0 = pts[i - 1].y, y1 = pts[j].y;
+            const span = Math.max(0.01, cum[j] - cum[i - 1]);
+            for (let k = i; k < j; k++) {
+              const lin = THREE.MathUtils.lerp(y0, y1, (cum[k] - cum[i - 1]) / span);
+              if (pts[k].y < lin) pts[k].y = lin;
+            }
+          }
+          i = j + 1;
+        } else {
+          i++;
+        }
+      }
+    }
+
+    // Gentle vertical smoothing keeping tunnel portals crisp
+    for (let pass = 0; pass < 4; pass++) {
+      for (let i = 1; i < n - 1; i++) {
+        if (inTunnel[i]) continue;
         const avg = (pts[i - 1].y + pts[i + 1].y) * 0.5;
         if (inTunnel[i - 1] || inTunnel[i + 1] || Math.abs(pts[i].y - avg) > 3.5) {
           pts[i].y = avg;
@@ -335,24 +470,89 @@ export class DongtanTramSystem {
       }
     }
 
-    // Map station chainages onto this spline
-    const stationChainages: number[] = [];
-    for (const st of allStations) {
-      if (st.line !== line.lineNumber) continue;
+    // Non-tunnel surface guard + clean +6.2m elevated tram skybridge over 경부고속도로 (X=885..1010, Z≈-1030)!
+    for (let i = 0; i < n; i++) {
+      if (inTunnel[i]) continue;
+      const px = pts[i].x, pz = pts[i].z;
+      const tH = this.terrain.getHeightAt(px, pz);
+      if (pts[i].y < tH + 0.36) pts[i].y = tH + 0.36;
+
+      if (pz >= -1065 && pz <= -995 && px >= 820 && px <= 1075) {
+        let w = 0;
+        if (px >= 900 && px <= 1000) {
+          w = 1.0;
+        } else if (px < 900) {
+          const t = THREE.MathUtils.clamp((px - 820) / (900 - 820), 0, 1);
+          w = t * t * (3 - 2 * t);
+        } else {
+          const t = THREE.MathUtils.clamp((1075 - px) / (1075 - 1000), 0, 1);
+          w = t * t * (3 - 2 * t);
+        }
+        const gY = Math.max(pts[i].y, this.roadsAndWater?.getRoadElevationAt(948, -1030, 32.0) ?? tH);
+        const targetDeckY = gY + 6.2;
+        pts[i].y = Math.max(pts[i].y, THREE.MathUtils.lerp(pts[i].y, targetDeckY, w));
+      }
+    }
+
+    return { line, pts, cum, totalLen: total, inTunnel, stationChainages: [], islandChainages: [] };
+  }
+
+  private resolveStationsOnSplines(
+    stations: RawTramStation[],
+    bdMap: Map<string, BasicDesignStationEntry>
+  ): ResolvedStation[] {
+    const resolved: ResolvedStation[] = [];
+    for (const raw of stations) {
+      const sIdx = this.splines.findIndex((s) => s.line.lineNumber === raw.line);
+      if (sIdx < 0) continue;
+      const sp = this.splines[sIdx];
+
+      // Find exact closest point along spline polyline (ignores stale JSON st.yaw completely!)
       let bestD = Infinity;
-      let bestC = st.chainageM;
-      for (let i = 0; i < pts.length; i++) {
-        const d = Math.hypot(pts[i].x - st.x, pts[i].z - st.z);
+      let bestC = raw.chainageM;
+      for (let i = 0; i < sp.pts.length - 1; i++) {
+        const a = sp.pts[i];
+        const b = sp.pts[i + 1];
+        const vx = b.x - a.x, vz = b.z - a.z;
+        const lSq = vx * vx + vz * vz;
+        const u = lSq > 1e-6 ? THREE.MathUtils.clamp(((raw.x - a.x) * vx + (raw.z - a.z) * vz) / lSq, 0, 1) : 0;
+        const px = a.x + vx * u, pz = a.z + vz * u;
+        const d = Math.hypot(px - raw.x, pz - raw.z);
         if (d < bestD) {
           bestD = d;
-          bestC = cum[i];
+          bestC = sp.cum[i] + (sp.cum[i + 1] - sp.cum[i]) * u;
         }
       }
-      stationChainages.push(bestC);
-    }
-    stationChainages.sort((a, b) => a - b);
 
-    return { line, pts, cum, totalLen: total, inTunnel, stationChainages };
+      this.sampleSplineAt(sp, bestC, this.tmpPos, this.tmpTan);
+      const tl = Math.hypot(this.tmpTan.x, this.tmpTan.z) || 1;
+      const tx = this.tmpTan.x / tl;
+      const tz = this.tmpTan.z / tl;
+      const layout: StationLayoutKind = bdMap.get(raw.code)?.layout ?? raw.platformType ?? 'staggered_side';
+
+      sp.stationChainages.push(bestC);
+      if (layout === 'island') {
+        sp.islandChainages.push(bestC);
+      }
+
+      resolved.push({
+        raw,
+        layout,
+        splineIdx: sIdx,
+        chainageM: bestC,
+        x: this.tmpPos.x,
+        y: this.tmpPos.y,
+        z: this.tmpPos.z,
+        tx,
+        tz,
+      });
+    }
+
+    for (const sp of this.splines) {
+      sp.stationChainages.sort((a, b) => a - b);
+      sp.islandChainages.sort((a, b) => a - b);
+    }
+    return resolved;
   }
 
   private sampleSplineAt(sp: SampledSpline, dist: number, outPos: THREE.Vector3, outTan: THREE.Vector3): void {
@@ -376,15 +576,22 @@ export class DongtanTramSystem {
     const grassTrackBuilder = new TrackMeshBuilder();
     const curbBuilder = new TrackMeshBuilder();
     const railBuilder = new TrackMeshBuilder();
+    const bridgeConcreteBuilder = new TrackMeshBuilder();
+    const bridgeSteelBuilder = new TrackMeshBuilder();
 
     const grassCol = new THREE.Color('#3b6a30');
     const sleeperCol = new THREE.Color('#6a6c70');
     const curbCol = new THREE.Color('#9fa2a6');
     const railSteel = new THREE.Color('#cfd6df');
+    const girderCol = new THREE.Color('#7f7e78');
+    const parapetCol = new THREE.Color('#8e8c86');
+    const steelRailCol = new THREE.Color('#4a525c');
 
     for (const sp of this.splines) {
       const n = sp.pts.length;
       const norms: [number, number][] = [];
+      const tans: [number, number][] = [];
+      const halfSpacings: number[] = [];
       for (let i = 0; i < n; i++) {
         let tx = 0, tz = 0;
         if (i < n - 1) {
@@ -400,47 +607,110 @@ export class DongtanTramSystem {
           tx += dx / l; tz += dz / l;
         }
         const tl = Math.hypot(tx, tz) || 1;
+        tans.push([tx / tl, tz / tl]);
         norms.push([-tz / tl, tx / tl]);
+        halfSpacings.push(getTrackHalfSpacing(sp, sp.cum[i]));
       }
 
+      let pierAccum = 11.0;
       for (let i = 0; i < n - 1; i++) {
         if (sp.inTunnel[i] && sp.inTunnel[i + 1]) continue;
         const p0 = sp.pts[i];
         const p1 = sp.pts[i + 1];
         const [nx0, nz0] = norms[i];
         const [nx1, nz1] = norms[i + 1];
+        const [tx0, tz0] = tans[i];
+        const hs0 = halfSpacings[i];
+        const hs1 = halfSpacings[i + 1];
+        const segLen = Math.hypot(p1.x - p0.x, p1.z - p0.z);
 
-        // Manicured grass-track median bed (잔디궤도, 6.2m wide) + sleek granite curbs
-        const bedHalfW = TRACK_HALF_SPACING + RAIL_HALF_GAUGE + 0.72;
+        const bedHalfW0 = hs0 + RAIL_HALF_GAUGE + 0.72;
+        const bedHalfW1 = hs1 + RAIL_HALF_GAUGE + 0.72;
+        const avgBedHalfW = (bedHalfW0 + bedHalfW1) * 0.5;
         grassTrackBuilder.addSegmentPrism(
           p0.x, p0.z, p0.y - 0.14, p0.y + 0.02, nx0, nz0,
           p1.x, p1.z, p1.y - 0.14, p1.y + 0.02, nx1, nz1,
-          bedHalfW, grassCol
+          avgBedHalfW, grassCol
         );
         for (const side of [-1, 1]) {
-          const cOff = side * (bedHalfW + 0.12);
+          const cOff0 = side * (bedHalfW0 + 0.12);
+          const cOff1 = side * (bedHalfW1 + 0.12);
           curbBuilder.addSegmentPrism(
-            p0.x + nx0 * cOff, p0.z + nz0 * cOff, p0.y - 0.16, p0.y + 0.09, nx0, nz0,
-            p1.x + nx1 * cOff, p1.z + nz1 * cOff, p1.y - 0.16, p1.y + 0.09, nx1, nz1,
+            p0.x + nx0 * cOff0, p0.z + nz0 * cOff0, p0.y - 0.16, p0.y + 0.09, nx0, nz0,
+            p1.x + nx1 * cOff1, p1.z + nz1 * cOff1, p1.y - 0.16, p1.y + 0.09, nx1, nz1,
             0.13, curbCol
           );
         }
 
-        // Subtle concrete rail plinth strip + twin gleaming steel standard-gauge rails per direction (4 rails total!)
+        // Twin gleaming standard-gauge rails per direction following exact splay curve (zero clipping at island stations!)
         for (const trackSide of [-1, 1]) {
-          const tcOff = trackSide * TRACK_HALF_SPACING;
+          const tcOff0 = trackSide * hs0;
+          const tcOff1 = trackSide * hs1;
           curbBuilder.addSegmentPrism(
-            p0.x + nx0 * tcOff, p0.z + nz0 * tcOff, p0.y - 0.02, p0.y + 0.045, nx0, nz0,
-            p1.x + nx1 * tcOff, p1.z + nz1 * tcOff, p1.y - 0.02, p1.y + 0.045, nx1, nz1,
+            p0.x + nx0 * tcOff0, p0.z + nz0 * tcOff0, p0.y - 0.02, p0.y + 0.045, nx0, nz0,
+            p1.x + nx1 * tcOff1, p1.z + nz1 * tcOff1, p1.y - 0.02, p1.y + 0.045, nx1, nz1,
             RAIL_HALF_GAUGE + 0.18, sleeperCol
           );
           for (const rSide of [-1, 1]) {
-            const rOff = tcOff + rSide * RAIL_HALF_GAUGE;
+            const rOff0 = tcOff0 + rSide * RAIL_HALF_GAUGE;
+            const rOff1 = tcOff1 + rSide * RAIL_HALF_GAUGE;
             railBuilder.addSegmentPrism(
-              p0.x + nx0 * rOff, p0.z + nz0 * rOff, p0.y + 0.04, p0.y + 0.115, nx0, nz0,
-              p1.x + nx1 * rOff, p1.z + nz1 * rOff, p1.y + 0.04, p1.y + 0.115, nx1, nz1,
+              p0.x + nx0 * rOff0, p0.z + nz0 * rOff0, p0.y + 0.04, p0.y + 0.115, nx0, nz0,
+              p1.x + nx1 * rOff1, p1.z + nz1 * rOff1, p1.y + 0.04, p1.y + 0.115, nx1, nz1,
               0.045, railSteel
             );
+          }
+        }
+
+        // Dedicated Concrete Tram Bridge Deck + Low Parapets + Tall Grounded Piers across streams & 경부고속도로 skybridge
+        const terr0 = this.terrain.getHeightAt(p0.x, p0.z);
+        const terr1 = this.terrain.getHeightAt(p1.x, p1.z);
+        const clearance = Math.max(p0.y - terr0, p1.y - terr1);
+        if (clearance > 0.55) {
+          const deckThick = 0.85;
+          const bHalfW = avgBedHalfW + 0.38;
+          bridgeConcreteBuilder.addSegmentPrism(
+            p0.x, p0.z, p0.y - 0.12 - deckThick, p0.y - 0.12, nx0, nz0,
+            p1.x, p1.z, p1.y - 0.12 - deckThick, p1.y - 0.12, nx1, nz1,
+            bHalfW, girderCol
+          );
+          if (clearance > 0.95) {
+            for (const side of [-1, 1]) {
+              const pOff = side * (bHalfW - 0.14);
+              bridgeConcreteBuilder.addSegmentPrism(
+                p0.x + nx0 * pOff, p0.z + nz0 * pOff, p0.y - 0.12, p0.y + 0.52, nx0, nz0,
+                p1.x + nx1 * pOff, p1.z + nz1 * pOff, p1.y - 0.12, p1.y + 0.52, nx1, nz1,
+                0.18, parapetCol
+              );
+              bridgeSteelBuilder.addSegmentPrism(
+                p0.x + nx0 * pOff, p0.z + nz0 * pOff, p0.y + 0.92, p0.y + 1.00, nx0, nz0,
+                p1.x + nx1 * pOff, p1.z + nz1 * pOff, p1.y + 0.92, p1.y + 1.00, nx1, nz1,
+                0.05, steelRailCol
+              );
+            }
+          }
+          if (clearance > 2.0) {
+            pierAccum += segLen;
+            if (pierAccum >= 22.0) {
+              pierAccum = 0;
+              const midX = (p0.x + p1.x) * 0.5;
+              const midZ = (p0.z + p1.z) * 0.5;
+              // Skip piers inside 경부고속도로 lanes so the elevated tram skybridge spans cleanly clear across!
+              const overGyeongbu = midZ >= -1065 && midZ <= -995 && midX >= 912 && midX <= 982;
+              if (!overGyeongbu) {
+                const girderBot = (p0.y + p1.y) * 0.5 - 0.12 - deckThick;
+                const bedBot = this.terrain.getHeightAt(midX, midZ) - 3.5;
+                const capH = 0.85;
+                bridgeConcreteBuilder.addYawBox(midX, girderBot - capH * 0.5, midZ, bHalfW * 1.85, capH, 1.65, tx0, tz0, girderCol);
+                for (const off of [-1.8, 1.8]) {
+                  const cx = midX + nx0 * off;
+                  const cz = midZ + nz0 * off;
+                  const cBot = Math.min(bedBot, this.terrain.getHeightAt(cx, cz) - 3.5);
+                  const cH = Math.max(0.8, girderBot - capH - cBot);
+                  bridgeConcreteBuilder.addYawBox(cx, cBot + cH * 0.5, cz, 1.05, cH, 1.25, tx0, tz0, girderCol);
+                }
+              }
+            }
           }
         }
       }
@@ -481,30 +751,48 @@ export class DongtanTramSystem {
     if (!railBuilder.isEmpty) {
       const m = new THREE.Mesh(
         railBuilder.toGeometry(),
-        new THREE.MeshStandardMaterial({
-          vertexColors: true,
-          roughness: 0.25,
-          metalness: 0.88,
-        })
+        new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0.88 })
       );
       m.receiveShadow = true;
       m.name = 'DongtanTramSteelRails';
       this.group.add(m);
     }
+    if (!bridgeConcreteBuilder.isEmpty) {
+      const m = new THREE.Mesh(
+        bridgeConcreteBuilder.toGeometry(),
+        new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0.04 })
+      );
+      m.castShadow = true;
+      m.receiveShadow = true;
+      m.name = 'DongtanTramConcreteBridges';
+      this.group.add(m);
+    }
+    if (!bridgeSteelBuilder.isEmpty) {
+      const m = new THREE.Mesh(
+        bridgeSteelBuilder.toGeometry(),
+        new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.65 })
+      );
+      m.castShadow = true;
+      m.name = 'DongtanTramBridgeGuardrails';
+      this.group.add(m);
+    }
   }
 
-  private buildStations(rawStations: RawTramStation[], rawLines: RawTramLine[]): void {
+  private buildStations(stations: ResolvedStation[], rawLines: RawTramLine[]): void {
     const lineByNum = new Map<number, RawTramLine>();
     for (const l of rawLines) lineByNum.set(l.lineNumber, l);
 
     const platformMat = new THREE.MeshStandardMaterial({ color: 0xb8bdc4, roughness: 0.78, metalness: 0.05 });
+    const rampMat = new THREE.MeshStandardMaterial({ color: 0xa4a9b0, roughness: 0.82, metalness: 0.04 });
+    const crosswalkWhiteMat = new THREE.MeshStandardMaterial({ color: 0xeef2f6, roughness: 0.80, polygonOffset: true, polygonOffsetFactor: -6 });
     const tactileMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.72, metalness: 0.02 });
     const steelMat = new THREE.MeshStandardMaterial({ color: 0x333c48, roughness: 0.40, metalness: 0.65 });
+    const fenceMat = new THREE.MeshStandardMaterial({ color: 0x262f3b, roughness: 0.45, metalness: 0.60 });
     const canopyMat = new THREE.MeshStandardMaterial({ color: 0xe6ecf2, roughness: 0.35, metalness: 0.45 });
     const glassMat = new THREE.MeshStandardMaterial({
       color: 0x8cc0da,
       transparent: true,
-      opacity: 0.40,
+      opacity: 0.42,
       roughness: 0.08,
       metalness: 0.45,
       side: THREE.DoubleSide,
@@ -529,82 +817,24 @@ export class DongtanTramSystem {
 
     const hitMat = new THREE.MeshBasicMaterial({ visible: false });
 
-    for (const st of rawStations) {
+    for (const rs of stations) {
+      const st = rs.raw;
       const lineInfo = lineByNum.get(st.line);
       const lineColorHex = lineInfo?.colorHex ?? (st.line === 1 ? '#0E5CA8' : '#00A39A');
       const lineAccentMat = new THREE.MeshStandardMaterial({ color: lineColorHex, roughness: 0.42, metalness: 0.35 });
 
-      const h = this.sampleTrackHeight(st.x, st.z);
       const sg = new THREE.Group();
       sg.name = `TramStation_${st.code}_${st.nameKo}`;
-      sg.position.set(st.x, h.y, st.z);
-      // Orient station along track heading yaw (spec yaw = atan2(dz, dx))
-      sg.rotation.y = Math.PI * 0.5 - st.yaw;
+      sg.userData = { layout: rs.layout, splineIdx: rs.splineIdx, chainageM: rs.chainageM };
+      // EXACT spline-snapped position & 100% PARALLEL track orientation (local +Z === spline tangent (tx, tz)!)
+      sg.position.set(rs.x, rs.y, rs.z);
+      sg.rotation.y = Math.atan2(rs.tx, rs.tz);
 
       const platLen = 38.0;
-      const platW = st.platformType === 'island' ? 3.2 : 2.6;
-      const offsets = st.platformType === 'island' ? [0] : [-3.9, 3.9];
+      const canopyLen = 30.0;
+      const rampLen = 4.0;
+      const platH = 0.35; // Exact 100% low-floor Hyundai Rotem boarding height
 
-      for (const xOff of offsets) {
-        // Raised low-floor concrete boarding platform (0.35m above railhead, flush with tram floor!)
-        const plat = new THREE.Mesh(new THREE.BoxGeometry(platW, 0.38, platLen), platformMat);
-        plat.position.set(xOff, 0.19, 0);
-        plat.castShadow = true;
-        plat.receiveShadow = true;
-        sg.add(plat);
-
-        // Tactile yellow safety warning strips along boarding edges
-        for (const edge of [-1, 1]) {
-          const strip = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.02, platLen - 0.6), tactileMat);
-          strip.position.set(xOff + edge * (platW * 0.5 - 0.25), 0.39, 0);
-          sg.add(strip);
-        }
-
-        // Sleek cantilevered steel canopy posts (every 7.5m)
-        const canopyLen = 28.0;
-        for (let z = -canopyLen * 0.5 + 2.0; z <= canopyLen * 0.5 - 1.5; z += 6.0) {
-          const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.25, 0.16), steelMat);
-          post.position.set(xOff, 1.98, z);
-          post.castShadow = true;
-          sg.add(post);
-        }
-
-        // Modern gull-wing architectural canopy roof + warm LED soffit strip
-        const roof = new THREE.Mesh(new THREE.BoxGeometry(platW + 0.8, 0.18, canopyLen), canopyMat);
-        roof.position.set(xOff, 3.65, 0);
-        roof.castShadow = true;
-        roof.receiveShadow = true;
-        sg.add(roof);
-
-        const roofBand = new THREE.Mesh(new THREE.BoxGeometry(platW + 0.86, 0.16, canopyLen + 0.1), lineAccentMat);
-        roofBand.position.set(xOff, 3.74, 0);
-        sg.add(roofBand);
-
-        const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.05, canopyLen - 1.5), ledMat);
-        ledStrip.position.set(xOff, 3.54, 0);
-        sg.add(ledStrip);
-
-        // Transparent windbreak glass screens & wooden benches
-        for (const zWin of [-6.0, 6.0]) {
-          const glass = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.05, 5.2), glassMat);
-          glass.position.set(xOff, 1.48, zWin);
-          sg.add(glass);
-          const bench = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.44, 3.4), benchMat);
-          bench.position.set(xOff, 0.60, zWin);
-          bench.castShadow = true;
-          sg.add(bench);
-        }
-
-        // Glowing digital BIS arrival totem
-        const totem = new THREE.Mesh(new THREE.BoxGeometry(0.42, 2.35, 0.24), steelMat);
-        totem.position.set(xOff, 1.55, -13.0);
-        sg.add(totem);
-        const screen = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.72, 0.28), bisMat);
-        screen.position.set(xOff, 2.02, -13.0);
-        sg.add(screen);
-      }
-
-      // Crisp double-sided illuminated Korean station nameplate overhead fascia
       const signTex = makeStationSignTexture(st.code, st.nameKo, lineColorHex, st.isTransfer);
       const signMat = new THREE.MeshStandardMaterial({
         map: signTex,
@@ -615,32 +845,154 @@ export class DongtanTramSystem {
       });
       this.nightEmissiveMats.push({ mat: signMat, day: 0.35, night: 1.2 });
 
-      const signX = st.platformType === 'island' ? 0 : 3.9;
-      const signBoard = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.78, 3.6), signMat);
-      signBoard.position.set(signX + (st.platformType === 'island' ? 1.55 : 0), 3.18, 0);
-      sg.add(signBoard);
-      if (st.platformType === 'island') {
-        const signBoard2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.78, 3.6), signMat);
-        signBoard2.position.set(-1.55, 3.18, 0);
-        sg.add(signBoard2);
+      // Platform placements matching official 동탄도시철도 기본설계!
+      const configs: Array<{ xOff: number; zOff: number; platW: number; boardingEdges: (-1 | 1)[]; outerEdge: -1 | 1 | null }> =
+        rs.layout === 'island'
+          ? [{ xOff: 0, zOff: 0, platW: 3.0, boardingEdges: [-1, 1], outerEdge: null }]
+          : rs.layout === 'side'
+            ? [
+                { xOff: -4.35, zOff: 0, platW: 2.4, boardingEdges: [1], outerEdge: -1 },
+                { xOff: 4.35, zOff: 0, platW: 2.4, boardingEdges: [-1], outerEdge: 1 },
+              ]
+            : [
+                // staggered_side (엇갈림 상대식): +x at z=+23m, -x at z=-23m across central crosswalk gap
+                { xOff: -4.35, zOff: -23.0, platW: 2.4, boardingEdges: [1], outerEdge: -1 },
+                { xOff: 4.35, zOff: 23.0, platW: 2.4, boardingEdges: [-1], outerEdge: 1 },
+              ];
+
+      for (const cfg of configs) {
+        const pg = new THREE.Group();
+        pg.position.set(cfg.xOff, 0, cfg.zOff);
+
+        // Raised 0.35m low-floor concrete boarding deck
+        const plat = new THREE.Mesh(new THREE.BoxGeometry(cfg.platW, platH + 0.04, platLen), platformMat);
+        plat.position.y = platH * 0.5;
+        plat.castShadow = true;
+        plat.receiveShadow = true;
+        pg.add(plat);
+
+        // 4m barrier-free sloped end access ramps (경사로) + zebra median crosswalk stripes!
+        for (const endDir of [-1, 1]) {
+          const ramp = new THREE.Mesh(new THREE.BoxGeometry(cfg.platW, platH, rampLen), rampMat);
+          ramp.position.set(0, platH * 0.25, endDir * (platLen * 0.5 + rampLen * 0.5 - 0.1));
+          ramp.rotation.x = endDir * Math.atan2(platH, rampLen);
+          ramp.receiveShadow = true;
+          pg.add(ramp);
+
+          // Median pedestrian crosswalk stripes at ramp foot
+          const cwZ = endDir * (platLen * 0.5 + rampLen + 1.3);
+          for (let s = -1; s <= 1; s++) {
+            const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.03, 1.8), crosswalkWhiteMat);
+            stripe.position.set(s * 0.85, 0.04, cwZ);
+            pg.add(stripe);
+          }
+        }
+
+        // Yellow tactile warning strip (점자블록) ONLY along track-facing boarding edges!
+        for (const edge of cfg.boardingEdges) {
+          const strip = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.025, platLen - 0.8), tactileMat);
+          strip.position.set(edge * (cfg.platW * 0.5 - 0.22), platH + 0.025, 0);
+          pg.add(strip);
+        }
+
+        // Outer road-facing safety fence (방호울타리) & tempered glass windbreak on side / staggered_side platforms!
+        if (cfg.outerEdge !== null) {
+          const fX = cfg.outerEdge * (cfg.platW * 0.5 - 0.10);
+          const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, platLen - 0.4), fenceMat);
+          topRail.position.set(fX, platH + 1.05, 0);
+          pg.add(topRail);
+          const midRail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, platLen - 0.4), fenceMat);
+          midRail.position.set(fX, platH + 0.56, 0);
+          pg.add(midRail);
+          for (let z = -platLen * 0.5 + 1.0; z <= platLen * 0.5 - 0.8; z += 3.0) {
+            const fPost = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.08, 0.08), fenceMat);
+            fPost.position.set(fX, platH + 0.54, z);
+            pg.add(fPost);
+          }
+          // Tempered glass windbreak wall inside canopy shelter
+          const backGlass = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.05, canopyLen - 4.0), glassMat);
+          backGlass.position.set(cfg.outerEdge * (cfg.platW * 0.5 - 0.18), platH + 1.10, 0);
+          pg.add(backGlass);
+        } else {
+          // Island windbreak glass screens positioned along centerline between opposing boarding edges
+          for (const zWin of [-6.5, 6.5]) {
+            const glass = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.05, 5.4), glassMat);
+            glass.position.set(0, platH + 1.10, zWin);
+            pg.add(glass);
+          }
+        }
+
+        // Sleek cantilevered steel canopy posts (placed along outer edge on side/staggered, centerline on island)
+        const postX = cfg.outerEdge !== null ? cfg.outerEdge * (cfg.platW * 0.5 - 0.28) : 0;
+        for (let z = -canopyLen * 0.5 + 2.0; z <= canopyLen * 0.5 - 1.5; z += 6.0) {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.25, 0.16), steelMat);
+          post.position.set(postX, platH + 1.62, z);
+          post.castShadow = true;
+          pg.add(post);
+        }
+
+        // Modern gull-wing architectural canopy roof (30m) + line-color fascia + warm LED soffit
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(cfg.platW + 0.5, 0.18, canopyLen), canopyMat);
+        roof.position.set(0, platH + 3.28, 0);
+        roof.castShadow = true;
+        roof.receiveShadow = true;
+        pg.add(roof);
+
+        const roofBand = new THREE.Mesh(new THREE.BoxGeometry(cfg.platW + 0.56, 0.15, canopyLen + 0.08), lineAccentMat);
+        roofBand.position.set(0, platH + 3.38, 0);
+        pg.add(roofBand);
+
+        const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.05, canopyLen - 1.5), ledMat);
+        ledStrip.position.set(0, platH + 3.17, 0);
+        pg.add(ledStrip);
+
+        // Warm wooden passenger benches
+        for (const zB of [-6.5, 6.5]) {
+          const bench = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.44, 3.4), benchMat);
+          bench.position.set(cfg.outerEdge !== null ? cfg.outerEdge * 0.45 : 0, platH + 0.22, zB);
+          bench.castShadow = true;
+          pg.add(bench);
+        }
+
+        // Digital BIS arrival info totem
+        const totem = new THREE.Mesh(new THREE.BoxGeometry(0.40, 2.30, 0.24), steelMat);
+        totem.position.set(postX, platH + 1.15, -13.0);
+        pg.add(totem);
+        const screen = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.72, 0.28), bisMat);
+        screen.position.set(postX, platH + 1.62, -13.0);
+        pg.add(screen);
+
+        // Double-sided station nameplate oriented strictly PARALLEL to the platform/track axis!
+        const signX = cfg.outerEdge !== null ? cfg.outerEdge * (cfg.platW * 0.5 + 0.12) : cfg.platW * 0.5 - 0.08;
+        const signBoard = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.72, 3.6), signMat);
+        signBoard.position.set(signX, platH + 2.86, 0);
+        pg.add(signBoard);
+        if (cfg.outerEdge === null) {
+          const signBoard2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.72, 3.6), signMat);
+          signBoard2.position.set(-signX, platH + 2.86, 0);
+          pg.add(signBoard2);
+        }
+
+        sg.add(pg);
       }
 
-      // Raycast pick hitbox for HUD inspector
-      const hitbox = new THREE.Mesh(new THREE.BoxGeometry(st.platformType === 'island' ? 5.0 : 11.0, 4.4, platLen), hitMat);
+      const hitW = rs.layout === 'island' ? 3.8 : 11.4;
+      const hitL = rs.layout === 'staggered_side' ? 86.0 : platLen + rampLen * 2;
+      const hitbox = new THREE.Mesh(new THREE.BoxGeometry(hitW, 4.4, hitL), hitMat);
       hitbox.position.set(0, 2.2, 0);
       sg.add(hitbox);
       this.stationPickMeshes.push(hitbox);
       this.stationPickMeta.set(hitbox, {
-        id: 90000 + parseInt(st.code, 10) || 90000,
-        cx: st.x,
-        cz: st.z,
-        baseY: h.y,
+        id: 90000 + (parseInt(st.code, 10) || 0),
+        cx: rs.x,
+        cz: rs.z,
+        baseY: rs.y,
         height: 4.0,
         floors: 1,
         kind: 'public',
         brandId: 'dongtan_tram',
         name: `동탄트램 ${st.line}호선 ${st.nameKo} (${st.code})`,
-        dongLabel: `${st.line}호선 정류장`,
+        dongLabel: rs.layout === 'island' ? '섬식 정류장' : rs.layout === 'side' ? '상대식 정류장' : '엇갈림 상대식 정류장',
         district: st.isTransfer ? '환승 정거장' : '동탄도시철도',
         isHero: st.isTransfer,
         footprint: [],
@@ -671,17 +1023,15 @@ export class DongtanTramSystem {
     for (let m = 0; m < 5; m++) {
       const mLen = MODULE_LENGTHS[m];
       const mg = new THREE.Group();
-      const isFrontCab = m === 4; // +Z nose
-      const isRearCab = m === 0; // -Z nose
+      const isFrontCab = m === 4;
+      const isRearCab = m === 0;
 
-      // Lower chassis skirt + bogie fairings (low-floor 0.35m entry!)
       const lower = new THREE.Mesh(new THREE.BoxGeometry(TRAM_WIDTH, 1.05, mLen), bodyWhiteMat);
       lower.position.y = 0.72;
       lower.castShadow = true;
       lower.receiveShadow = true;
       mg.add(lower);
 
-      // Bold line-color ribbon stripe along both flanks (Blue #0E5CA8 Line 1 / Teal #00A39A Line 2)
       const ribbon = new THREE.Mesh(new THREE.BoxGeometry(TRAM_WIDTH + 0.04, 0.38, mLen + 0.02), accentMat);
       ribbon.position.y = 0.98;
       mg.add(ribbon);
@@ -690,30 +1040,25 @@ export class DongtanTramSystem {
       accentLine.position.y = 1.24;
       mg.add(accentLine);
 
-      // Wrap-around dark panoramic low-floor glass window band
       const winLen = isFrontCab || isRearCab ? mLen - 0.65 : mLen - 0.18;
       const winZ = isFrontCab ? -0.25 : isRearCab ? 0.25 : 0;
       const win = new THREE.Mesh(new THREE.BoxGeometry(TRAM_WIDTH + 0.02, 1.38, winLen), glassBandMat);
       win.position.set(0, 1.98, winZ);
       mg.add(win);
 
-      // White upper window lintel & roof arch
       const upper = new THREE.Mesh(new THREE.BoxGeometry(TRAM_WIDTH - 0.04, 0.56, mLen), bodyWhiteMat);
       upper.position.y = 2.94;
       upper.castShadow = true;
       mg.add(upper);
 
-      // Sculpted catenary-free rooftop battery/supercapacitor shroud (ZERO pantograph/overhead wires!)
       const shroud = new THREE.Mesh(new THREE.BoxGeometry(TRAM_WIDTH - 0.42, 0.36, mLen - 0.65), roofShroudMat);
       shroud.position.y = 3.36;
       mg.add(shroud);
 
-      // Bogie undercarriage skirt recess
       const bogie = new THREE.Mesh(new THREE.BoxGeometry(TRAM_WIDTH - 0.22, 0.28, mLen * 0.68), bogieMat);
       bogie.position.y = 0.24;
       mg.add(bogie);
 
-      // Aerodynamic sloped front & rear Hyundai Rotem driver cabs with glowing LED headlights/taillights
       if (isFrontCab || isRearCab) {
         const sDir = isFrontCab ? 1 : -1;
         const noseGlass = new THREE.Mesh(new THREE.BoxGeometry(TRAM_WIDTH - 0.16, 1.48, 0.52), glassBandMat);
@@ -725,7 +1070,6 @@ export class DongtanTramSystem {
         bumper.position.set(0, 0.64, sDir * (mLen * 0.5 + 0.08));
         mg.add(bumper);
 
-        // Twin LED headlight/taillight bars
         const lightBar = new THREE.Mesh(
           new THREE.BoxGeometry(TRAM_WIDTH - 0.52, 0.16, 0.12),
           isFrontCab ? this.headlightMat : this.taillightMat
@@ -772,7 +1116,6 @@ export class DongtanTramSystem {
           speed: this.cruiseSpeed,
           dwellTimer: 0,
           lastStationIdx: -1,
-          trackOffset: dir === 1 ? TRACK_HALF_SPACING : -TRACK_HALF_SPACING,
           ...pack,
         };
         this.trams.push(tram);
@@ -788,11 +1131,12 @@ export class DongtanTramSystem {
       this.sampleSplineAt(sp, d, this.tmpPos, this.tmpTan);
       const nx = -this.tmpTan.z;
       const nz = this.tmpTan.x;
+      const trackOff = tram.dir * getTrackHalfSpacing(sp, d);
       const mg = tram.modules[m];
       mg.position.set(
-        this.tmpPos.x + nx * tram.trackOffset,
+        this.tmpPos.x + nx * trackOff,
         this.tmpPos.y + 0.12,
-        this.tmpPos.z + nz * tram.trackOffset
+        this.tmpPos.z + nz * trackOff
       );
       const fDir = tram.dir;
       const yaw = Math.atan2(this.tmpTan.x * fDir, this.tmpTan.z * fDir);
@@ -806,11 +1150,12 @@ export class DongtanTramSystem {
       this.sampleSplineAt(sp, d + tram.dir * 0.5, this.tmpNext, this.tmpTan);
       const nx = -this.tmpTan.z;
       const nz = this.tmpTan.x;
+      const trackOff = tram.dir * getTrackHalfSpacing(sp, d);
       const bm = tram.bellows[b];
       bm.position.set(
-        this.tmpPos.x + nx * tram.trackOffset,
+        this.tmpPos.x + nx * trackOff,
         this.tmpPos.y + 1.56,
-        this.tmpPos.z + nz * tram.trackOffset
+        this.tmpPos.z + nz * trackOff
       );
       const fDir = tram.dir;
       bm.rotation.y = Math.atan2(this.tmpTan.x * fDir, this.tmpTan.z * fDir);
@@ -820,7 +1165,6 @@ export class DongtanTramSystem {
   public update(dt: number, nightFactor: number): void {
     const safeDt = Math.min(0.1, Math.max(0, dt));
 
-    // Update station evening LED glow & tram headlights/taillights
     for (const item of this.nightEmissiveMats) {
       item.mat.emissiveIntensity = THREE.MathUtils.lerp(item.day, item.night, nightFactor);
     }
@@ -834,7 +1178,6 @@ export class DongtanTramSystem {
         continue;
       }
 
-      // Gentle deceleration near upcoming station, smooth dwell pause (6.5s)
       let targetSpeed = this.cruiseSpeed;
       for (let s = 0; s < sp.stationChainages.length; s++) {
         const sc = sp.stationChainages[s];
@@ -853,19 +1196,16 @@ export class DongtanTramSystem {
       tram.speed = THREE.MathUtils.lerp(tram.speed, targetSpeed, Math.min(1, safeDt * 3.2));
       tram.dist += tram.dir * tram.speed * safeDt;
 
-      // Turn around cleanly at line termini
       const minD = 24.0;
       const maxD = Math.max(minD + 10, sp.totalLen - 24.0);
       if (tram.dist >= maxD) {
         tram.dist = maxD;
         tram.dir = -1;
-        tram.trackOffset = -TRACK_HALF_SPACING;
         tram.lastStationIdx = -1;
         tram.dwellTimer = 3.0;
       } else if (tram.dist <= minD) {
         tram.dist = minD;
         tram.dir = 1;
-        tram.trackOffset = TRACK_HALF_SPACING;
         tram.lastStationIdx = -1;
         tram.dwellTimer = 3.0;
       }
