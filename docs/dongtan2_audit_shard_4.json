@@ -1,0 +1,2039 @@
+[
+  {
+    "blockCode": "C1",
+    "complexName": "힐스테이트 동탄역",
+    "worldIds": [
+      4143,
+      4144,
+      4150,
+      4140,
+      4137,
+      4141,
+      4138,
+      4142
+    ],
+    "severity": "high",
+    "colorChanged": true,
+    "missingTowers": [
+      {
+        "dong": "상가동(포디움)",
+        "x": 693.2,
+        "z": -1433.6,
+        "w": 112.0,
+        "d": 22.0,
+        "yaw": 0.0,
+        "floors": 2,
+        "kind": "sangga",
+        "note": "C000 실사 2F 연속 스트리트 상가 포디움(현재 17~182m² 파편 4개만 존재)"
+      }
+    ],
+    "heightFixes": [],
+    "dongFixes": [
+      {
+        "id": 4143,
+        "oldDong": "761동",
+        "newDong": "101동"
+      },
+      {
+        "id": 4144,
+        "oldDong": "762동",
+        "newDong": "102동"
+      },
+      {
+        "id": 4150,
+        "oldDong": "764동",
+        "newDong": "103동"
+      },
+      {
+        "id": 4140,
+        "oldDong": "763동",
+        "newDong": "201동 (오피스텔)"
+      }
+    ],
+    "brandFix": null,
+    "complexNameFix": null,
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#eef0f0",
+      "secondaryWallHex": "#628286",
+      "darkAccentHex": "#4d525a",
+      "highlightStripeHex": "#e6b43c",
+      "podiumHex": "#d8d4cc",
+      "roofTrimHex": "#c87842",
+      "windowTintHex": "#46606e"
+    },
+    "patternChanges": {
+      "facadePattern": "monochrome_modern",
+      "podiumStyle": "limestone",
+      "podiumFloors": 2.5,
+      "curtainWallLook": 0.36,
+      "sidewallGraphic": "corner_accent",
+      "note": "저층 5~6F 청록·틸그레이(#628286) 기단 밴드 + 테라코타 오렌지(#c87842) 수직 엣지 + 골든옐로(#e6b43c) 코너 강조 추가 (기존 JSON에 청록·오렌지 포인트 완전 누락)"
+    },
+    "changePoints": [
+      "[동번호 수정] 761/762/764/763동 → 실제 101/102/103동(38F) + 201동 오피스텔(25F)",
+      "[누락 포디움 추가] 단지 전면 2F 연속 스트리트 상가 포디움 추가(기존 17~182m² 파편 4개뿐)",
+      "[색상 보정] 기존 흰색+노랑 단조 조합에 실사 C000의 저층 청록그레이(#628286)와 테라코타 오렌지 수직라인(#c87842) 추가, 골든옐로 채도 강화(#e6b43c)"
+    ]
+  },
+  {
+    "blockCode": "C1",
+    "complexName": "동탄역삼정그린코아더베스트",
+    "worldIds": [
+      1347
+    ],
+    "severity": "high",
+    "colorChanged": true,
+    "missingTowers": [
+      {
+        "dong": "상가포디움(1-2F)",
+        "x": 309.6,
+        "z": -132.8,
+        "w": 46.0,
+        "d": 32.0,
+        "yaw": 0.0,
+        "floors": 2,
+        "kind": "sangga",
+        "note": "C001/C002 실사 1-2F 근린생활시설 + 3-13F 오피스 섹션 기단부"
+      }
+    ],
+    "heightFixes": [
+      {
+        "id": 1347,
+        "oldFloors": 49,
+        "newFloors": 49,
+        "oldHeight": 151.0,
+        "newHeight": 156.0,
+        "note": "C001 실사 저층 6F 석재 패널 기단 반영(podiumFloors 3.0→6.0)"
+      }
+    ],
+    "dongFixes": [
+      {
+        "id": 1347,
+        "oldDong": "1562동",
+        "newDong": "101동"
+      }
+    ],
+    "brandFix": {
+      "old": "xi",
+      "new": "samjung"
+    },
+    "complexNameFix": {
+      "old": "동탄 공동주택 단지",
+      "new": "동탄역삼정그린코아더베스트"
+    },
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#d8dadc",
+      "secondaryWallHex": "#6b5044",
+      "darkAccentHex": "#3e4248",
+      "highlightStripeHex": "#b89e82",
+      "podiumHex": "#6e7278",
+      "roofTrimHex": "#42464c",
+      "windowTintHex": "#3f5362"
+    },
+    "patternChanges": {
+      "facadePattern": "curtain_wall_look",
+      "podiumStyle": "granite",
+      "podiumFloors": 6.0,
+      "curtainWallLook": 0.44,
+      "sidewallGraphic": "asymmetric_vertical",
+      "note": "podiumFloors 3.0→6.0 상향(실사 6F 솔리드 미디엄그레이 #6e7278 석재 기단), 측벽 딥 코코아브라운(#6b5044)+오커베이지(#b89e82) 그라데이션 패널"
+    },
+    "changePoints": [
+      "[메타데이터 수정] complexName '동탄 공동주택 단지' → '동탄역삼정그린코아더베스트', brand 'xi' → 'samjung', 동번호 '1562동' → '101동'",
+      "[누락 포디움] 1-2F 상가 포디움 추가 및 기단부 석재층 3F→6F 수정",
+      "[색상 보정] 포디움 화강석 톤 다운(#8e9298→#6e7278), 측벽 코코아브라운·오커베이지 대비 강화"
+    ]
+  },
+  {
+    "blockCode": "C1",
+    "complexName": "동탄역삼정그린코아더시티",
+    "worldIds": [
+      1363
+    ],
+    "severity": "high",
+    "colorChanged": true,
+    "missingTowers": [
+      {
+        "dong": "상가포디움(1-6F)",
+        "x": 383.5,
+        "z": -114.6,
+        "w": 44.0,
+        "d": 62.0,
+        "yaw": 0.0,
+        "floors": 6,
+        "kind": "sangga",
+        "note": "C002 실사 수평 화이트+다크글래스 띠창 6F 상업·업무 저층부(더베스트와 동일 업무복합 1블록)"
+      }
+    ],
+    "heightFixes": [
+      {
+        "id": 1363,
+        "oldFloors": 24,
+        "newFloors": 25,
+        "oldHeight": 100.0,
+        "newHeight": 100.0,
+        "note": "오피스텔(더시티) 저층 6F 상가·오피스 포함 실사 층수 정합"
+      }
+    ],
+    "dongFixes": [
+      {
+        "id": 1363,
+        "oldDong": "1561동",
+        "newDong": "201동 (오피스텔)"
+      }
+    ],
+    "brandFix": {
+      "old": "xi",
+      "new": "samjung"
+    },
+    "complexNameFix": {
+      "old": "동탄 공동주택 단지",
+      "new": "동탄역삼정그린코아더시티"
+    },
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#eef0f2",
+      "secondaryWallHex": "#727a84",
+      "darkAccentHex": "#283038",
+      "highlightStripeHex": "#4d5968",
+      "podiumHex": "#dfe3e8",
+      "roofTrimHex": "#2c343d",
+      "windowTintHex": "#334d62"
+    },
+    "patternChanges": {
+      "facadePattern": "monochrome_modern",
+      "podiumStyle": "limestone",
+      "podiumFloors": 6.0,
+      "curtainWallLook": 0.48,
+      "sidewallGraphic": "framed_inset",
+      "note": "podiumFloors 4.0→6.0 (수평 화이트 알루미늄 패널 + 다크블루 리본창 6F 포디움), 상층 입면분할창 대비 강화"
+    },
+    "changePoints": [
+      "[메타데이터 수정] complexName '동탄 공동주택 단지' → '동탄역삼정그린코아더시티', brand 'xi' → 'samjung', 동번호 '1561동' → '201동(오피스텔)'",
+      "[포디움/층수 수정] 6F 수평 리본창 상업 포디움 반영(podiumFloors 4.0→6.0), floors 24→25F",
+      "[색상 보정] 포디움 화이트 톤 밝힘(#c8ccd2→#dfe3e8) + 반사 청회색 창호(#334d62) 대비 강화"
+    ]
+  },
+  {
+    "blockCode": "C2",
+    "complexName": "동탄역 금강 펜테리움 더 시글로",
+    "worldIds": [
+      4324,
+      4323,
+      4322,
+      4325
+    ],
+    "severity": "high",
+    "colorChanged": true,
+    "missingTowers": [
+      {
+        "dong": "상가포디움",
+        "x": 1209.8,
+        "z": -1414.5,
+        "w": 114.0,
+        "d": 72.0,
+        "yaw": 0.0,
+        "floors": 2,
+        "kind": "sangga",
+        "note": "C003 실사 1-2F 라이트스톤+브론즈 루버·우드사인 스트리트 상가(현재 sangga 0개 완전 누락)"
+      }
+    ],
+    "heightFixes": [],
+    "dongFixes": [
+      {
+        "id": 4324,
+        "oldDong": "781동",
+        "newDong": "101동"
+      },
+      {
+        "id": 4323,
+        "oldDong": "784동",
+        "newDong": "102동"
+      },
+      {
+        "id": 4322,
+        "oldDong": "783동",
+        "newDong": "103동"
+      },
+      {
+        "id": 4325,
+        "oldDong": "782동",
+        "newDong": "201동 (오피스텔)"
+      }
+    ],
+    "brandFix": {
+      "old": "xi",
+      "new": "penterium"
+    },
+    "complexNameFix": null,
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#eef1f4",
+      "secondaryWallHex": "#66707a",
+      "darkAccentHex": "#364452",
+      "highlightStripeHex": "#a0683c",
+      "podiumHex": "#d6d2ca",
+      "roofTrimHex": "#364452",
+      "windowTintHex": "#42647e"
+    },
+    "patternChanges": {
+      "facadePattern": "monochrome_modern",
+      "podiumStyle": "limestone",
+      "podiumFloors": 2.5,
+      "curtainWallLook": 0.5,
+      "sidewallGraphic": "framed_inset",
+      "note": "기존 podiumStyle dark_basalt(#585654) 완전 오류 → 실사 C003 밝은 라이트스톤(#d6d2ca) + 따뜻한 우드 패널 포인트(#a0683c)로 수정"
+    },
+    "changePoints": [
+      "[동번호·브랜드 수정] 781~784동 → 101~103동(37-38F)+201동(25F 오피스텔), brand 'xi' → 'penterium'",
+      "[누락 포디움 추가] 단지 전체 1-2F 상가 포디움 누락(현재 0동) → 114×72m 2F 포디움 추가",
+      "[색상 오류 수정] 포디움 dark_basalt(#585654, 너무 어두움) → 밝은 라이트스톤(#d6d2ca)+우드 사인 포인트(#a0683c), 청회색 하늘반사 창호 강화(#42647e)"
+    ]
+  },
+  {
+    "blockCode": "C2",
+    "complexName": "동탄역유림노르웨이숲아파트",
+    "worldIds": [
+      1339,
+      1345,
+      1342,
+      1343,
+      1340,
+      1346,
+      1341,
+      1344
+    ],
+    "severity": "high",
+    "colorChanged": true,
+    "missingTowers": [],
+    "heightFixes": [
+      {
+        "id": 1343,
+        "oldKind": "sangga",
+        "newKind": "office",
+        "oldDong": "",
+        "newDong": "202동 (오피스동)",
+        "floors": 25,
+        "note": "C004 우측 실사 25F 브론즈 틴티드 풀 커튼월 오피스빌딩(현재 sangga로 잘못 분류)"
+      }
+    ],
+    "dongFixes": [
+      {
+        "id": 1342,
+        "oldDong": "103동",
+        "newDong": "201동 (오피스텔)"
+      },
+      {
+        "id": 1343,
+        "oldDong": "",
+        "newDong": "202동 (오피스동)"
+      }
+    ],
+    "brandFix": {
+      "old": "umilynn",
+      "new": "yurim"
+    },
+    "complexNameFix": null,
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#e6e0cc",
+      "secondaryWallHex": "#b0b692",
+      "darkAccentHex": "#5c5a52",
+      "highlightStripeHex": "#d2a452",
+      "podiumHex": "#e6d6a6",
+      "roofTrimHex": "#6a5f54",
+      "windowTintHex": "#4a5c66"
+    },
+    "patternChanges": {
+      "facadePattern": "gallery",
+      "podiumStyle": "limestone",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.34,
+      "sidewallGraphic": "asymmetric_vertical",
+      "note": "실사 C004 세이지올리브 파스텔(#b0b692) + 생생한 골든앰버(#d2a452) + 크림옐로 3F 오슬로애비뉴 포디움(#e6d6a6). 202동 오피스(id=1343)는 별도 브론즈 커튼월(#4c545a) 적용"
+    },
+    "changePoints": [
+      "[용도·동번호 수정] id=1343(25F 오피스동) kind 'sangga'→'office' + 브론즈 풀 커튼월 적용('202동'), id=1342(26F) '103동'→'201동(오피스텔)', brand 'umilynn'→'yurim'",
+      "[색상 보정] 기존 칙칙한 베이지/올리브그레이 → 실사 C004 파스텔 세이지올리브(#b0b692), 선명한 골든앰버(#d2a452), 크림옐로 3F 포디움(#e6d6a6) 강화"
+    ]
+  },
+  {
+    "blockCode": "C3",
+    "complexName": "동탄역 대방디엠시티 더센텀",
+    "worldIds": [
+      4378,
+      4380,
+      4367,
+      4376,
+      4377,
+      4381,
+      4366
+    ],
+    "severity": "medium",
+    "colorChanged": true,
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [
+      {
+        "id": 4367,
+        "oldDong": "662동",
+        "newDong": "101동"
+      },
+      {
+        "id": 4378,
+        "oldDong": "663동",
+        "newDong": "102동"
+      },
+      {
+        "id": 4380,
+        "oldDong": "664동",
+        "newDong": "103동"
+      },
+      {
+        "id": 4376,
+        "oldDong": "661동",
+        "newDong": "104동 (오피스텔)"
+      }
+    ],
+    "brandFix": {
+      "old": "raemian",
+      "new": "daebang"
+    },
+    "complexNameFix": null,
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#e4e7ea",
+      "secondaryWallHex": "#b69c82",
+      "darkAccentHex": "#4d5258",
+      "highlightStripeHex": "#626870",
+      "podiumHex": "#e8dec8",
+      "roofTrimHex": "#4d5258",
+      "windowTintHex": "#3e5868"
+    },
+    "patternChanges": {
+      "facadePattern": "curtain_wall_look",
+      "podiumStyle": "limestone",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.48,
+      "sidewallGraphic": "centered_stripe",
+      "note": "실사 C005 웜 샌드토프(#b69c82) 수직 강조 리브 + 밝은 트래버틴 크림 3F 상가(#e8dec8) + 하단 7F 차콜그레이(#4d5258)"
+    },
+    "changePoints": [
+      "[동번호·브랜드 수정] 661~664동 → 실제 101~103동(37-44F) + 104동 오피스텔(26F, C005 실사 벽면 '104' 확인), brand 'raemian'→'daebang'",
+      "[색상 보정] secondaryWallHex 회색(#6d7480) → 실사 웜 샌드토프(#b69c82)로 변경, 포디움 크림 트래버틴 더 밝고 따뜻하게 보정(#e8dec8)"
+    ]
+  },
+  {
+    "blockCode": "C4",
+    "complexName": "동원로얄듀크포레4차",
+    "worldIds": [
+      4284,
+      4285,
+      4283
+    ],
+    "severity": "high",
+    "colorChanged": true,
+    "missingTowers": [
+      {
+        "dong": "상가포디움",
+        "x": 1805.0,
+        "z": -1790.0,
+        "w": 68.0,
+        "d": 76.0,
+        "yaw": 0.0,
+        "floors": 2,
+        "kind": "sangga",
+        "note": "C006 실사 1-2F 라이트핑크-그레이 석재 + 블랙 글래스 스트리트 상가 포디움(현재 sangga 0개)"
+      }
+    ],
+    "heightFixes": [],
+    "dongFixes": [
+      {
+        "id": 4283,
+        "oldDong": "202동",
+        "newDong": "201동 (오피스텔)"
+      }
+    ],
+    "brandFix": {
+      "old": "thesharp",
+      "new": "dongwon"
+    },
+    "complexNameFix": null,
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#d8d0c0",
+      "secondaryWallHex": "#b87470",
+      "darkAccentHex": "#4a3730",
+      "highlightStripeHex": "#d8b26e",
+      "podiumHex": "#c8bebe",
+      "roofTrimHex": "#4e4c4a",
+      "windowTintHex": "#465862"
+    },
+    "patternChanges": {
+      "facadePattern": "prugio",
+      "podiumStyle": "limestone",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.32,
+      "sidewallGraphic": "asymmetric_vertical",
+      "note": "실사 C006 102동 측벽 선명한 더스티로즈/테라코타 핑크(#b87470) + 201동 에스프레소 브라운(#4a3730) + 웜 오커(#d8b26e) 수직 줄무늬 + 라이트 핑키그레이 포디움(#c8bebe)"
+    },
+    "changePoints": [
+      "[단지 분리 — 중요] id=4280(216동 18F 85m)·id=4282(201동 24F 86m)는 인접 별도 단지인 '힐스테이트 동탄 르센텀'(영천동 858)이므로 동원4차에서 분리 필요!",
+      "[브랜드·동번호 수정] brand 'thesharp'→'dongwon', id=4283 '202동'→'201동(오피스텔)'",
+      "[누락 포디움] 1-2F 라이트스톤 상가 포디움 추가",
+      "[색상 대폭 강화] 기존 칙칙한 올리브그레이(#7c7668) → 실사 C006의 102동 더스티로즈(#b87470) + 에스프레소 브라운(#4a3730) + 골드오커(#d8b26e) 대비 대폭 상향"
+    ]
+  },
+  {
+    "blockCode": "C4-adj",
+    "complexName": "힐스테이트 동탄 르센텀",
+    "worldIds": [
+      4280,
+      4282
+    ],
+    "severity": "high",
+    "colorChanged": true,
+    "missingTowers": [],
+    "heightFixes": [
+      {
+        "id": 4280,
+        "oldFloors": 18,
+        "newFloors": 24,
+        "oldHeight": 85.0,
+        "newHeight": 85.0,
+        "note": "영천동 858 (2025.04 준공) 최고 24F 블루 커튼월 오피스텔·라이브오피스"
+      },
+      {
+        "id": 4282,
+        "oldFloors": 24,
+        "newFloors": 24,
+        "oldHeight": 86.0,
+        "newHeight": 86.0,
+        "note": "동일 단지 2동"
+      }
+    ],
+    "dongFixes": [
+      {
+        "id": 4280,
+        "oldDong": "216동",
+        "newDong": "101동"
+      },
+      {
+        "id": 4282,
+        "oldDong": "201동",
+        "newDong": "102동"
+      }
+    ],
+    "brandFix": {
+      "old": "thesharp",
+      "new": "hillstate"
+    },
+    "complexNameFix": {
+      "old": "동원로얄듀크포레4차",
+      "new": "힐스테이트 동탄 르센텀"
+    },
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#e4e8ec",
+      "secondaryWallHex": "#4a6c8e",
+      "darkAccentHex": "#324456",
+      "highlightStripeHex": "#6e94b8",
+      "podiumHex": "#c8ccd2",
+      "roofTrimHex": "#324456",
+      "windowTintHex": "#3c6288"
+    },
+    "patternChanges": {
+      "facadePattern": "curtain_wall_look",
+      "podiumStyle": "limestone",
+      "podiumFloors": 2.5,
+      "curtainWallLook": 0.78,
+      "sidewallGraphic": "minimal_monochrome",
+      "note": "C006 우측 끝 실제 외관: 고반사 블루 유리 커튼월 오피스텔·라이브오피스 (기존 동원4차 베이지로 잘못 렌더링)"
+    },
+    "changePoints": [
+      "[신규 분리 단지] 현재 world.json에서 동원로얄듀크포레4차에 잘못 병합된 id=4280·4282를 '힐스테이트 동탄 르센텀'(2025.04, 블루 커튼월 24F×2)으로 분리",
+      "[색상/패턴] 베이지 아파트 → 사파이어 블루 고반사 풀 커튼월(#4a6c8e, curtainWallLook 0.78)"
+    ]
+  },
+  {
+    "blockCode": "C5",
+    "complexName": "반도 유보라 아이비파크 7차",
+    "worldIds": [
+      1353,
+      1357,
+      1352,
+      1351,
+      1355,
+      1362,
+      1350,
+      1348,
+      1349,
+      1354,
+      1358,
+      1360,
+      1361,
+      1356,
+      1359
+    ],
+    "severity": "medium",
+    "colorChanged": true,
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [
+      {
+        "id": 1350,
+        "oldDong": "107동",
+        "newDong": "201동 (오피스텔)"
+      }
+    ],
+    "brandFix": null,
+    "complexNameFix": null,
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#e4e8ec",
+      "secondaryWallHex": "#4a525c",
+      "darkAccentHex": "#3a4048",
+      "highlightStripeHex": "#626e7c",
+      "podiumHex": "#d2a08c",
+      "roofTrimHex": "#3e444c",
+      "windowTintHex": "#425868"
+    },
+    "patternChanges": {
+      "facadePattern": "curtain_wall_look",
+      "podiumStyle": "brick",
+      "podiumFloors": 2.5,
+      "curtainWallLook": 0.46,
+      "sidewallGraphic": "asymmetric_vertical",
+      "note": "C007 실사 카림애비뉴 포디움이 칙칙한 갈색(#7c6c60)이 아닌 밝은 피치·테라코타 살몬 박공석(#d2a08c) + 짙은 차콜그레이 주동 강조(#4a525c)"
+    },
+    "changePoints": [
+      "[동번호 확인] id=1350(42F) '107동' → 오피스텔 '201동' (C007 미니맵 101-106동 + 201동 확인)",
+      "[색상 보정] 포디움 칙칙한 브라운(#7c6c60) → 실사 카림애비뉴 밝은 피치·살몬(#d2a08c), 주동 차콜그레이 대비 강화(#4a525c)"
+    ]
+  },
+  {
+    "blockCode": "C6",
+    "complexName": "동탄역동원로얄듀크비스타3차아파트",
+    "worldIds": [
+      1402,
+      1406,
+      1404,
+      1405,
+      1408,
+      1407,
+      1403
+    ],
+    "severity": "high",
+    "colorChanged": true,
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [],
+    "brandFix": {
+      "old": "thesharp",
+      "new": "dongwon"
+    },
+    "complexNameFix": null,
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#e6dfce",
+      "secondaryWallHex": "#e0a944",
+      "darkAccentHex": "#444c58",
+      "highlightStripeHex": "#748ca4",
+      "podiumHex": "#c8ccd0",
+      "roofTrimHex": "#444c58",
+      "windowTintHex": "#3e5e7c"
+    },
+    "patternChanges": {
+      "facadePattern": "vertical_ribbon",
+      "podiumStyle": "granite",
+      "podiumFloors": 2.5,
+      "curtainWallLook": 0.34,
+      "sidewallGraphic": "two_tone_split",
+      "note": "C008 실사 602동 핵심: 강렬한 골든앰버/머스타드 옐로 수직 벽면(#e0a944) + 쿨 블루그레이(#748ca4) 전면 프레임 + 하부 4-5F 차콜(#444c58) + 밝은 그레이 2F 상가(#c8ccd0)"
+    },
+    "changePoints": [
+      "[브랜드 수정] brand 'thesharp' → 'dongwon'",
+      "[색상 대폭 수정] 기존 탁한 청회색 위주(#6b7c94) → 실사 C008의 선명한 골든앰버/머스타드 옐로(#e0a944) 측벽 강조 + 밝은 그레이 상가 포디움(#c8ccd0) 보정"
+    ]
+  },
+  {
+    "blockCode": "C7",
+    "complexName": "동탄역 예미지시그너스",
+    "worldIds": [
+      4448,
+      1443,
+      4449,
+      1721,
+      1442,
+      1444
+    ],
+    "severity": "high",
+    "colorChanged": true,
+    "missingTowers": [
+      {
+        "dong": "아브뉴프랑(포디움)",
+        "x": 1091.6,
+        "z": -430.0,
+        "w": 172.0,
+        "d": 120.0,
+        "yaw": 0.0,
+        "floors": 2,
+        "kind": "sangga",
+        "note": "C009 실사 적벽돌 테라코타 동탄 아브뉴프랑 1-2F 스트리트 상가(현재 sangga 0개, 1442·1444는 23F 주거/업무동)"
+      }
+    ],
+    "heightFixes": [],
+    "dongFixes": [
+      {
+        "id": 1443,
+        "oldDong": "102동",
+        "newDong": "101동"
+      },
+      {
+        "id": 4449,
+        "oldDong": "103동",
+        "newDong": "102동"
+      },
+      {
+        "id": 4448,
+        "oldDong": "104동",
+        "newDong": "103동"
+      },
+      {
+        "id": 1721,
+        "oldDong": "101동",
+        "newDong": "201동 (오피스텔)"
+      },
+      {
+        "id": 1442,
+        "oldDong": "102동",
+        "newDong": "A동 (오피스/상가)"
+      },
+      {
+        "id": 1444,
+        "oldDong": "101동",
+        "newDong": "B동 (오피스/상가)"
+      }
+    ],
+    "brandFix": {
+      "old": "thesharp",
+      "new": "yemiji"
+    },
+    "complexNameFix": null,
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#eef0f2",
+      "secondaryWallHex": "#8e4842",
+      "darkAccentHex": "#3e3c3c",
+      "highlightStripeHex": "#b8968a",
+      "podiumHex": "#c27258",
+      "roofTrimHex": "#3e3c3c",
+      "windowTintHex": "#3d5464"
+    },
+    "patternChanges": {
+      "facadePattern": "brick_podium",
+      "podiumStyle": "brick",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.44,
+      "sidewallGraphic": "centered_stripe",
+      "note": "C009 실사 선명한 버건디·마호가니 브릭 수직 리브(#8e4842) + 밝은 살몬 테라코타 아브뉴프랑 포디움(#c27258) + 저층 차콜/더스티핑크 투톤"
+    },
+    "changePoints": [
+      "[중복 동번호 버그 수정] 현재 101동 2개(id=1721,1444)·102동 2개(id=1443,1442) 중복 → APT 101-103동, 오피스텔 201동, A/B동으로 명확히 분리",
+      "[브랜드 수정] brand 'thesharp' → 'yemiji'",
+      "[누락 포디움 추가] 동탄 아브뉴프랑 2F 적벽돌 테라코타 상가 포디움 추가(현재 0동)",
+      "[색상 채도 강화] 버건디 수직 리브(#6a4e46→#8e4842) & 아브뉴프랑 적벽돌(#985e4c→#c27258) 선명도 상향"
+    ]
+  },
+  {
+    "blockCode": "C8",
+    "complexName": "반도 유보라 아이비파크 8차",
+    "worldIds": [
+      1373,
+      1372,
+      1367,
+      1374,
+      1375,
+      1371
+    ],
+    "severity": "critical",
+    "colorChanged": true,
+    "missingTowers": [
+      {
+        "dong": "카림애비뉴2차(포디움)",
+        "x": 506.0,
+        "z": -270.2,
+        "w": 140.0,
+        "d": 152.0,
+        "yaw": 0.0,
+        "floors": 3,
+        "kind": "sangga",
+        "note": "C010 실사 테라코타브라운+머스타드옐로 3F 카림애비뉴 스트리트 상가(현재 sangga 0개 완전 누락!)"
+      }
+    ],
+    "heightFixes": [],
+    "dongFixes": [
+      {
+        "id": 1367,
+        "oldDong": "811동",
+        "newDong": "201동"
+      },
+      {
+        "id": 1375,
+        "oldDong": "812동",
+        "newDong": "202동"
+      },
+      {
+        "id": 1372,
+        "oldDong": "813동",
+        "newDong": "203동"
+      },
+      {
+        "id": 1374,
+        "oldDong": "814동",
+        "newDong": "204동"
+      },
+      {
+        "id": 1371,
+        "oldDong": "815동",
+        "newDong": "205동"
+      },
+      {
+        "id": 1373,
+        "oldDong": "816동",
+        "newDong": "206동"
+      }
+    ],
+    "brandFix": null,
+    "complexNameFix": null,
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#cfd4da",
+      "secondaryWallHex": "#3e4650",
+      "darkAccentHex": "#30363e",
+      "highlightStripeHex": "#e2c276",
+      "podiumHex": "#96543e",
+      "roofTrimHex": "#383e46",
+      "windowTintHex": "#3d5464"
+    },
+    "patternChanges": {
+      "facadePattern": "brick_podium",
+      "podiumStyle": "brick",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.44,
+      "sidewallGraphic": "asymmetric_vertical",
+      "note": "C010 실사: 선명한 테라코타브라운(#96543e)+머스타드골드(#e2c276) 3F 카림애비뉴 박공 스트리트 상가, 주동은 짙은 차콜슬레이트(#3e4650) 수직 프레임 대비 강화"
+    },
+    "changePoints": [
+      "[치명적 누락 — 포디움] world.json에 sangga 0개! C010 실사의 거대한 3F 카림애비뉴 2차(140×152m) 상가 포디움 신규 추가 필수",
+      "[동번호 수정] 811~816동 → C010 미니맵 확인 201~206동(아파트+오피스텔 42F)",
+      "[색상 보정] 주동 대비 강화(#727882→#3e4650), 카림애비뉴 테라코타브라운(#96543e) + 골드크림(#e2c276) 채도 강화"
+    ]
+  },
+  {
+    "blockCode": "C9",
+    "complexName": "동탄역파라곤아파트",
+    "worldIds": [
+      1398,
+      1394,
+      1391,
+      1392,
+      1393,
+      1399,
+      1390
+    ],
+    "severity": "high",
+    "colorChanged": true,
+    "missingTowers": [
+      {
+        "dong": "상가포디움(3F)",
+        "x": 508.4,
+        "z": 400.6,
+        "w": 138.0,
+        "d": 92.0,
+        "yaw": 0.0,
+        "floors": 3,
+        "kind": "sangga",
+        "note": "C011 실사 웅장한 다크 현무암 3F 열주 상가 포디움(현재 57~70m² 파편 3개만 존재)"
+      }
+    ],
+    "heightFixes": [],
+    "dongFixes": [
+      {
+        "id": 1394,
+        "oldDong": "821동",
+        "newDong": "901동"
+      },
+      {
+        "id": 1398,
+        "oldDong": "822동",
+        "newDong": "902동"
+      },
+      {
+        "id": 1391,
+        "oldDong": "823동",
+        "newDong": "903동"
+      },
+      {
+        "id": 1392,
+        "oldDong": "824동",
+        "newDong": "904동 (오피스텔)"
+      }
+    ],
+    "brandFix": {
+      "old": "umilynn",
+      "new": "paragon"
+    },
+    "complexNameFix": null,
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#d6dade",
+      "secondaryWallHex": "#628ca0",
+      "darkAccentHex": "#42464c",
+      "highlightStripeHex": "#cda04c",
+      "podiumHex": "#4f535a",
+      "roofTrimHex": "#42464c",
+      "windowTintHex": "#3d586c"
+    },
+    "patternChanges": {
+      "facadePattern": "vertical_ribbon",
+      "podiumStyle": "dark_basalt",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.4,
+      "sidewallGraphic": "centered_stripe",
+      "note": "기존 monochrome_modern(단순 회색) 완전 누락! C011 실사 중앙 스카이틸/블루그레이 수직대(#628ca0) + 측면 골든오커 패널(#cda04c) 반드시 반영"
+    },
+    "changePoints": [
+      "[브랜드·동번호 수정] brand 'umilynn'→'paragon', 821~824동 → 실제 901~903동(39F) + 오피스텔(24F, C011 미니맵 900번대 확인)",
+      "[누락 포디움] 현재 57~70m² 작은 파편 3개뿐 → 138×92m 3F 다크현무암 열주 상가 포디움 추가",
+      "[색상/패턴 완전 수정] 기존 무채색 monochrome_modern → 실사 C011 스카이틸 블루(#628ca0) 수직띠 + 골든오커(#cda04c) 측벽 포인트 반영"
+    ]
+  },
+  {
+    "blockCode": "C11",
+    "complexName": "동탄역 롯데캐슬",
+    "worldIds": [
+      1449,
+      1450,
+      1718,
+      1717,
+      1448,
+      1441,
+      1446,
+      1447
+    ],
+    "severity": "low",
+    "colorChanged": true,
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [],
+    "brandFix": null,
+    "complexNameFix": null,
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#d8d6d0",
+      "secondaryWallHex": "#afa6a2",
+      "darkAccentHex": "#686460",
+      "highlightStripeHex": "#d2be96",
+      "podiumHex": "#d0c4ae",
+      "roofTrimHex": "#4c6fa0",
+      "windowTintHex": "#3e5568"
+    },
+    "patternChanges": {
+      "facadePattern": "luxury_podium",
+      "podiumStyle": "limestone",
+      "podiumFloors": 4.0,
+      "curtainWallLook": 0.68,
+      "sidewallGraphic": "framed_inset",
+      "note": "docs/lotte_complex_spec.md 정합 양호. C012 실사 기준 상층은 쿨 실버-샴페인(#d8d6d0), 저층 8F 기단부는 웜 토프-핑크그레이(#afa6a2), 원경 주동 옥상 블루 캡(#4c6fa0) 미세 보정"
+    },
+    "changePoints": [
+      "[구조 확인] 8동 전부 정상(101-104동 baseY=32.4m 프런트캐슬 위, 오피스텔 A/B동 baseY=58.9m 백화점 위 깔끔 분리, 겹침 0)",
+      "[미세 색상 보정] C012 실사 반영하여 상층 쿨 실버샴페인(#d8d6d0) + 저층 웜 토프그레이(#afa6a2) + 샴페인 다이아몬드 포디움(#d0c4ae) 정밀 조정"
+    ]
+  },
+  {
+    "blockCode": "C12",
+    "complexName": "동탄린스트라우스더센트럴",
+    "worldIds": [
+      1463,
+      1471,
+      1470,
+      1709,
+      1462,
+      1472,
+      1712,
+      1711,
+      1464
+    ],
+    "severity": "high",
+    "colorChanged": true,
+    "missingTowers": [
+      {
+        "dong": "상가포디움(3F)",
+        "x": 1095.0,
+        "z": 420.0,
+        "w": 165.0,
+        "d": 100.0,
+        "yaw": 0.0,
+        "floors": 3,
+        "kind": "sangga",
+        "note": "C013 실사 3F 웜 베이지 라임스톤 연속 스트리트 상가 포디움(현재 34~179m² 파편 4개만 존재)"
+      }
+    ],
+    "heightFixes": [
+      {
+        "id": 1463,
+        "oldFloors": 45,
+        "newFloors": 44,
+        "oldHeight": 133.6,
+        "newHeight": 131.0,
+        "note": "103동과 105동(id=1462)이 21m 거리로 근접 — Overture 분할 확인 및 최고층 44F 정합"
+      }
+    ],
+    "dongFixes": [
+      {
+        "id": 1462,
+        "oldDong": "105동",
+        "newDong": "201동 (오피스텔)"
+      }
+    ],
+    "brandFix": null,
+    "complexNameFix": null,
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#e4e6e8",
+      "secondaryWallHex": "#8b694e",
+      "darkAccentHex": "#4d4b48",
+      "highlightStripeHex": "#7d8288",
+      "podiumHex": "#cfc5b2",
+      "roofTrimHex": "#4d4b48",
+      "windowTintHex": "#425666"
+    },
+    "patternChanges": {
+      "facadePattern": "curtain_wall_look",
+      "podiumStyle": "limestone",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.44,
+      "sidewallGraphic": "asymmetric_vertical",
+      "note": "C013 실사: 배면 주동의 선명한 모카/초콜릿 브론즈 수직 패널(#8b694e) + 밝은 화이트그레이(#e4e6e8) + 미디엄슬레이트(#7d8288) 코어 + 따뜻한 베이지 석재 3F 상가(#cfc5b2)"
+    },
+    "changePoints": [
+      "[누락 포디움 추가] 현재 34~179m² 파편 4개뿐 → C013 실사 3F 연속 라임스톤 스트리트 상가(165×100m) 추가",
+      "[동번호·근접 확인] id=1462(22F 오피스텔) '105동'→'201동', id=1463·1462 간격 21m 확인",
+      "[색상 보정] 모카 브론즈 패널 채도 강화(#7e7266→#8b694e)"
+    ]
+  },
+  {
+    "blockCode": "C14",
+    "complexName": "동탄역 린스트라우스",
+    "worldIds": [
+      1466,
+      1707,
+      1469,
+      1708
+    ],
+    "severity": "critical",
+    "colorChanged": true,
+    "missingTowers": [
+      {
+        "dong": "상가포디움(C14 어반원)",
+        "x": 1100.5,
+        "z": 542.6,
+        "w": 182.0,
+        "d": 64.0,
+        "yaw": 0.0,
+        "floors": 3,
+        "kind": "sangga",
+        "note": "C016 실사·미니맵: 이 위치(X=1008..1193, Z=508..577)는 'C17N 동탄역 린스트라우스'가 아니라 신축 공사중인 C14 'e편한세상 동탄역 어반원'(2028.07 예정)!"
+      }
+    ],
+    "heightFixes": [
+      {
+        "id": 1469,
+        "oldFloors": 36,
+        "newFloors": 46,
+        "oldHeight": 107.3,
+        "newHeight": 142.0,
+        "note": "C14 e편한세상 동탄역 어반원 APT 46F"
+      },
+      {
+        "id": 1707,
+        "oldFloors": 39,
+        "newFloors": 46,
+        "oldHeight": 116.1,
+        "newHeight": 142.0,
+        "note": "C14 e편한세상 동탄역 어반원 APT 46F"
+      },
+      {
+        "id": 1466,
+        "oldFloors": 40,
+        "newFloors": 46,
+        "oldHeight": 119.0,
+        "newHeight": 142.0,
+        "note": "C14 e편한세상 동탄역 어반원 APT 46F"
+      },
+      {
+        "id": 1708,
+        "oldFloors": 30,
+        "newFloors": 26,
+        "oldHeight": 89.8,
+        "newHeight": 84.0,
+        "note": "C14 e편한세상 동탄역 어반원 오피스텔 26F"
+      }
+    ],
+    "dongFixes": [
+      {
+        "id": 1469,
+        "oldDong": "103동",
+        "newDong": "101동"
+      },
+      {
+        "id": 1466,
+        "oldDong": "102동",
+        "newDong": "102동"
+      },
+      {
+        "id": 1707,
+        "oldDong": "101동",
+        "newDong": "103동"
+      },
+      {
+        "id": 1708,
+        "oldDong": "104동",
+        "newDong": "201동 (오피스텔)"
+      }
+    ],
+    "brandFix": {
+      "old": "umilynn",
+      "new": "elife"
+    },
+    "complexNameFix": {
+      "old": "동탄역 린스트라우스",
+      "new": "e편한세상 동탄역 어반원"
+    },
+    "strayRemovals": [
+      {
+        "id": 1465,
+        "reason": "C14 블록 내부 2F 단독·다가구주택 오분류(170m²)"
+      },
+      {
+        "id": 1710,
+        "reason": "C14 블록 내부 2F 단독·다가구주택 오분류(166m²)"
+      }
+    ],
+    "correctedColors": {
+      "baseWallHex": "#e6e8ea",
+      "secondaryWallHex": "#d86428",
+      "darkAccentHex": "#3e4650",
+      "highlightStripeHex": "#78828c",
+      "podiumHex": "#c8c2b8",
+      "roofTrimHex": "#3e4650",
+      "windowTintHex": "#42586c"
+    },
+    "patternChanges": {
+      "facadePattern": "monochrome_modern",
+      "podiumStyle": "limestone",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.44,
+      "sidewallGraphic": "centered_stripe",
+      "note": "e편한세상(DL이앤씨) 시그니처 밝은 화이트그레이+차콜+오렌지 포인트(#d86428). 기존 C17N 동탄역 린스트라우스 오명칭 정정 필요"
+    },
+    "changePoints": [
+      "[치명적 오명칭·블록 오류] C016 미니맵 확인 결과 현재 'C17N 동탄역 린스트라우스'(id=1466,1707,1469,1708)로 들어간 부지는 실제로 C14 'e편한세상 동탄역 어반원'(아파트 46F×3 + 오피스텔 26F×1, 2028.07 예정)!",
+      "[층수·잡건물 정리] 30/36/39/40F → 46F×3 + 26F×1, 블록 내 2F 단독주택 오분류 2개(id=1465,1710) 제거",
+      "[브랜드/색상] umilynn → elife(e편한세상), 오렌지 포인트(#d86428) + 화이트·차콜 커튼월룩 적용"
+    ]
+  },
+  {
+    "blockCode": "C15",
+    "complexName": "반도유보라아이비파크4.0",
+    "worldIds": [
+      3061,
+      3055,
+      3075,
+      3074,
+      3070,
+      3071,
+      3058,
+      3072,
+      3059,
+      3054,
+      3062,
+      3053
+    ],
+    "severity": "medium",
+    "colorChanged": true,
+    "missingTowers": [],
+    "heightFixes": [
+      {
+        "id": 3071,
+        "oldDong": "1504동",
+        "newDong": "1504동",
+        "note": "id=3070(1505동, 40F)와 15m 거리로 바운딩박스 일부 중첩([2655..2702] vs [2666..2716]) — 병합/이격 검증 필요"
+      }
+    ],
+    "dongFixes": [
+      {
+        "id": 3072,
+        "oldDong": "1508동",
+        "newDong": "1507동 (오피스텔 25F)"
+      }
+    ],
+    "brandFix": null,
+    "complexNameFix": null,
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#4d5560",
+      "secondaryWallHex": "#a86646",
+      "darkAccentHex": "#363c44",
+      "highlightStripeHex": "#eaedf0",
+      "podiumHex": "#8a6858",
+      "roofTrimHex": "#363c44",
+      "windowTintHex": "#3b5264"
+    },
+    "patternChanges": {
+      "facadePattern": "brick_podium",
+      "podiumStyle": "brick",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.44,
+      "sidewallGraphic": "asymmetric_vertical",
+      "note": "C014 실사: 차콜슬레이트 주동(#4d5560)과 별도로 중앙 우측 주동은 선명한 코퍼·러스트 브라운(#a86646)+크림 그리드, 우측 주동은 화이트(#eaedf0) 대비 강함 — 주동 색조 다양화/채도 강화 필요"
+    },
+    "changePoints": [
+      "[동번호·중첩 확인] 실제 1501-1506동(APT 6동)+오피스텔 1동(총 7동). world.json의 1504/1505동(id=3071,3070) 바운딩박스 겹침(15m) 점검, 1508동(25F)→오피스텔 표기",
+      "[색상 채도 강화] 코퍼·테라코타 브라운(#8e6e58→#a86646), 차콜슬레이트(#585e68→#4d5560), 하이라이트 화이트(#eaedf0) 대비 강화"
+    ]
+  },
+  {
+    "blockCode": "C16",
+    "complexName": "동탄역헤리엇",
+    "worldIds": [
+      1694,
+      1693,
+      1691,
+      1692,
+      1695,
+      1696,
+      1478,
+      1477,
+      1474,
+      1476,
+      1475
+    ],
+    "severity": "critical",
+    "colorChanged": true,
+    "missingTowers": [
+      {
+        "dong": "파인즈몰(북유럽 상가)",
+        "x": 1127.1,
+        "z": 934.5,
+        "w": 122.0,
+        "d": 250.0,
+        "yaw": 0.0,
+        "floors": 2,
+        "kind": "sangga",
+        "note": "C015 실사 삼각 박공 유리+화이트 북유럽 스트리트몰 '동탄역 헤리엇 파인즈몰'(235점포, 현재 sangga 0개 완전 누락!)"
+      }
+    ],
+    "heightFixes": [],
+    "dongFixes": [
+      {
+        "id": 1692,
+        "oldDong": "2002동",
+        "newDong": "101동"
+      },
+      {
+        "id": 1691,
+        "oldDong": "2004동",
+        "newDong": "102동"
+      },
+      {
+        "id": 1693,
+        "oldDong": "2006동",
+        "newDong": "103동"
+      },
+      {
+        "id": 1694,
+        "oldDong": "2008동",
+        "newDong": "104동"
+      },
+      {
+        "id": 1478,
+        "oldDong": "2001동",
+        "newDong": "105동"
+      },
+      {
+        "id": 1476,
+        "oldDong": "2003동",
+        "newDong": "106동"
+      },
+      {
+        "id": 1477,
+        "oldDong": "2005동",
+        "newDong": "107동"
+      },
+      {
+        "id": 1474,
+        "oldDong": "2007동",
+        "newDong": "108동"
+      },
+      {
+        "id": 1475,
+        "oldDong": "2009동",
+        "newDong": "109동"
+      },
+      {
+        "id": 1695,
+        "oldDong": "2010동",
+        "newDong": "201동 (오피스텔)"
+      },
+      {
+        "id": 1696,
+        "oldDong": "2011동",
+        "newDong": "202동 (오피스텔)"
+      }
+    ],
+    "brandFix": {
+      "old": "thesharp",
+      "new": "heriot"
+    },
+    "complexNameFix": null,
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#e0e4e8",
+      "secondaryWallHex": "#c2b4b0",
+      "darkAccentHex": "#4d5560",
+      "highlightStripeHex": "#3264a8",
+      "podiumHex": "#c8b8b2",
+      "roofTrimHex": "#525a64",
+      "windowTintHex": "#465c6e"
+    },
+    "patternChanges": {
+      "facadePattern": "monochrome_modern",
+      "podiumStyle": "limestone",
+      "podiumFloors": 2.5,
+      "curtainWallLook": 0.34,
+      "sidewallGraphic": "minimal_monochrome",
+      "note": "C015 실사: 상층 밝은 실버화이트(#e0e4e8) + 저층 3-4F 따뜻한 블러쉬·토프 그레이(#c2b4b0) + 선명한 블루 H HERIOT BI(#3264a8)"
+    },
+    "changePoints": [
+      "[치명적 누락 — 포디움] 현재 sangga 0개! C015 실사 북유럽 박공 유리 '파인즈몰' 상가 포디움(122×250m, 2F) 추가 필수",
+      "[전 동번호 오류 수정] 2001-2011동 → 공식 101-104동(16F) / 105-108동(13F) / 109동(7F) + 오피스텔 201-202동(16F) (층수 분포는 100% 정확!), brand 'thesharp'→'heriot'",
+      "[색상 보정] 저층 3-4F 웜 블러쉬·토프 그레이(#c2b4b0) 벨트 추가 + 블루 HERIOT 로고 채도 강화(#3264a8)"
+    ]
+  },
+  {
+    "blockCode": "C17",
+    "complexName": "동탄린스트라우스더레이크",
+    "worldIds": [
+      2172,
+      2151,
+      2149,
+      2145,
+      2118,
+      2170,
+      2173,
+      2114,
+      2146,
+      2147,
+      2115,
+      2116,
+      2117,
+      2150
+    ],
+    "severity": "medium",
+    "colorChanged": true,
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [
+      {
+        "id": 2151,
+        "oldDong": "104동",
+        "newDong": "104동 (오피스텔 확인)"
+      }
+    ],
+    "brandFix": null,
+    "complexNameFix": null,
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#525860",
+      "secondaryWallHex": "#be7254",
+      "darkAccentHex": "#32373e",
+      "highlightStripeHex": "#c87a58",
+      "podiumHex": "#aa6a52",
+      "roofTrimHex": "#343940",
+      "windowTintHex": "#374d5f"
+    },
+    "patternChanges": {
+      "facadePattern": "brick_podium",
+      "podiumStyle": "brick",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.5,
+      "sidewallGraphic": "two_tone_split",
+      "note": "C017 실사 핵심: 저층·중층 차콜슬레이트(#525860) + 상층부 뚜렷한 테라코타/번트시에나 패널(#be7254) 투톤! 기존 JSON은 회갈색(#6c665e)으로 테라코타 특징이 완전히 죽어있음"
+    },
+    "changePoints": [
+      "[구조 양호] 7개 타워(32-35F) + 레이크꼬모 상가(id=2146, 11,633m², 3F) 정상 배치",
+      "[색상 대폭 수정] 기존 칙칙한 회갈색(#6c665e) → 실사 C017의 강렬한 상부 테라코타/번트시에나(#be7254) + 차콜슬레이트(#525860) 투톤 대비 & 레이크꼬모 브릭(#aa6a52) 채도 강화"
+    ]
+  },
+  {
+    "blockCode": "C18",
+    "complexName": "동탄역 디에트르퍼스티지",
+    "worldIds": [
+      1383,
+      1380,
+      1379,
+      1430,
+      1381,
+      1431
+    ],
+    "severity": "high",
+    "colorChanged": true,
+    "missingTowers": [
+      {
+        "dong": "더플레이스마당(포디움)",
+        "x": 541.4,
+        "z": 113.4,
+        "w": 210.0,
+        "d": 108.0,
+        "yaw": 0.0,
+        "floors": 4,
+        "kind": "sangga",
+        "note": "C018 실사 1-2F 다크네이비 글래스 + 3-5F 밝은 그레이지 석재 수평그루브 상가 포디움(현재 sangga 0개 완전 누락!)"
+      }
+    ],
+    "heightFixes": [
+      {
+        "id": 1383,
+        "oldFloors": 49,
+        "newFloors": 49,
+        "oldHeight": 145.3,
+        "newHeight": 152.0,
+        "note": "101동 면적 317m²(32×11m 슬리버!) — 102/103동(758m²) 대비 절반 미만 Overture 파편 점검 필요"
+      }
+    ],
+    "dongFixes": [
+      {
+        "id": 1431,
+        "oldDong": "105 (업무동)",
+        "newDong": "105동 (업무동 30F)"
+      }
+    ],
+    "brandFix": {
+      "old": "raemian",
+      "new": "detre"
+    },
+    "complexNameFix": null,
+    "strayRemovals": [
+      {
+        "id": 1387,
+        "reason": "C18 블록 내부 2F 단독·다가구주택 오분류(177m², cx=516.5, cz=163.4)"
+      }
+    ],
+    "correctedColors": {
+      "baseWallHex": "#eef1f4",
+      "secondaryWallHex": "#7c8896",
+      "darkAccentHex": "#26303c",
+      "highlightStripeHex": "#c2b6a2",
+      "podiumHex": "#d0ccc4",
+      "roofTrimHex": "#26303c",
+      "windowTintHex": "#2f4a62"
+    },
+    "patternChanges": {
+      "facadePattern": "monochrome_modern",
+      "podiumStyle": "limestone",
+      "podiumFloors": 4.5,
+      "curtainWallLook": 0.56,
+      "sidewallGraphic": "framed_inset",
+      "note": "C018 실사 포디움 높이가 3.0F가 아니라 4.5-5.0F(1-2F 다크네이비 #26303c 리테일 + 3-5F 밝은 그레이지 석재 #d0ccc4)"
+    },
+    "changePoints": [
+      "[누락 포디움 + 잡건물 제거] sangga 0개 → 4-5F '더 플레이스 마당' 포디움(210×108m) 추가, 내부 2F 단독주택 오분류(id=1387) 제거",
+      "[브랜드·슬리버 점검] brand 'raemian'→'detre', id=1383(101동, 317m² 슬리버) 실제 750m²급 타워 풋프린트 복원 점검",
+      "[포디움/색상 보정] podiumFloors 3.0→4.5F 상향, 쿨 블루그레이 수직띠(#7c8896) + 딥 네이비차콜 멀리언(#26303c)"
+    ]
+  },
+  {
+    "blockCode": "C26",
+    "complexName": "동탄2LHC26단지아파트",
+    "worldIds": [
+      1484,
+      1487,
+      1488,
+      1489,
+      1251,
+      1249,
+      1250,
+      1252
+    ],
+    "severity": "low",
+    "colorChanged": true,
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [
+      {
+        "id": 1488,
+        "oldDong": "2603동",
+        "newDong": "2603동-A (중복 라벨 통합)"
+      },
+      {
+        "id": 1489,
+        "oldDong": "2603동",
+        "newDong": "2603동-B (중복 라벨 통합)"
+      }
+    ],
+    "brandFix": null,
+    "complexNameFix": null,
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#e8eaec",
+      "secondaryWallHex": "#b8c0c8",
+      "darkAccentHex": "#6a7078",
+      "highlightStripeHex": "#a4acb4",
+      "podiumHex": "#d6cbc6",
+      "roofTrimHex": "#787e86",
+      "windowTintHex": "#506472"
+    },
+    "patternChanges": {
+      "facadePattern": "gallery",
+      "podiumStyle": "limestone",
+      "podiumFloors": 2.0,
+      "curtainWallLook": 0.14,
+      "sidewallGraphic": "minimal_monochrome",
+      "note": "C019 실사 매우 양호! 저층 2F 기단이 어두운 화강석(#8e9298)이 아니라 따뜻한 블러쉬 베이지(#d6cbc6)로 수정"
+    },
+    "changePoints": [
+      "[중복 동번호 정리] 실제 6개동(2601-2606동, 10F). world.json의 중복 2603동(id=1488,1489) 통합/분리 라벨 정리",
+      "[미세 색상 보정] 저층 2F 기단부 화강석(#8e9298) → 실사 C019 따뜻한 블러쉬 베이지(#d6cbc6)"
+    ]
+  },
+  {
+    "blockCode": "C28",
+    "complexName": "힐스테이트동탄역센트릭",
+    "worldIds": [
+      1389,
+      1388,
+      1382,
+      1384
+    ],
+    "severity": "critical",
+    "colorChanged": true,
+    "missingTowers": [
+      {
+        "dong": "힐스에비뉴(포디움)",
+        "x": 507.4,
+        "z": 225.1,
+        "w": 148.0,
+        "d": 38.0,
+        "yaw": 0.0,
+        "floors": 3,
+        "kind": "sangga",
+        "note": "C020 실사 1-3F 웜 샴페인 기둥+다크 브론즈 루버 테라스 '힐스 에비뉴 동탄역 센트릭'(현재 sangga 0개 완전 누락!)"
+      }
+    ],
+    "heightFixes": [],
+    "dongFixes": [],
+    "brandFix": null,
+    "complexNameFix": null,
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#464a52",
+      "secondaryWallHex": "#eceff2",
+      "darkAccentHex": "#282c32",
+      "highlightStripeHex": "#c4c8d0",
+      "podiumHex": "#c8beaa",
+      "roofTrimHex": "#282c32",
+      "windowTintHex": "#32485c"
+    },
+    "patternChanges": {
+      "facadePattern": "curtain_wall_look",
+      "podiumStyle": "limestone",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.64,
+      "sidewallGraphic": "asymmetric_vertical",
+      "note": "C020 실사: 포디움 기둥이 검정 현무암(#484c52)이 아니라 웜 샴페인 크림(#c8beaa) + 상단 차콜 루버 난간! 주동 수직 리브 명암 대비 최상"
+    },
+    "changePoints": [
+      "[치명적 누락 — 포디움] 현재 sangga 0개! C020 실사 '힐스 에비뉴 동탄역 센트릭' 3F 스트리트몰 포디움(148×38m) 추가 필수",
+      "[포디움 색상 수정] 기존 어두운 현무암(#484c52) → 실사 웜 샴페인 크림 석재 기둥(#c8beaa) + 다크 루버"
+    ]
+  },
+  {
+    "blockCode": "C?(CBD)",
+    "complexName": "여울시티오피스텔",
+    "worldIds": [
+      1366
+    ],
+    "severity": "medium",
+    "colorChanged": true,
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [
+      {
+        "id": 1366,
+        "oldDong": "1587동",
+        "newDong": ""
+      }
+    ],
+    "brandFix": {
+      "old": "hoban",
+      "new": "officetel"
+    },
+    "complexNameFix": {
+      "old": "동탄 공동주택 단지",
+      "new": "여울시티오피스텔"
+    },
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#d8dce0",
+      "secondaryWallHex": "#8a9098",
+      "darkAccentHex": "#2e3238",
+      "highlightStripeHex": "#6a727e",
+      "podiumHex": "#2e3238",
+      "roofTrimHex": "#3e4248",
+      "windowTintHex": "#42586a"
+    },
+    "patternChanges": {
+      "facadePattern": "tight_slab",
+      "podiumStyle": "dark_basalt",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.36,
+      "sidewallGraphic": "minimal_monochrome"
+    },
+    "changePoints": [
+      "[메타데이터 수정] complexName '동탄 공동주택 단지'→'여울시티오피스텔', brand 'hoban'→'officetel', 가짜 '1587동' 제거",
+      "[색상 보정] 3F 흑요석/블랙 화강석 상가 기단 더 깊게(#484c52→#2e3238)"
+    ]
+  },
+  {
+    "blockCode": "C?(CBD)",
+    "complexName": "여울시티II오피스텔",
+    "worldIds": [
+      1376
+    ],
+    "severity": "medium",
+    "colorChanged": true,
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [
+      {
+        "id": 1376,
+        "oldDong": "1586동",
+        "newDong": ""
+      }
+    ],
+    "brandFix": {
+      "old": "hoban",
+      "new": "officetel"
+    },
+    "complexNameFix": {
+      "old": "동탄 공동주택 단지",
+      "new": "여울시티II오피스텔"
+    },
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#d2d6dc",
+      "secondaryWallHex": "#828890",
+      "darkAccentHex": "#2c3036",
+      "highlightStripeHex": "#666e7a",
+      "podiumHex": "#2c3036",
+      "roofTrimHex": "#3c4046",
+      "windowTintHex": "#42586a"
+    },
+    "patternChanges": {
+      "facadePattern": "tight_slab",
+      "podiumStyle": "dark_basalt",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.36,
+      "sidewallGraphic": "minimal_monochrome"
+    },
+    "changePoints": [
+      "[메타데이터 수정] complexName '동탄 공동주택 단지'→'여울시티II오피스텔', brand 'hoban'→'officetel', 가짜 '1586동' 제거",
+      "[색상 보정] 블랙 화강석 상가 기단 강화(#464a50→#2c3036)"
+    ]
+  },
+  {
+    "blockCode": "C?(CBD)",
+    "complexName": "유퍼스트오피스텔",
+    "worldIds": [
+      1377
+    ],
+    "severity": "medium",
+    "colorChanged": true,
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [
+      {
+        "id": 1377,
+        "oldDong": "1585동",
+        "newDong": ""
+      }
+    ],
+    "brandFix": {
+      "old": "hoban",
+      "new": "officetel"
+    },
+    "complexNameFix": {
+      "old": "동탄 공동주택 단지",
+      "new": "유퍼스트오피스텔"
+    },
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#cfd4da",
+      "secondaryWallHex": "#7a808a",
+      "darkAccentHex": "#2c3036",
+      "highlightStripeHex": "#626a76",
+      "podiumHex": "#2c3036",
+      "roofTrimHex": "#383c42",
+      "windowTintHex": "#405466"
+    },
+    "patternChanges": {
+      "facadePattern": "tight_slab",
+      "podiumStyle": "dark_basalt",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.38,
+      "sidewallGraphic": "minimal_monochrome"
+    },
+    "changePoints": [
+      "[메타데이터 수정] complexName '동탄 공동주택 단지'→'유퍼스트오피스텔', brand 'hoban'→'officetel', 가짜 '1585동' 제거",
+      "[색상 보정] 3F 블랙 화강석 기단(#3a3e44→#2c3036)"
+    ]
+  },
+  {
+    "blockCode": "C?(CBD)",
+    "complexName": "어반스톤오피스텔",
+    "worldIds": [
+      1433
+    ],
+    "severity": "medium",
+    "colorChanged": true,
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [
+      {
+        "id": 1433,
+        "oldDong": "1584동",
+        "newDong": ""
+      }
+    ],
+    "brandFix": {
+      "old": "hoban",
+      "new": "officetel"
+    },
+    "complexNameFix": {
+      "old": "동탄 공동주택 단지",
+      "new": "어반스톤오피스텔"
+    },
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#dfe2e6",
+      "secondaryWallHex": "#526a88",
+      "darkAccentHex": "#32445c",
+      "highlightStripeHex": "#7492b6",
+      "podiumHex": "#383e46",
+      "roofTrimHex": "#32445c",
+      "windowTintHex": "#385472"
+    },
+    "patternChanges": {
+      "facadePattern": "curtain_wall_look",
+      "podiumStyle": "dark_basalt",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.68,
+      "sidewallGraphic": "minimal_monochrome"
+    },
+    "changePoints": [
+      "[메타데이터 수정] complexName '동탄 공동주택 단지'→'어반스톤오피스텔', brand 'hoban'→'officetel', 가짜 '1584동' 제거",
+      "[촬영 참고] 기존 C024 캡처가 CH리베로 방향을 촬영함 — 어반스톤·CH리베로 모두 블랙 화강석 3F 포디움(#383e46)으로 통일 보정"
+    ]
+  },
+  {
+    "blockCode": "C?(CBD)",
+    "complexName": "동탄아피체오피스텔",
+    "worldIds": [
+      1364
+    ],
+    "severity": "medium",
+    "colorChanged": true,
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [
+      {
+        "id": 1364,
+        "oldDong": "1583동",
+        "newDong": ""
+      }
+    ],
+    "brandFix": {
+      "old": "hoban",
+      "new": "officetel"
+    },
+    "complexNameFix": {
+      "old": "동탄 공동주택 단지",
+      "new": "동탄아피체오피스텔"
+    },
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#cdc5b8",
+      "secondaryWallHex": "#8a8076",
+      "darkAccentHex": "#2e3238",
+      "highlightStripeHex": "#a89d8e",
+      "podiumHex": "#2e3238",
+      "roofTrimHex": "#3e4248",
+      "windowTintHex": "#425666"
+    },
+    "patternChanges": {
+      "facadePattern": "gallery",
+      "podiumStyle": "dark_basalt",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.36,
+      "sidewallGraphic": "minimal_monochrome"
+    },
+    "changePoints": [
+      "[메타데이터 수정] complexName '동탄 공동주택 단지'→'동탄아피체오피스텔', brand 'hoban'→'officetel', 가짜 '1583동' 제거",
+      "[색상 보정] 3F 블랙 화강석 기단(#42464c→#2e3238)"
+    ]
+  },
+  {
+    "blockCode": "C?(CBD)",
+    "complexName": "동탄역CH리베로",
+    "worldIds": [
+      1439
+    ],
+    "severity": "medium",
+    "colorChanged": true,
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [
+      {
+        "id": 1439,
+        "oldDong": "1582동",
+        "newDong": ""
+      }
+    ],
+    "brandFix": {
+      "old": "hoban",
+      "new": "officetel"
+    },
+    "complexNameFix": {
+      "old": "동탄 공동주택 단지",
+      "new": "동탄역CH리베로"
+    },
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#dfe2e6",
+      "secondaryWallHex": "#4e6d94",
+      "darkAccentHex": "#384e6c",
+      "highlightStripeHex": "#7496c0",
+      "podiumHex": "#2e333a",
+      "roofTrimHex": "#384e6c",
+      "windowTintHex": "#32567c"
+    },
+    "patternChanges": {
+      "facadePattern": "curtain_wall_look",
+      "podiumStyle": "dark_basalt",
+      "podiumFloors": 2.5,
+      "curtainWallLook": 0.8,
+      "sidewallGraphic": "minimal_monochrome"
+    },
+    "changePoints": [
+      "[메타데이터 수정] complexName '동탄 공동주택 단지'→'동탄역CH리베로', brand 'hoban'→'officetel', 가짜 '1582동' 제거",
+      "[색상 보정] C026 실사 반영: 사파이어 블루 유리 커튼월 채도 강화(#5c7494→#4e6d94) + 블랙 화강석 기단(#2e333a)"
+    ]
+  },
+  {
+    "blockCode": "C?(CBD)",
+    "complexName": "동탄헤미쉬오피스텔",
+    "worldIds": [
+      1365
+    ],
+    "severity": "medium",
+    "colorChanged": true,
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [
+      {
+        "id": 1365,
+        "oldDong": "1581동",
+        "newDong": ""
+      }
+    ],
+    "brandFix": {
+      "old": "hoban",
+      "new": "officetel"
+    },
+    "complexNameFix": {
+      "old": "동탄 공동주택 단지",
+      "new": "동탄헤미쉬오피스텔"
+    },
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#c8c4bc",
+      "secondaryWallHex": "#827e76",
+      "darkAccentHex": "#2e3238",
+      "highlightStripeHex": "#9a948a",
+      "podiumHex": "#2e3238",
+      "roofTrimHex": "#383c42",
+      "windowTintHex": "#425666"
+    },
+    "patternChanges": {
+      "facadePattern": "tight_slab",
+      "podiumStyle": "dark_basalt",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.36,
+      "sidewallGraphic": "minimal_monochrome"
+    },
+    "changePoints": [
+      "[메타데이터 수정] complexName '동탄 공동주택 단지'→'동탄헤미쉬오피스텔', brand 'hoban'→'officetel', 가짜 '1581동' 제거",
+      "[색상 보정] 3F 블랙 화강석 기단(#3c4046→#2e3238)"
+    ]
+  },
+  {
+    "blockCode": "C?(CBD)",
+    "complexName": "동탄역현대위버포레",
+    "worldIds": [
+      1378
+    ],
+    "severity": "medium",
+    "colorChanged": true,
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [
+      {
+        "id": 1378,
+        "oldDong": "1762동",
+        "newDong": ""
+      }
+    ],
+    "brandFix": {
+      "old": "elife",
+      "new": "officetel"
+    },
+    "complexNameFix": {
+      "old": "동탄 공동주택 단지",
+      "new": "동탄역현대위버포레"
+    },
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#d8dce0",
+      "secondaryWallHex": "#848a92",
+      "darkAccentHex": "#2e3238",
+      "highlightStripeHex": "#6a727e",
+      "podiumHex": "#2e3238",
+      "roofTrimHex": "#3e4248",
+      "windowTintHex": "#425666"
+    },
+    "patternChanges": {
+      "facadePattern": "tight_slab",
+      "podiumStyle": "dark_basalt",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.36,
+      "sidewallGraphic": "minimal_monochrome"
+    },
+    "changePoints": [
+      "[메타데이터 수정] complexName '동탄 공동주택 단지'→'동탄역현대위버포레', brand 'elife'→'officetel', 가짜 '1762동' 제거",
+      "[색상 보정] 3F 블랙 화강석 기단 강화(#484c52→#2e3238)"
+    ]
+  },
+  {
+    "blockCode": "C?(CBD)",
+    "complexName": "동탄역스타디움블루오피스텔",
+    "worldIds": [
+      1432
+    ],
+    "severity": "medium",
+    "colorChanged": true,
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [
+      {
+        "id": 1432,
+        "oldDong": "1761동",
+        "newDong": ""
+      }
+    ],
+    "brandFix": {
+      "old": "elife",
+      "new": "officetel"
+    },
+    "complexNameFix": {
+      "old": "동탄 공동주택 단지",
+      "new": "동탄역스타디움블루오피스텔"
+    },
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#dad8d4",
+      "secondaryWallHex": "#868480",
+      "darkAccentHex": "#2c3036",
+      "highlightStripeHex": "#686c74",
+      "podiumHex": "#2c3036",
+      "roofTrimHex": "#3c4046",
+      "windowTintHex": "#425666"
+    },
+    "patternChanges": {
+      "facadePattern": "tight_slab",
+      "podiumStyle": "dark_basalt",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.36,
+      "sidewallGraphic": "minimal_monochrome"
+    },
+    "changePoints": [
+      "[메타데이터 수정] complexName '동탄 공동주택 단지'→'동탄역스타디움블루오피스텔', brand 'elife'→'officetel', 가짜 '1761동' 제거",
+      "[색상 보정] 3F 블랙 화강석 기단 강화(#44484e→#2c3036)"
+    ]
+  },
+  {
+    "blockCode": "C?(CBD)",
+    "complexName": "동탄역루센채",
+    "worldIds": [
+      1440
+    ],
+    "severity": "high",
+    "colorChanged": true,
+    "missingTowers": [],
+    "heightFixes": [
+      {
+        "id": 1440,
+        "oldFloors": 8,
+        "newFloors": 13,
+        "oldHeight": 29.6,
+        "newHeight": 58.0,
+        "oldKind": "sangga",
+        "newKind": "apartment",
+        "note": "C026 실사 좌측 보라색 안전망 신축 오피스텔(지하4층~지상13층) — 현재 8F/29.6m 상가로 축소 오분류"
+      }
+    ],
+    "dongFixes": [],
+    "brandFix": {
+      "old": null,
+      "new": "officetel"
+    },
+    "complexNameFix": {
+      "old": "",
+      "new": "동탄역루센채"
+    },
+    "strayRemovals": [],
+    "correctedColors": {
+      "baseWallHex": "#dce0e4",
+      "secondaryWallHex": "#68727e",
+      "darkAccentHex": "#323842",
+      "highlightStripeHex": "#7c94b0",
+      "podiumHex": "#32363d",
+      "roofTrimHex": "#323842",
+      "windowTintHex": "#3c5872"
+    },
+    "patternChanges": {
+      "facadePattern": "curtain_wall_look",
+      "podiumStyle": "dark_basalt",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.52,
+      "sidewallGraphic": "minimal_monochrome"
+    },
+    "changePoints": [
+      "[신규 등재·층수 복원] C026 실사·웹검색 확인: 현재 sangga 8F/29.6m → 실제 지상 13F/58m 오피스텔('동탄역루센채')로 상향 복원"
+    ]
+  }
+]

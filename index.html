@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Virtual Dongtan — 동탄2신도시 3D Digital Twin</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="canvas-root"></div>
+
+      <!-- Loading Screen -->
+      <div id="loading-overlay">
+        <div class="loading-card">
+          <div class="loading-tag">HWASEONG-SI · EPSG:5179 METRIC TWIN</div>
+          <h1>VIRTUAL DONGTAN <span class="accent">2</span></h1>
+          <p id="loading-status">Initializing 3D engine &amp; Rapier3D physics...</p>
+          <div class="progress-track">
+            <div id="loading-bar" class="progress-fill" style="width: 8%"></div>
+          </div>
+          <div class="loading-sub">24.01 km² · 11 Legal Dongs · Twin-City Grid Ready for Dongtan 1</div>
+        </div>
+      </div>
+
+      <!-- Pointer lock reticle for Walk / Fly look -->
+      <div id="reticle" class="hidden"></div>
+
+      <!-- HUD Layer -->
+      <div id="hud">
+        <!-- Top Bar -->
+        <div class="hud-top">
+          <div class="panel brand-panel">
+            <div class="title-row">
+              <span class="dot-live"></span>
+              <strong>동탄2신도시</strong>
+              <span class="badge">24.0 km²</span>
+              <span class="badge badge-dim" title="Negative chunk_x grid reserved west of Osancheon">동탄1 확장 슬롯</span>
+            </div>
+            <div id="telemetry-line" class="telemetry">영천동 · ALT 120m · 60 FPS</div>
+          </div>
+
+          <div class="panel mode-switcher">
+            <button data-mode="overview" class="mode-btn" title="Shortcut: 0">
+              <span class="key">0</span>조망 Overview
+            </button>
+            <button data-mode="fly" class="mode-btn active" title="Shortcut: 1">
+              <span class="key">1</span>드론 Fly
+            </button>
+            <button data-mode="walk" class="mode-btn" title="Shortcut: 2">
+              <span class="key">2</span>보행 Walk
+            </button>
+            <button data-mode="drive" class="mode-btn" title="Shortcut: 3">
+              <span class="key">3</span>주행 Drive
+            </button>
+          </div>
+
+          <div class="panel minimap-panel">
+            <div class="minimap-header">
+              <span>DONGTAN 2 MAP</span>
+              <span class="hint">클릭하여 이동</span>
+            </div>
+            <canvas id="minimap-canvas" width="210" height="270"></canvas>
+          </div>
+        </div>
+
+        <!-- Center Action Prompt -->
+        <div id="action-toast" class="action-toast hidden"></div>
+
+        <!-- Building Inspector -->
+        <div id="inspector-card" class="panel inspector-card hidden">
+          <div class="inspector-head">
+            <span id="insp-badge" class="brand-tag">LANDMARK</span>
+            <button id="insp-close" class="icon-btn" aria-label="Close">✕</button>
+          </div>
+          <h3 id="insp-name">동탄역</h3>
+          <div id="insp-sub" class="insp-sub">화성시 오산·여울동</div>
+          <div class="insp-grid">
+            <div><span>층수 / 높이</span><strong id="insp-height">25F · 74.5m</strong></div>
+            <div><span>용도</span><strong id="insp-type">공동주택 (아파트)</strong></div>
+            <div><span>데이터 소스</span><strong id="insp-source">Overture + OSM Conflated</strong></div>
+            <div><span>청크 좌표</span><strong id="insp-chunk">Chunk (1, 3)</strong></div>
+          </div>
+          <div id="insp-hero-note" class="hero-note hidden"></div>
+        </div>
+
+        <!-- Bottom Bar -->
+        <div class="hud-bottom">
+          <div class="panel landmarks-panel">
+            <div class="section-label">주요 거점 텔레포트 · LANDMARKS</div>
+            <div id="landmark-buttons" class="landmark-list"></div>
+          </div>
+
+          <div class="panel controls-help" id="controls-help">
+            <div id="controls-hint-text">
+              <b>FLY:</b> <b>우클릭</b> 시점 전환(마우스 고정) · <b>ESC</b> 고정 해제 · <b>WASD</b> 비행 · <b>Space/E·Q/C</b> 고도 · <b>휠</b> 속도 · <b>좌클릭</b> 건물 정보
+            </div>
+          </div>
+
+          <!-- Subtle Mobile-Only Bottom Hint Pill (dismissible) -->
+          <div id="mobile-hint-pill" class="mobile-hint-pill">
+            <span>드래그: 시점 전환 · 더블탭: 이동</span>
+            <button id="mobile-hint-close" class="mobile-hint-close" aria-label="Close">✕</button>
+          </div>
+
+          <div class="panel env-panel">
+            <div class="gauge-row">
+              <div>
+                <div class="section-label" id="speed-label">FLIGHT SPEED</div>
+                <div class="gauge-value"><span id="speed-val">45</span> <small id="speed-unit">m/s</small></div>
+              </div>
+              <button id="camera-submode-btn" class="sub-btn" title="Shortcut: V">시점 전환 [V]</button>
+            </div>
+            <div class="time-row">
+              <label for="time-slider">시간대 <strong id="time-display">16:30</strong></label>
+              <input id="time-slider" type="range" min="0" max="24" step="0.05" value="16.5" />
+            </div>
+            <div class="preset-row">
+              <button data-time="7.2" class="chip">아침</button>
+              <button data-time="12.5" class="chip">정오</button>
+              <button data-time="17.6" class="chip active">노을</button>
+              <button data-time="21.2" class="chip">야경</button>
+            </div>
+            <div class="preset-row" style="margin-top: 7px; align-items: center;">
+              <button id="blur-toggle-btn" class="chip active" title="원거리 블러 및 자원 절감 토글">거리 블러 ON</button>
+              <span class="badge" style="white-space: nowrap;" title="WebGL2 4x MSAA + SMAA 안티알리아싱">AA 4×+SMAA</span>
+            </div>
+            <div class="time-row" style="margin-top: 5px; margin-bottom: 0;">
+              <label for="blur-slider">블러 <strong id="blur-display">850m</strong></label>
+              <input id="blur-slider" type="range" min="450" max="1600" step="50" value="850" style="flex: 1; accent-color: var(--accent); cursor: pointer;" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

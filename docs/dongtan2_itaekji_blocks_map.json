@@ -1,0 +1,898 @@
+{
+  "description": "Complete Dongtan 2 Itaekji (이택지 — 단독/점포겸용 단독주택지) district map grounded in live Kakao Map/Satellite & Roadview audit (Round 10). Coordinates in dongtan2_world.json local meters (originWgs84=[37.2, 127.085]).",
+  "architecturalGuide": {
+    "floors": [
+      3,
+      4
+    ],
+    "heightRangeMeters": [
+      10.8,
+      15.0
+    ],
+    "footprintMeters": {
+      "width": [
+        10.0,
+        14.5
+      ],
+      "depth": [
+        9.5,
+        13.0
+      ]
+    },
+    "internalStreetWidthMeters": 8.0,
+    "retagExistingLowRiseSanggaToItaekji": true,
+    "notes": "Retag ALL existing <=5F buildings (including white-blue sangga boxes) inside every district polygon below to brandId='itaekji' with varied itaekjiStyle (0..7) and standing-seam zinc roofs (gable_zinc/mono_zinc/mansard_zinc/terrace_flat). Skip generating infill over existing buildings, roads, rivers, parks, or designated parking lots.",
+    "hardExclusionNote": "NEVER place itaekji houses or streets inside ANY apartment complex (danji) parcel or within 40m of any >=7F apartment tower! Verified 0 overlaps with 동탄2롯데캐슬 (A95), 롯데캐슬 알바트로스 (A28), 동탄역 푸르지오 (A1), and all named apartment complexes."
+  },
+  "districts": [
+    {
+      "id": "yeongcheon_W_gyeongbu",
+      "name": "영천동 서측 이택지 (경부고속도로 서측 · 치동천 북측)",
+      "district": "영천·중동",
+      "priority": "CRITICAL_USER_SCREENSHOT",
+      "screenshotRef": "media_1797675373095_a360cb31.jpg",
+      "bounds": {
+        "xMin": 530,
+        "xMax": 875,
+        "zMin": -1015,
+        "zMax": -645
+      },
+      "wgs84Center": [
+        37.20749,
+        127.0925
+      ],
+      "existingCounts": {
+        "itaekji": 0,
+        "sanggaToRetag": 42,
+        "localRoads": 2
+      },
+      "streetGrid": {
+        "orientationDeg": 0,
+        "nsStreetsX": [
+          555,
+          605,
+          655,
+          705,
+          755,
+          805,
+          855
+        ],
+        "ewStreetsZ": [
+          -975,
+          -925,
+          -875,
+          -825,
+          -775,
+          -725,
+          -675
+        ],
+        "widthMeters": 8.0
+      },
+      "parkingLots": [
+        {
+          "name": "영천서측 공영주차장1",
+          "cx": 580,
+          "cz": -885,
+          "w": 36,
+          "d": 28
+        },
+        {
+          "name": "영천서측 공영주차장2",
+          "cx": 785,
+          "cz": -745,
+          "w": 36,
+          "d": 28
+        }
+      ],
+      "pocketParks": [
+        {
+          "name": "영천 어린이공원",
+          "xMin": 625,
+          "xMax": 685,
+          "zMin": -855,
+          "zMax": -795
+        }
+      ],
+      "targetBuiltDensity": 0.85,
+      "targetInfillCount": 155,
+      "notes": "Exact sparse district from media_1797675373095_a360cb31.jpg. Retag all 42 existing sangga boxes to itaekji, build full 50m x 50m 8m residential street grid, add 2 asphalt parking lots + pocket park, and infill ~155 3-4F itaekji sangga-jutaek buildings."
+    },
+    {
+      "id": "yeongcheon_E_chidong",
+      "name": "영천동 동측 치동천변 이택지",
+      "district": "영천·중동",
+      "priority": "HIGH",
+      "bounds": {
+        "xMin": 1010,
+        "xMax": 1280,
+        "zMin": -855,
+        "zMax": -655
+      },
+      "wgs84Center": [
+        37.20678,
+        127.09792
+      ],
+      "existingCounts": {
+        "itaekji": 37,
+        "sanggaToRetag": 3,
+        "localRoads": 0
+      },
+      "streetGrid": {
+        "orientationDeg": 0,
+        "nsStreetsX": [
+          1055,
+          1105,
+          1155,
+          1205,
+          1255
+        ],
+        "ewStreetsZ": [
+          -815,
+          -765,
+          -715,
+          -670
+        ],
+        "widthMeters": 8.0
+      },
+      "parkingLots": [
+        {
+          "name": "영천동측 공영주차장",
+          "cx": 1130,
+          "cz": -740,
+          "w": 32,
+          "d": 26
+        }
+      ],
+      "pocketParks": [],
+      "targetBuiltDensity": 0.82,
+      "targetInfillCount": 38,
+      "notes": "Currently 0 internal local roads — add clean 50m grid streets + 1 parking lot + ~38 infill lots."
+    },
+    {
+      "id": "yeongcheon_NE",
+      "name": "영천동 북동측 이택지",
+      "district": "영천·중동",
+      "priority": "MEDIUM",
+      "bounds": {
+        "xMin": 2440,
+        "xMax": 2660,
+        "zMin": -1050,
+        "zMax": -870
+      },
+      "wgs84Center": [
+        37.20863,
+        127.11304
+      ],
+      "existingCounts": {
+        "itaekji": 26,
+        "sanggaToRetag": 7,
+        "localRoads": 10
+      },
+      "streetGrid": {
+        "orientationDeg": 0,
+        "nsStreetsX": [
+          2475,
+          2530,
+          2585,
+          2640
+        ],
+        "ewStreetsZ": [
+          -1010,
+          -960,
+          -910
+        ],
+        "widthMeters": 8.0
+      },
+      "parkingLots": [
+        {
+          "name": "영천북동 공영주차장",
+          "cx": 2450,
+          "cz": -935,
+          "w": 32,
+          "d": 24
+        }
+      ],
+      "pocketParks": [],
+      "targetBuiltDensity": 0.8,
+      "targetInfillCount": 42,
+      "notes": "Retag 7 sangga to itaekji + complete grid & infill."
+    },
+    {
+      "id": "jungdong_E",
+      "name": "중동 동측 이택지",
+      "district": "영천·중동",
+      "priority": "MEDIUM",
+      "bounds": {
+        "xMin": 3260,
+        "xMax": 4060,
+        "zMin": -465,
+        "zMax": -215
+      },
+      "wgs84Center": [
+        37.20306,
+        127.1263
+      ],
+      "existingCounts": {
+        "itaekji": 65,
+        "sanggaToRetag": 0,
+        "localRoads": 46
+      },
+      "streetGrid": {
+        "orientationDeg": 0,
+        "nsStreetsX": [
+          3320,
+          3380,
+          3440,
+          3500,
+          3560,
+          3620,
+          3740,
+          3820,
+          3900,
+          3980
+        ],
+        "ewStreetsZ": [
+          -420,
+          -365,
+          -310,
+          -255
+        ],
+        "widthMeters": 8.0
+      },
+      "parkingLots": [
+        {
+          "name": "중동 공영주차장1",
+          "cx": 3470,
+          "cz": -340,
+          "w": 34,
+          "d": 26
+        },
+        {
+          "name": "중동 공영주차장2",
+          "cx": 3860,
+          "cz": -285,
+          "w": 34,
+          "d": 26
+        }
+      ],
+      "pocketParks": [],
+      "targetBuiltDensity": 0.78,
+      "targetInfillCount": 55,
+      "notes": "Existing street grid present; fill empty lots along grid + add 2 parking lots."
+    },
+    {
+      "id": "cheonggye_osan_W",
+      "name": "청계·오산동 서측 이택지",
+      "district": "여울·오산동",
+      "priority": "HIGH",
+      "bounds": {
+        "xMin": 75,
+        "xMax": 445,
+        "zMin": 1830,
+        "zMax": 2310
+      },
+      "wgs84Center": [
+        37.1814,
+        127.08794
+      ],
+      "existingCounts": {
+        "itaekji": 69,
+        "sanggaToRetag": 14,
+        "localRoads": 44
+      },
+      "streetGrid": {
+        "orientationDeg": 0,
+        "nsStreetsX": [
+          125,
+          180,
+          235,
+          290,
+          345,
+          400
+        ],
+        "ewStreetsZ": [
+          1880,
+          1935,
+          1990,
+          2045,
+          2100,
+          2155,
+          2210,
+          2265
+        ],
+        "widthMeters": 8.0
+      },
+      "parkingLots": [
+        {
+          "name": "오산서측 공영주차장",
+          "cx": 265,
+          "cz": 2070,
+          "w": 34,
+          "d": 26
+        }
+      ],
+      "pocketParks": [],
+      "targetBuiltDensity": 0.84,
+      "targetInfillCount": 55,
+      "notes": "Retag 14 sangga to itaekji + fill empty lots between existing local streets."
+    },
+    {
+      "id": "osan_S",
+      "name": "오산동 남측 이택지",
+      "district": "여울·오산동",
+      "priority": "HIGH",
+      "bounds": {
+        "xMin": 470,
+        "xMax": 795,
+        "zMin": 2690,
+        "zMax": 3170
+      },
+      "wgs84Center": [
+        37.17368,
+        127.09215
+      ],
+      "existingCounts": {
+        "itaekji": 20,
+        "sanggaToRetag": 7,
+        "localRoads": 1
+      },
+      "streetGrid": {
+        "orientationDeg": 0,
+        "nsStreetsX": [
+          520,
+          575,
+          630,
+          685,
+          740
+        ],
+        "ewStreetsZ": [
+          2740,
+          2795,
+          2850,
+          2905,
+          2960,
+          3015,
+          3070,
+          3125
+        ],
+        "widthMeters": 8.0
+      },
+      "parkingLots": [
+        {
+          "name": "오산남측 공영주차장",
+          "cx": 605,
+          "cz": 2930,
+          "w": 34,
+          "d": 26
+        }
+      ],
+      "pocketParks": [],
+      "targetBuiltDensity": 0.8,
+      "targetInfillCount": 65,
+      "notes": "Currently only 1 local road — add 55m grid streets + 1 parking lot + retag 7 sangga + ~65 infill lots."
+    },
+    {
+      "id": "banggyo_N",
+      "name": "방교동 북측 이택지",
+      "district": "여울·오산동",
+      "priority": "HIGH",
+      "bounds": {
+        "xMin": -1130,
+        "xMax": -445,
+        "zMin": 1350,
+        "zMax": 2250
+      },
+      "wgs84Center": [
+        37.18383,
+        127.07611
+      ],
+      "existingCounts": {
+        "itaekji": 158,
+        "sanggaToRetag": 20,
+        "localRoads": 20
+      },
+      "streetGrid": {
+        "orientationDeg": 0,
+        "nsStreetsX": [
+          -1060,
+          -990,
+          -920,
+          -850,
+          -780,
+          -710,
+          -640,
+          -570,
+          -500
+        ],
+        "ewStreetsZ": [
+          1420,
+          1490,
+          1560,
+          1630,
+          1700,
+          1770,
+          1840,
+          1910,
+          1980,
+          2050,
+          2120,
+          2190
+        ],
+        "widthMeters": 8.0
+      },
+      "parkingLots": [
+        {
+          "name": "방교북측 공영주차장1",
+          "cx": -815,
+          "cz": 1665,
+          "w": 36,
+          "d": 28
+        },
+        {
+          "name": "방교북측 공영주차장2",
+          "cx": -605,
+          "cz": 2015,
+          "w": 36,
+          "d": 28
+        }
+      ],
+      "pocketParks": [],
+      "targetBuiltDensity": 0.82,
+      "targetInfillCount": 110,
+      "notes": "Large residential/sangga-jutaek zone; retag 20 sangga + complete missing local streets + ~110 infill lots."
+    },
+    {
+      "id": "banggyo_S",
+      "name": "방교동 남측 이택지",
+      "district": "여울·오산동",
+      "priority": "HIGH",
+      "bounds": {
+        "xMin": -910,
+        "xMax": -445,
+        "zMin": 2265,
+        "zMax": 3130
+      },
+      "wgs84Center": [
+        37.17576,
+        127.07735
+      ],
+      "existingCounts": {
+        "itaekji": 117,
+        "sanggaToRetag": 18,
+        "localRoads": 8
+      },
+      "streetGrid": {
+        "orientationDeg": 0,
+        "nsStreetsX": [
+          -860,
+          -795,
+          -730,
+          -665,
+          -600,
+          -535,
+          -475
+        ],
+        "ewStreetsZ": [
+          2320,
+          2385,
+          2450,
+          2515,
+          2580,
+          2645,
+          2710,
+          2775,
+          2840,
+          2905,
+          2970,
+          3035,
+          3095
+        ],
+        "widthMeters": 8.0
+      },
+      "parkingLots": [
+        {
+          "name": "방교남측 공영주차장1",
+          "cx": -700,
+          "cz": 2545,
+          "w": 34,
+          "d": 26
+        },
+        {
+          "name": "방교남측 공영주차장2",
+          "cx": -570,
+          "cz": 2935,
+          "w": 34,
+          "d": 26
+        }
+      ],
+      "pocketParks": [],
+      "targetBuiltDensity": 0.8,
+      "targetInfillCount": 95,
+      "notes": "Currently only 8 local roads — add clean grid streets + retag 18 sangga + ~95 infill lots."
+    },
+    {
+      "id": "songdong_W",
+      "name": "송동 동탄호수공원 서측 이택지",
+      "district": "송·산척동",
+      "priority": "MEDIUM",
+      "bounds": {
+        "xMin": 445,
+        "xMax": 1310,
+        "zMin": 3585,
+        "zMax": 3895
+      },
+      "wgs84Center": [
+        37.1664,
+        127.0949
+      ],
+      "existingCounts": {
+        "itaekji": 94,
+        "sanggaToRetag": 4,
+        "localRoads": 42
+      },
+      "streetGrid": {
+        "orientationDeg": 0,
+        "nsStreetsX": [
+          500,
+          560,
+          620,
+          680,
+          740,
+          800,
+          860,
+          960,
+          1020,
+          1080,
+          1140,
+          1200,
+          1260
+        ],
+        "ewStreetsZ": [
+          3635,
+          3695,
+          3755,
+          3815,
+          3865
+        ],
+        "widthMeters": 8.0
+      },
+      "parkingLots": [
+        {
+          "name": "송동 공영주차장1",
+          "cx": 650,
+          "cz": 3725,
+          "w": 34,
+          "d": 26
+        },
+        {
+          "name": "송동 공영주차장2",
+          "cx": 1110,
+          "cz": 3785,
+          "w": 34,
+          "d": 26
+        }
+      ],
+      "pocketParks": [],
+      "targetBuiltDensity": 0.82,
+      "targetInfillCount": 60,
+      "notes": "Existing street grid strong; fill empty lots + add 2 parking lots."
+    },
+    {
+      "id": "sancheck_NW",
+      "name": "산척동 북서측 이택지",
+      "district": "송·산척동",
+      "priority": "MEDIUM",
+      "bounds": {
+        "xMin": 2255,
+        "xMax": 2575,
+        "zMin": 2365,
+        "zMax": 2680
+      },
+      "wgs84Center": [
+        37.1739,
+        127.11548
+      ],
+      "existingCounts": {
+        "itaekji": 123,
+        "sanggaToRetag": 38,
+        "localRoads": 114
+      },
+      "streetGrid": {
+        "orientationDeg": 0,
+        "nsStreetsX": [
+          2310,
+          2380,
+          2450,
+          2520
+        ],
+        "ewStreetsZ": [
+          2420,
+          2490,
+          2560,
+          2630
+        ],
+        "widthMeters": 8.0
+      },
+      "parkingLots": [
+        {
+          "name": "산척 공영주차장1",
+          "cx": 2415,
+          "cz": 2525,
+          "w": 34,
+          "d": 26
+        }
+      ],
+      "pocketParks": [],
+      "targetBuiltDensity": 0.8,
+      "targetInfillCount": 45,
+      "notes": "Retag 38 sangga to itaekji + fill empty lots inside existing 114-road grid."
+    },
+    {
+      "id": "sancheck_SE",
+      "name": "산척동 남동측 이택지",
+      "district": "송·산척동",
+      "priority": "MEDIUM",
+      "bounds": {
+        "xMin": 2925,
+        "xMax": 3150,
+        "zMin": 3295,
+        "zMax": 3445
+      },
+      "wgs84Center": [
+        37.1739,
+        127.11548
+      ],
+      "existingCounts": {
+        "itaekji": 123,
+        "sanggaToRetag": 38,
+        "localRoads": 114
+      },
+      "streetGrid": {
+        "orientationDeg": 0,
+        "nsStreetsX": [
+          2960,
+          3030,
+          3100
+        ],
+        "ewStreetsZ": [
+          3320,
+          3380,
+          3430
+        ],
+        "widthMeters": 8.0
+      },
+      "parkingLots": [
+        {
+          "name": "산척 공영주차장2",
+          "cx": 3000,
+          "cz": 3350,
+          "w": 34,
+          "d": 26
+        }
+      ],
+      "pocketParks": [],
+      "targetBuiltDensity": 0.8,
+      "targetInfillCount": 35,
+      "notes": "Retag 38 sangga to itaekji + fill empty lots inside existing 114-road grid."
+    },
+    {
+      "id": "jangji_W_west",
+      "name": "장지동 서측 이택지 (롯데캐슬 A95 서측)",
+      "district": "장지동",
+      "priority": "MEDIUM",
+      "bounds": {
+        "xMin": 1790,
+        "xMax": 2005,
+        "zMin": 4585,
+        "zMax": 4845
+      },
+      "wgs84Center": [
+        37.15759,
+        127.11018
+      ],
+      "existingCounts": {
+        "itaekji": 55,
+        "sanggaToRetag": 15,
+        "localRoads": 54
+      },
+      "streetGrid": {
+        "orientationDeg": 0,
+        "nsStreetsX": [
+          1825,
+          1885,
+          1945,
+          1995
+        ],
+        "ewStreetsZ": [
+          4625,
+          4685,
+          4745,
+          4805
+        ],
+        "widthMeters": 8.0
+      },
+      "parkingLots": [
+        {
+          "name": "장지서측 공영주차장1",
+          "cx": 1975,
+          "cz": 4655,
+          "w": 34,
+          "d": 26
+        }
+      ],
+      "pocketParks": [],
+      "targetBuiltDensity": 0.78,
+      "targetInfillCount": 38,
+      "notes": "Retag 15 sangga to itaekji + infill empty lots along existing 54-road grid."
+    },
+    {
+      "id": "jangji_W_east",
+      "name": "장지동 중앙 이택지 (A95/A96 동측)",
+      "district": "장지동",
+      "priority": "MEDIUM",
+      "bounds": {
+        "xMin": 2515,
+        "xMax": 2690,
+        "zMin": 4720,
+        "zMax": 4935
+      },
+      "wgs84Center": [
+        37.15759,
+        127.11018
+      ],
+      "existingCounts": {
+        "itaekji": 55,
+        "sanggaToRetag": 15,
+        "localRoads": 54
+      },
+      "streetGrid": {
+        "orientationDeg": 0,
+        "nsStreetsX": [
+          2545,
+          2605,
+          2665
+        ],
+        "ewStreetsZ": [
+          4760,
+          4820,
+          4880
+        ],
+        "widthMeters": 8.0
+      },
+      "parkingLots": [
+        {
+          "name": "장지서측 공영주차장2",
+          "cx": 2460,
+          "cz": 4785,
+          "w": 34,
+          "d": 26
+        }
+      ],
+      "pocketParks": [],
+      "targetBuiltDensity": 0.78,
+      "targetInfillCount": 40,
+      "notes": "Retag 15 sangga to itaekji + infill empty lots along existing 54-road grid."
+    },
+    {
+      "id": "jangji_E",
+      "name": "장지동 동측 이택지",
+      "district": "장지동",
+      "priority": "HIGH",
+      "bounds": {
+        "xMin": 3145,
+        "xMax": 3935,
+        "zMin": 5055,
+        "zMax": 5810
+      },
+      "wgs84Center": [
+        37.15111,
+        127.12495
+      ],
+      "existingCounts": {
+        "itaekji": 40,
+        "sanggaToRetag": 10,
+        "localRoads": 12
+      },
+      "streetGrid": {
+        "orientationDeg": 0,
+        "nsStreetsX": [
+          3210,
+          3275,
+          3340,
+          3405,
+          3470,
+          3620,
+          3685,
+          3750,
+          3815,
+          3880
+        ],
+        "ewStreetsZ": [
+          5110,
+          5175,
+          5240,
+          5305,
+          5370,
+          5580,
+          5645,
+          5710,
+          5775
+        ],
+        "widthMeters": 8.0
+      },
+      "parkingLots": [
+        {
+          "name": "장지동측 공영주차장1",
+          "cx": 3305,
+          "cz": 5205,
+          "w": 34,
+          "d": 26
+        },
+        {
+          "name": "장지동측 공영주차장2",
+          "cx": 3715,
+          "cz": 5675,
+          "w": 34,
+          "d": 26
+        }
+      ],
+      "pocketParks": [],
+      "targetBuiltDensity": 0.76,
+      "targetInfillCount": 75,
+      "notes": "Sparse local streets (12); add clean 65m local grid + retag 10 sangga + ~75 infill lots."
+    },
+    {
+      "id": "shindong_mokdong",
+      "name": "신동·목동 신주거문화타운 이택지",
+      "district": "신·목동",
+      "priority": "MEDIUM",
+      "bounds": {
+        "xMin": 3325,
+        "xMax": 3675,
+        "zMin": 1970,
+        "zMax": 2265
+      },
+      "wgs84Center": [
+        37.18125,
+        127.1245
+      ],
+      "existingCounts": {
+        "itaekji": 94,
+        "sanggaToRetag": 4,
+        "localRoads": 29
+      },
+      "streetGrid": {
+        "orientationDeg": 0,
+        "nsStreetsX": [
+          3375,
+          3430,
+          3485,
+          3540,
+          3595,
+          3645
+        ],
+        "ewStreetsZ": [
+          2015,
+          2070,
+          2125,
+          2180,
+          2235
+        ],
+        "widthMeters": 8.0
+      },
+      "parkingLots": [
+        {
+          "name": "신목동 공영주차장",
+          "cx": 3510,
+          "cz": 2100,
+          "w": 34,
+          "d": 26
+        }
+      ],
+      "pocketParks": [],
+      "targetBuiltDensity": 0.82,
+      "targetInfillCount": 40,
+      "notes": "Modern 2023-2026 Shindong/Mokdong itaekji; fill remaining empty lots + 1 parking lot."
+    }
+  ]
+}

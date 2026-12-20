@@ -1,0 +1,481 @@
+{
+  "round": 14,
+  "description": "Missing Karim Avenue Dongtan 1st (카림애비뉴 동탄 1차) retail podiums around Bando Ubora 7th (C5) + exact Sep 2026 Roadview natural photographic colors (priority final override).",
+  "dongFixes": [
+    {
+      "blockCode": "C5",
+      "complexName": "반도 유보라 아이비파크 7차",
+      "buildingId": 1350,
+      "fromDong": "107동",
+      "toDong": "201동",
+      "reason": "Confirmed via C007 Roadview minimap: NW tower adjacent to 라온어린이집 is officetel 201동."
+    }
+  ],
+  "karimAvenue1Podiums": [
+    {
+      "name": "카림애비뉴 동탄 1차 (남동 메인스트리트)",
+      "brandId": "ubora",
+      "kind": "sangga",
+      "floors": 2,
+      "height": 8.8,
+      "podiumStyle": "limestone",
+      "polygon": [
+        [
+          382.0,
+          -379.0
+        ],
+        [
+          401.0,
+          -379.0
+        ],
+        [
+          401.0,
+          -246.0
+        ],
+        [
+          382.0,
+          -246.0
+        ]
+      ]
+    },
+    {
+      "name": "카림애비뉴 동탄 1차 (중앙 아케이드)",
+      "brandId": "ubora",
+      "kind": "sangga",
+      "floors": 2,
+      "height": 8.4,
+      "podiumStyle": "limestone",
+      "polygon": [
+        [
+          358.0,
+          -304.0
+        ],
+        [
+          381.0,
+          -304.0
+        ],
+        [
+          381.0,
+          -289.0
+        ],
+        [
+          358.0,
+          -289.0
+        ]
+      ]
+    },
+    {
+      "name": "카림애비뉴 동탄 1차 (중북 상가동)",
+      "brandId": "ubora",
+      "kind": "sangga",
+      "floors": 2,
+      "height": 8.4,
+      "podiumStyle": "limestone",
+      "polygon": [
+        [
+          362.0,
+          -375.0
+        ],
+        [
+          381.0,
+          -375.0
+        ],
+        [
+          381.0,
+          -352.0
+        ],
+        [
+          362.0,
+          -352.0
+        ]
+      ]
+    },
+    {
+      "name": "카림애비뉴 동탄 1차 (북동 코너몰)",
+      "brandId": "ubora",
+      "kind": "sangga",
+      "floors": 2,
+      "height": 8.8,
+      "podiumStyle": "limestone",
+      "polygon": [
+        [
+          370.0,
+          -456.0
+        ],
+        [
+          400.0,
+          -456.0
+        ],
+        [
+          400.0,
+          -424.0
+        ],
+        [
+          370.0,
+          -424.0
+        ]
+      ]
+    },
+    {
+      "name": "카림애비뉴 동탄 1차 (북서 상가동)",
+      "brandId": "ubora",
+      "kind": "sangga",
+      "floors": 2,
+      "height": 8.4,
+      "podiumStyle": "limestone",
+      "polygon": [
+        [
+          312.0,
+          -448.0
+        ],
+        [
+          344.0,
+          -448.0
+        ],
+        [
+          344.0,
+          -425.0
+        ],
+        [
+          312.0,
+          -425.0
+        ]
+      ]
+    },
+    {
+      "name": "카림애비뉴 동탄 1차 (남서 상가동)",
+      "brandId": "ubora",
+      "kind": "sangga",
+      "floors": 2,
+      "height": 8.4,
+      "podiumStyle": "limestone",
+      "polygon": [
+        [
+          304.0,
+          -276.0
+        ],
+        [
+          326.0,
+          -276.0
+        ],
+        [
+          326.0,
+          -254.0
+        ],
+        [
+          304.0,
+          -254.0
+        ]
+      ]
+    }
+  ],
+  "complexes": [
+    {
+      "blockCode": "C5",
+      "complexName": "반도 유보라 아이비파크 7차",
+      "matchKeys": [
+        "반도 유보라 아이비파크 7차",
+        "반도유보라아이비파크7차",
+        "반도유보라7차",
+        "카림애비뉴 동탄 1차"
+      ],
+      "baseWallHex": "#e2e6e9",
+      "secondaryWallHex": "#cfd5da",
+      "darkAccentHex": "#56606a",
+      "highlightStripeHex": "#96a0aa",
+      "podiumHex": "#d8ccbe",
+      "roofTrimHex": "#5a636d",
+      "windowTintHex": "#608290",
+      "facadePattern": "vertical_ribbon",
+      "subVariant": 0,
+      "podiumStyle": "limestone",
+      "podiumFloors": 2.0,
+      "curtainWallLook": 0.24,
+      "notes": "Sep 2026 Roadview (C007): crisp pale cool off-white/silver towers + bright sidewalls + slim slate vertical corner trim + teal-tinted glass. Karim Avenue 1st podium is warm cream-sandstone (#d8ccbe) + dark charcoal-steel 1F storefronts (ZERO pink/salmon wash, ZERO murky dark curtain-wall!)."
+    },
+    {
+      "blockCode": "C5",
+      "complexName": "카림애비뉴 동탄 1차",
+      "matchKeys": [
+        "카림애비뉴 동탄 1차",
+        "카림애비뉴1차"
+      ],
+      "baseWallHex": "#dbd0c2",
+      "secondaryWallHex": "#c29886",
+      "darkAccentHex": "#4c5056",
+      "highlightStripeHex": "#e4dbd0",
+      "podiumHex": "#4c5056",
+      "roofTrimHex": "#58524e",
+      "windowTintHex": "#5c7484",
+      "facadePattern": "brick_podium",
+      "subVariant": 0,
+      "podiumStyle": "limestone",
+      "podiumFloors": 2.0,
+      "curtainWallLook": 0.18,
+      "notes": "Sep 2026 Roadview (C007 right foreground): warm cream-sandstone 2F retail street mall with muted dusty-terracotta accent gable (#c29886) and dark charcoal-steel glazed 1F storefronts."
+    },
+    {
+      "blockCode": "C8",
+      "complexName": "반도 유보라 아이비파크 8차",
+      "matchKeys": [
+        "반도 유보라 아이비파크 8차",
+        "반도유보라아이비파크8차",
+        "반도유보라8차",
+        "카림애비뉴 동탄2차"
+      ],
+      "baseWallHex": "#dfe3e7",
+      "secondaryWallHex": "#6e7882",
+      "darkAccentHex": "#525c66",
+      "highlightStripeHex": "#96a0aa",
+      "podiumHex": "#9e6e58",
+      "roofTrimHex": "#56606a",
+      "windowTintHex": "#5e7c8e",
+      "facadePattern": "brick_podium",
+      "subVariant": 0,
+      "podiumStyle": "brick",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.26,
+      "notes": "Sep 2026 Roadview (C010): bright cool white towers + medium slate-grey vertical ribs + warm brown-brick & cream Karim Avenue 2nd 3F street-mall."
+    },
+    {
+      "blockCode": "A32",
+      "complexName": "반도 유보라 아이비파크 6차",
+      "matchKeys": [
+        "반도 유보라 아이비파크 6차",
+        "반도유보라아이비파크6차",
+        "반도유보라6차"
+      ],
+      "baseWallHex": "#e0e4e8",
+      "secondaryWallHex": "#58626e",
+      "darkAccentHex": "#424c58",
+      "highlightStripeHex": "#8a94a0",
+      "podiumHex": "#9fa5ab",
+      "roofTrimHex": "#4a535e",
+      "windowTintHex": "#5e7a8c",
+      "facadePattern": "prugio",
+      "subVariant": 1,
+      "podiumStyle": "granite",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.22,
+      "notes": "Sep 2026 Roadview (A031): crisp off-white + cool medium-dark slate vertical window bays + pale grey granite 3F base."
+    },
+    {
+      "blockCode": "A37",
+      "complexName": "반도 유보라 아이비파크 5차",
+      "matchKeys": [
+        "반도 유보라 아이비파크 5차",
+        "반도유보라아이비파크5차",
+        "반도유보라5차"
+      ],
+      "baseWallHex": "#e0e4e8",
+      "secondaryWallHex": "#5a6c7e",
+      "darkAccentHex": "#445464",
+      "highlightStripeHex": "#8898a6",
+      "podiumHex": "#84827e",
+      "roofTrimHex": "#4c5864",
+      "windowTintHex": "#5e7a8c",
+      "facadePattern": "vertical_ribbon",
+      "subVariant": 0,
+      "podiumStyle": "granite",
+      "podiumFloors": 2.5,
+      "curtainWallLook": 0.2,
+      "notes": "Sep 2026 Roadview (A037): crisp cool off-white + muted slate-blue vertical accent bays + warm grey stone podium."
+    },
+    {
+      "blockCode": "A38",
+      "complexName": "반도유보라아이비파크3.0",
+      "matchKeys": [
+        "반도유보라아이비파크3.0",
+        "반도유보라3.0"
+      ],
+      "baseWallHex": "#e6eaee",
+      "secondaryWallHex": "#8d9cab",
+      "darkAccentHex": "#5c6c7c",
+      "highlightStripeHex": "#aab6c2",
+      "podiumHex": "#787e86",
+      "roofTrimHex": "#62707e",
+      "windowTintHex": "#628092",
+      "facadePattern": "tight_slab",
+      "subVariant": 2,
+      "podiumStyle": "granite",
+      "podiumFloors": 2.5,
+      "curtainWallLook": 0.18,
+      "notes": "Sep 2026 Roadview (A038): crisp bright white + soft pale blue-grey grid."
+    },
+    {
+      "blockCode": "C6",
+      "complexName": "동탄역동원로얄듀크비스타3차아파트",
+      "matchKeys": [
+        "동탄역동원로얄듀크비스타3차아파트",
+        "동원로얄듀크비스타3차",
+        "동원로얄듀크3차"
+      ],
+      "baseWallHex": "#e4dfd4",
+      "secondaryWallHex": "#cbb07e",
+      "darkAccentHex": "#565e68",
+      "highlightStripeHex": "#d4bc8c",
+      "podiumHex": "#646b74",
+      "roofTrimHex": "#58606a",
+      "windowTintHex": "#5c7a90",
+      "facadePattern": "vertical_ribbon",
+      "subVariant": 1,
+      "podiumStyle": "granite",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.22,
+      "notes": "Sep 2026 Roadview (C008): warm pale ivory-beige + RESTRAINED muted honey-sand ochre (#cbb07e, NOT neon yellow!) + cool slate-grey lower 4F."
+    },
+    {
+      "blockCode": "C9",
+      "complexName": "동탄역파라곤아파트",
+      "matchKeys": [
+        "동탄역파라곤아파트",
+        "동탄역 파라곤",
+        "파라곤"
+      ],
+      "baseWallHex": "#d2d7dc",
+      "secondaryWallHex": "#7d96a6",
+      "darkAccentHex": "#5a6068",
+      "highlightStripeHex": "#c8b288",
+      "podiumHex": "#666b72",
+      "roofTrimHex": "#585f68",
+      "windowTintHex": "#5e7a8c",
+      "facadePattern": "vertical_ribbon",
+      "subVariant": 0,
+      "podiumStyle": "granite",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.28,
+      "notes": "Sep 2026 Roadview (C011): cool medium-light grey + soft sky-slate vertical accent + muted sand-ochre trim + medium charcoal stone 3F colonnade."
+    },
+    {
+      "blockCode": "C7",
+      "complexName": "동탄역 예미지시그너스",
+      "matchKeys": [
+        "동탄역 예미지시그너스",
+        "동탄역 예미지 시그너스",
+        "예미지시그너스"
+      ],
+      "baseWallHex": "#eaedf0",
+      "secondaryWallHex": "#8a5e56",
+      "darkAccentHex": "#565250",
+      "highlightStripeHex": "#ad7868",
+      "podiumHex": "#bf866c",
+      "roofTrimHex": "#5a5452",
+      "windowTintHex": "#5e7a8e",
+      "facadePattern": "brick_podium",
+      "subVariant": 0,
+      "podiumStyle": "brick",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.28,
+      "notes": "Sep 2026 Roadview (C009): crisp white + muted dusty burgundy-brown slim edge strips + warm muted terracotta-brick Avenue France podium."
+    },
+    {
+      "blockCode": "C1",
+      "complexName": "동탄역삼정그린코아더베스트",
+      "matchKeys": [
+        "동탄역삼정그린코아더베스트",
+        "삼정그린코아더베스트"
+      ],
+      "baseWallHex": "#e0e3e6",
+      "secondaryWallHex": "#846f64",
+      "darkAccentHex": "#5c6066",
+      "highlightStripeHex": "#a49084",
+      "podiumHex": "#8a8e94",
+      "roofTrimHex": "#5c6066",
+      "windowTintHex": "#5e788a",
+      "facadePattern": "vertical_ribbon",
+      "subVariant": 0,
+      "podiumStyle": "granite",
+      "podiumFloors": 4.0,
+      "curtainWallLook": 0.3,
+      "notes": "Sep 2026 Roadview (C001): bright cool off-white + muted cocoa-brown/taupe gable panel + clean medium-grey lower 5F."
+    },
+    {
+      "blockCode": "C1",
+      "complexName": "동탄역삼정그린코아더시티",
+      "matchKeys": [
+        "동탄역삼정그린코아더시티",
+        "삼정그린코아더시티"
+      ],
+      "baseWallHex": "#e6e9ec",
+      "secondaryWallHex": "#7d858e",
+      "darkAccentHex": "#4d545e",
+      "highlightStripeHex": "#9fa7b0",
+      "podiumHex": "#d6dce2",
+      "roofTrimHex": "#565e68",
+      "windowTintHex": "#5e7a8e",
+      "facadePattern": "monochrome_modern",
+      "subVariant": 0,
+      "podiumStyle": "limestone",
+      "podiumFloors": 4.0,
+      "curtainWallLook": 0.34,
+      "notes": "Sep 2026 Roadview (C002): crisp bright white + medium cool-grey core + white striped 4F commercial podium."
+    },
+    {
+      "blockCode": "C2",
+      "complexName": "동탄역 금강 펜테리움 더 시글로",
+      "matchKeys": [
+        "동탄역 금강 펜테리움 더 시글로",
+        "금강펜테리움더시글로",
+        "더시글로"
+      ],
+      "baseWallHex": "#eceef0",
+      "secondaryWallHex": "#868e98",
+      "darkAccentHex": "#505862",
+      "highlightStripeHex": "#b07c50",
+      "podiumHex": "#9fa4aa",
+      "roofTrimHex": "#545c66",
+      "windowTintHex": "#5e7c90",
+      "facadePattern": "monochrome_modern",
+      "subVariant": 0,
+      "podiumStyle": "limestone",
+      "podiumFloors": 2.5,
+      "curtainWallLook": 0.34,
+      "notes": "Sep 2026 Roadview (C003): pure bright ivory-white + soft cool-grey window bays + warm cedar-wood lobby accent."
+    },
+    {
+      "blockCode": "C4",
+      "complexName": "동원로얄듀크포레4차",
+      "matchKeys": [
+        "동원로얄듀크포레4차",
+        "동탄역 동원로얄듀크포레4차",
+        "동원로얄듀크4차"
+      ],
+      "baseWallHex": "#ded8cc",
+      "secondaryWallHex": "#b89f84",
+      "darkAccentHex": "#66544e",
+      "highlightStripeHex": "#cbb8a0",
+      "podiumHex": "#c8c2ba",
+      "roofTrimHex": "#5e504a",
+      "windowTintHex": "#5c7688",
+      "facadePattern": "vertical_ribbon",
+      "subVariant": 0,
+      "podiumStyle": "limestone",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.22,
+      "notes": "Sep 2026 Roadview (C006): warm pale ivory-beige + muted espresso-brown & sandstone vertical stripes + pale stone 3F podium."
+    },
+    {
+      "blockCode": "C18",
+      "complexName": "동탄역 디에트르퍼스티지",
+      "matchKeys": [
+        "동탄역 디에트르퍼스티지",
+        "동탄역 대방디에트르 퍼스티지",
+        "디에트르퍼스티지"
+      ],
+      "baseWallHex": "#edf0f2",
+      "secondaryWallHex": "#868e98",
+      "darkAccentHex": "#4c545e",
+      "highlightStripeHex": "#b8b0a4",
+      "podiumHex": "#cfc9be",
+      "roofTrimHex": "#505862",
+      "windowTintHex": "#5e7a8e",
+      "facadePattern": "monochrome_modern",
+      "subVariant": 0,
+      "podiumStyle": "limestone",
+      "podiumFloors": 3.0,
+      "curtainWallLook": 0.36,
+      "notes": "Sep 2026 Roadview (C018): crisp bright white + medium cool-grey recessed bays + warm greige-limestone 3F commercial podium."
+    }
+  ],
+  "notePolygonClipping": "All polygons verified 0 overlap with existing 7 Bando 7th tower footprints (note: @infra-data should also clip against exact road curbs during build_world.py injection and drop stubs 1348/1349/1354/1356/1358/1359/1360/1361 where covered)."
+}

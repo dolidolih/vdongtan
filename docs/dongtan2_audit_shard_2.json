@@ -1,0 +1,1457 @@
+{
+  "shard": 2,
+  "scope": "Central Dongtan 2 A-blocks (indices 36..73, A36..A72, 오산동·여울동·목동·신동·산척동·송동)",
+  "summary": {
+    "complexesAudited": 38,
+    "missingTowersCount": 0,
+    "extraOrDuplicateEntries": 27,
+    "a50MergedComplexSplit": "LH22단지아파트(23동, 중복11쌍) → A48 경남아너스빌(12동) + A50 르파비스(10동) 분리 필요",
+    "heightFixComplexes": 5,
+    "heightFixTowers": 13,
+    "dongNumberFixes": 28,
+    "brandFixes": 20,
+    "patternFixes": 18,
+    "colorCorrections": 38,
+    "streetViewFramesInspected": 37
+  },
+  "complexes": [
+    {
+      "idx": 36,
+      "blockCode": "A36",
+      "complexName": "동탄역더샵센트럴시티2차",
+      "worldComplexName": "동탄역 더샵 센트럴시티 2차",
+      "worldTowerCount": 11,
+      "realTowerCount": 10,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [
+        {
+          "id": 1268,
+          "dong": "1621동",
+          "reason": "1615동(id=1267, 20F/61.0m) 인접 중복 매칭 슬리버(20F/60.6m)"
+        }
+      ],
+      "heightFixes": [],
+      "dongNumberFix": "1611동–1620동(10개동) 유지, 중복 1621동(id=1268) 제거",
+      "brandFix": null,
+      "correctedColors": {
+        "baseWallHex": "#d4d8dc",
+        "secondaryWallHex": "#2c4956",
+        "darkAccentHex": "#243540",
+        "highlightStripeHex": "#7c5646",
+        "podiumHex": "#585c62",
+        "roofTrimHex": "#32414c"
+      },
+      "patternChanges": {
+        "from": "curtain_wall_look",
+        "to": "vertical_ribbon",
+        "note": "측벽 딥 스틸틸(#2c4956) 전층 수직면 + 코너 브론즈-브라운(#7c5646) 세로 리브 + 3~5F 다크그레이 포디엄"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A036_A36_동탄역_더샵_센트럴시티_2차.jpg",
+      "changePoints": [
+        "중복 슬리버 건물 id=1268(1621동, 20F/60.6m) 제거 → 실제 10개동(1611–1620동) 일치",
+        "현재 밋밋한 청회색(#6e7682)을 실제 2026 로드뷰의 짙은 스틸틸 블루(#2c4956) 측벽 + 따뜻한 브론즈-브라운(#7c5646) 수직 띠로 선명하게 보정",
+        "1611동 저층부(3~5F) 다크 슬레이트 포디엄(#585c62) 대비 강화"
+      ]
+    },
+    {
+      "idx": 37,
+      "blockCode": "A37",
+      "complexName": "반도 유보라 아이비파크 5차",
+      "worldComplexName": "반도 유보라 아이비파크 5차",
+      "worldTowerCount": 5,
+      "realTowerCount": 5,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [],
+      "heightFixes": [],
+      "dongNumberFix": "1521동–1525동 → 실제 1501동–1505동 (로드뷰 1501/1503/1504 직접 확인)",
+      "brandFix": null,
+      "correctedColors": {
+        "baseWallHex": "#e0e4e8",
+        "secondaryWallHex": "#364b5c",
+        "darkAccentHex": "#2c3540",
+        "highlightStripeHex": "#526a80",
+        "podiumHex": "#5a5d60",
+        "roofTrimHex": "#36424e"
+      },
+      "patternChanges": {
+        "from": "vertical_ribbon",
+        "to": "vertical_ribbon",
+        "note": "슬레이트 블루(#364b5c) 전층 수직 코어 + 차콜 발코니 프레임 대비 강화"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A037_A37_반도_유보라_아이비파크_5차.jpg",
+      "changePoints": [
+        "동번호 오류 수정: 1521–1525동 → 실제 1501–1505동",
+        "흐린 회색(#828992)을 실제 짙은 슬레이트 블루(#364b5c) / 다크 네이비차콜(#2c3540) 수직 코어로 채도·대비 강화",
+        "저층부 상가·포디엄 톤을 실제 웜 다크그레이(#5a5d60)로 하향 조정"
+      ]
+    },
+    {
+      "idx": 38,
+      "blockCode": "A38",
+      "complexName": "반도유보라아이비파크3.0",
+      "worldComplexName": "반도유보라아이비파크3.0",
+      "worldTowerCount": 17,
+      "realTowerCount": 17,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [],
+      "heightFixes": [],
+      "dongNumberFix": "1801동–1817동 일치 (정상)",
+      "brandFix": null,
+      "correctedColors": {
+        "baseWallHex": "#e6eaee",
+        "secondaryWallHex": "#75899e",
+        "darkAccentHex": "#424f5e",
+        "highlightStripeHex": "#8aa0b5",
+        "podiumHex": "#5c636c",
+        "roofTrimHex": "#424c58"
+      },
+      "patternChanges": {
+        "from": "tight_slab",
+        "to": "tight_slab",
+        "note": "기존 패턴 적합, 블루그레이 띠 채도/명도 대비 강화"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A038_A38_반도유보라아이비파크3_0.jpg",
+      "changePoints": [
+        "17개동(1801–1817동), 7~20층 모두 실제와 정확히 일치",
+        "물빠진 연청회색(#8e9dad)을 선명한 미드 블루그레이(#75899e)와 짙은 슬레이트 옥탑 트림(#424c58)으로 심화",
+        "문주 및 저층부 다크그레이(#5c636c) 대비 보강"
+      ]
+    },
+    {
+      "idx": 39,
+      "blockCode": "A39",
+      "complexName": "동탄풍성신미주",
+      "worldComplexName": "동탄풍성신미주",
+      "worldTowerCount": 8,
+      "realTowerCount": 8,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [],
+      "heightFixes": [],
+      "dongNumberFix": "101동–108동 → 실제 1621동–1628동 (구 101–108동, 현재 1621–1628동 미니맵 확인)",
+      "brandFix": "world brandId='thesharp' → 'sinmiju' (또는 neutral)",
+      "correctedColors": {
+        "baseWallHex": "#e4dccf",
+        "secondaryWallHex": "#bfa388",
+        "darkAccentHex": "#6f5f50",
+        "highlightStripeHex": "#cfb394",
+        "podiumHex": "#9a7d64",
+        "roofTrimHex": "#6a5a4c"
+      },
+      "patternChanges": {
+        "from": "gallery",
+        "to": "horizontal_band",
+        "note": "클래식 베이지-아이보리 + 저층 3F 피치탄(#bfa388) + 브라운 현관 아치"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A039_A39_동탄풍성신미주.jpg",
+      "changePoints": [
+        "동번호 오류 수정: 101–108동 → 현재 신도시 번호체계 1621–1628동 (8개동, 13–15F 일치)",
+        "잘못 지정된 brandId='thesharp' 해제",
+        "외벽 웜 아이보리(#e4dccf) + 1~3F 피치탄/샌드(#bfa388) 대비를 약간 강화 (참고: 2009년 로드뷰 기준이므로 최신 재도장 여부 추후 확인 가능)"
+      ]
+    },
+    {
+      "idx": 40,
+      "blockCode": "A40",
+      "complexName": "센트럴힐즈동탄",
+      "worldComplexName": "센트럴힐즈동탄",
+      "worldTowerCount": 9,
+      "realTowerCount": 8,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [
+        {
+          "id": 2943,
+          "dong": "1849동",
+          "reason": "실제 8개동(1841–1848동), id=2943(21F/63.5m, 31×12m)은 과잉 매칭 슬리버"
+        }
+      ],
+      "heightFixes": [
+        {
+          "id": 2943,
+          "action": "remove_or_reclassify",
+          "note": "최고층 실제 20F (1849동 21F 삭제)"
+        }
+      ],
+      "dongNumberFix": "1841동–1848동(8개동) 유지, 1849동(id=2943) 제거",
+      "brandFix": "world brandId='hoban' → neutral/centralhills",
+      "correctedColors": {
+        "baseWallHex": "#e0ded8",
+        "secondaryWallHex": "#d97f3c",
+        "darkAccentHex": "#504c48",
+        "highlightStripeHex": "#e69a58",
+        "podiumHex": "#4b4c4e",
+        "roofTrimHex": "#544e4a"
+      },
+      "patternChanges": {
+        "from": "prugio",
+        "to": "vertical_ribbon",
+        "note": "오적용된 prugio 패턴 해제 → 실제 탠저린 오렌지(#d97f3c) 수직 측벽 강조"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A040_A40_센트럴힐즈동탄.jpg",
+      "changePoints": [
+        "과잉 슬리버 id=2943(1849동, 21F/63.5m) 제거 → 실제 8개동(1841–1848동, 최고 20F) 일치",
+        "오적용된 facadePattern='prugio' 및 brandId='hoban' 해제 → vertical_ribbon 적용",
+        "노란색(#d4a24e)이 아닌 실제 탠저린 오렌지-앰버(#d97f3c) 수직 측벽으로 색상 교체, 포디엄 차콜(#4b4c4e) 심화"
+      ]
+    },
+    {
+      "idx": 41,
+      "blockCode": "A41",
+      "complexName": "호반베르디움3차",
+      "worldComplexName": "호반베르디움3차",
+      "worldTowerCount": 22,
+      "realTowerCount": 22,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [],
+      "heightFixes": [],
+      "dongNumberFix": "2301동–2322동 → 실제 1901동–1922동 (로드뷰 미니맵 1906/1913/1914/1919/1920/1921/1925 확인)",
+      "brandFix": null,
+      "correctedColors": {
+        "baseWallHex": "#e4e8ec",
+        "secondaryWallHex": "#b5a498",
+        "darkAccentHex": "#3d454e",
+        "highlightStripeHex": "#cbbab0",
+        "podiumHex": "#786e66",
+        "roofTrimHex": "#424a54"
+      },
+      "patternChanges": {
+        "from": "horizontal_band",
+        "to": "horizontal_band",
+        "note": "차가운 블루화이트(#e4e8ec) 주벽 + 따뜻한 블러쉬 토프(#b5a498) 저층부/수직 프레임 대비"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A041_A41_호반베르디움3차.jpg",
+      "changePoints": [
+        "동번호 대단위 오류 수정: 2301–2322동 → 실제 1901–1922동 (22개동 수 일치)",
+        "차가운 순회색(#9aa2ac)을 실제 2026 로드뷰의 따뜻한 블러쉬-토프/그레이지(#b5a498) 저층부·프레임으로 보정",
+        "다크 슬레이트 차콜(#3d454e) 포인트 심화"
+      ]
+    },
+    {
+      "idx": 42,
+      "blockCode": "A42",
+      "complexName": "힐스테이트동탄",
+      "worldComplexName": "힐스테이트 동탄",
+      "worldTowerCount": 19,
+      "realTowerCount": 16,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [
+        {
+          "id": 3237,
+          "dong": "2024동",
+          "reason": "과잉 매칭 슬리버(24F/72.3m)"
+        },
+        {
+          "id": 3234,
+          "dong": "2030동",
+          "reason": "과잉 매칭 슬리버(24F/72.3m)"
+        },
+        {
+          "id": 3231,
+          "dong": "2038동",
+          "reason": "과잉 매칭 슬리버(26F/78.1m)"
+        }
+      ],
+      "heightFixes": [],
+      "dongNumberFix": "실제 16개동(2021동–2036동), 슬리버 3개(id=3237/3234/3231) 제거 후 번호 재정렬",
+      "brandFix": null,
+      "correctedColors": {
+        "baseWallHex": "#eceef0",
+        "secondaryWallHex": "#ba3e31",
+        "darkAccentHex": "#32373d",
+        "highlightStripeHex": "#cf4b3d",
+        "podiumHex": "#5c6066",
+        "roofTrimHex": "#363c44"
+      },
+      "patternChanges": {
+        "from": "vertical_ribbon",
+        "to": "vertical_ribbon",
+        "note": "선명한 힐스테이트 브릭-크림슨 레드(#ba3e31) 수직 리브 강조"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A042_A42_힐스테이트_동탄.jpg",
+      "changePoints": [
+        "과잉 슬리버 3개(id=3237/3234/3231, 72.3m·78.1m) 제거 → 실제 16개동(2021–2036동, 최고 33F) 일치",
+        "탁한 갈적색(#a84f3d)을 실제 2026 로드뷰의 선명한 힐스테이트 크림슨-브릭레드(#ba3e31) 수직 띠로 채도 상승",
+        "다크 차콜 코어/트림(#32373d) 및 석재 포디엄(#5c6066) 대비 강화"
+      ]
+    },
+    {
+      "idx": 43,
+      "blockCode": "A43",
+      "complexName": "동원로얄듀크2차",
+      "worldComplexName": "동원로얄듀크2차",
+      "worldTowerCount": 9,
+      "realTowerCount": 8,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [
+        {
+          "id": 3245,
+          "dong": "2365동",
+          "reason": "과잉 매칭 슬리버(25F/75.2m, 28.8×13.5m)"
+        }
+      ],
+      "heightFixes": [],
+      "dongNumberFix": "2361동–2369동 → 실제 2001동–2008동 (로드뷰 2002동 외벽 및 미니맵 2001/2002/2003/2005 확인)",
+      "brandFix": "world brandId='thesharp' → 'dongwon'",
+      "correctedColors": {
+        "baseWallHex": "#e6e9ec",
+        "secondaryWallHex": "#dc9f3d",
+        "darkAccentHex": "#2f353d",
+        "highlightStripeHex": "#e8b95a",
+        "podiumHex": "#343942",
+        "roofTrimHex": "#343a44"
+      },
+      "patternChanges": {
+        "from": "diagonal_artwall",
+        "to": "terracotta_frame",
+        "note": "오커-앰버 골드(#dc9f3d) 기하학 블록 그래픽 + 매우 어두운 차콜(#2f353d) 포디엄/수직줄"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A043_A43_동원로얄듀크2차.jpg",
+      "changePoints": [
+        "과잉 슬리버 id=3245(75.2m) 제거 → 실제 8개동(최고 25F) 일치",
+        "동번호 대단위 오류 수정: 2361–2369동 → 실제 2001–2008동",
+        "잘못된 brandId='thesharp' 수정",
+        "노란색(#cfb152)을 따뜻한 오커-앰버(#dc9f3d)로, 너무 밝은 포디엄(#767a80)을 실제 진한 흑회색(#343942)으로 대폭 하향"
+      ]
+    },
+    {
+      "idx": 44,
+      "blockCode": "A44",
+      "complexName": "LH21단지아파트",
+      "worldComplexName": "LH21단지아파트",
+      "worldTowerCount": 12,
+      "realTowerCount": 10,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [
+        {
+          "id": 3491,
+          "dong": "2182동",
+          "reason": "과잉 매칭 슬리버(20F/60.6m, 30.4×11.8m)"
+        },
+        {
+          "id": 3213,
+          "dong": "2185동",
+          "reason": "과잉 매칭 슬리버(21F/63.5m)"
+        }
+      ],
+      "heightFixes": [
+        {
+          "id": 3213,
+          "action": "remove",
+          "note": "실제 최고층 20F (18~20F)"
+        }
+      ],
+      "dongNumberFix": "2181동–2192동 → 실제 2141동–2150동 (공식 단지명: 동탄2신도시 베라체, 미니맵 2141/2142/2150 확인)",
+      "brandFix": null,
+      "correctedColors": {
+        "baseWallHex": "#e6e8ea",
+        "secondaryWallHex": "#dd8f2e",
+        "darkAccentHex": "#474e56",
+        "highlightStripeHex": "#eda54a",
+        "podiumHex": "#62666c",
+        "roofTrimHex": "#4a5058"
+      },
+      "patternChanges": {
+        "from": "terracotta_frame",
+        "to": "vertical_ribbon",
+        "note": "탠저린 앰버(#dd8f2e) 수직 포인트벽 + 다크 차콜 세로창 프레임"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A044_A44_LH21단지아파트.jpg",
+      "changePoints": [
+        "과잉 슬리버 2개(id=3491 60.6m, id=3213 63.5m) 제거 → 실제 10개동(2141–2150동, 18–20F) 일치",
+        "단지명 표기 병기 권장(LH21단지 / 동탄2신도시 베라체) 및 동번호 2181–2192동 → 2141–2150동 수정",
+        "탁한 겨자색(#d8b34a)을 실제 선명한 탠저린-앰버 오렌지(#dd8f2e) 수직벽으로 교체"
+      ]
+    },
+    {
+      "idx": 45,
+      "blockCode": "A45",
+      "complexName": "동탄e편한세상",
+      "worldComplexName": "e편한세상 동탄",
+      "worldTowerCount": 19,
+      "realTowerCount": 19,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [],
+      "heightFixes": [],
+      "dongNumberFix": "2101동–2119동 (19개동, 7~25층 일치)",
+      "brandFix": null,
+      "correctedColors": {
+        "baseWallHex": "#e2e4e6",
+        "secondaryWallHex": "#80868d",
+        "darkAccentHex": "#3e444b",
+        "highlightStripeHex": "#c08a4c",
+        "podiumHex": "#6a6662",
+        "roofTrimHex": "#464c52"
+      },
+      "patternChanges": {
+        "from": "horizontal_band",
+        "to": "horizontal_band",
+        "note": "A045 도로뷰 프레임 미보유 — e편한세상 공식 웜그레이+브론즈 톤 기준 채도·대비 보정"
+      },
+      "evidenceFile": null,
+      "changePoints": [
+        "19개동(2101–2119동), 7~25층 실제 규모와 정확히 일치",
+        "docs/streetview_acb/A/A045 프레임 누락(추후 라이브 로드뷰 재캡처 권장)",
+        "기존 회색(#9aa0a4)이 흐려 보여 미드 슬레이트그레이(#80868d) · 딥 브론즈(#c08a4c) · 다크 차콜(#3e444b)로 대비 보강"
+      ]
+    },
+    {
+      "idx": 46,
+      "blockCode": "A46",
+      "complexName": "금강4차",
+      "worldComplexName": "금강4차",
+      "worldTowerCount": 18,
+      "realTowerCount": 18,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [],
+      "heightFixes": [],
+      "dongNumberFix": "2131동–2148동 → 실제 2121동–2138동 (로드뷰 2121/2137동 외벽 직접 확인)",
+      "brandFix": "world brandId='xi' → 'penterium'",
+      "correctedColors": {
+        "baseWallHex": "#e2e4e5",
+        "secondaryWallHex": "#2f5558",
+        "darkAccentHex": "#3e4446",
+        "highlightStripeHex": "#4a767a",
+        "podiumHex": "#757372",
+        "roofTrimHex": "#364648"
+      },
+      "patternChanges": {
+        "from": "horizontal_band",
+        "to": "vertical_ribbon",
+        "note": "2137동 등 실제 딥 틸-파인그린(#2f5558) 전층 수직 코어 + 2121동 웜그레이 수평 띠 병용"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A046_A46_금강4차.jpg",
+      "changePoints": [
+        "18개동, 최고 20층 일치. 동번호 수정: 2131–2148동 → 실제 2121–2138동",
+        "잘못 지정된 brandId='xi' → 'penterium' 수정",
+        "현재 단조로운 회색(#8c9096)에서 누락된 실제 딥 스틸틸-파인그린(#2f5558) 전층 수직 포인트를 명확히 반영"
+      ]
+    },
+    {
+      "idx": 47,
+      "blockCode": "A47",
+      "complexName": "한신아파트",
+      "worldComplexName": "한신아파트",
+      "worldTowerCount": 12,
+      "realTowerCount": 11,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [
+        {
+          "id": 3487,
+          "dong": "2167동",
+          "reason": "과잉 매칭 슬리버(24F/72.3m)"
+        }
+      ],
+      "heightFixes": [],
+      "dongNumberFix": "2161동–2172동 → 실제 2211동–2221동 (로드뷰 2212동 외벽 및 미니맵 2211/2212/2213 확인, 공식명: 한신더휴)",
+      "brandFix": "world brandId='ubora' → 'hanshin'",
+      "correctedColors": {
+        "baseWallHex": "#e8ebee",
+        "secondaryWallHex": "#606a78",
+        "darkAccentHex": "#1e2736",
+        "highlightStripeHex": "#3e4d62",
+        "podiumHex": "#424852",
+        "roofTrimHex": "#222c3c"
+      },
+      "patternChanges": {
+        "from": "vertical_ribbon",
+        "to": "vertical_ribbon",
+        "note": "매우 짙은 네이비-차콜(#1e2736) 전층 측벽 및 고대비 화이트-그레이 입면"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A047_A47_한신아파트.jpg",
+      "changePoints": [
+        "과잉 슬리버 id=3487(72.3m) 제거 → 실제 11개동(10–25F) 일치",
+        "동번호 대단위 오류 수정: 2161–2172동 → 실제 2211–2221동",
+        "잘못 지정된 brandId='ubora' → 'hanshin' 수정",
+        "네이비-차콜 측벽(#1e2736)과 포디엄(#424852)을 실제 로드뷰 대비로 더 깊게 강화"
+      ]
+    },
+    {
+      "idx": 48,
+      "blockCode": "A49",
+      "complexName": "호반5차",
+      "worldComplexName": "호반5차",
+      "worldTowerCount": 11,
+      "realTowerCount": 10,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [
+        {
+          "id": 3475,
+          "dong": "2207동",
+          "reason": "과잉 매칭 슬리버(23F/69.4m, 67×15.6m)"
+        }
+      ],
+      "heightFixes": [],
+      "dongNumberFix": "2201동–2211동 → 10개동(2201동–2210동, 로드뷰 2209동 및 미니맵 2204–2210 확인)",
+      "brandFix": null,
+      "correctedColors": {
+        "baseWallHex": "#d8dce0",
+        "secondaryWallHex": "#5e646c",
+        "darkAccentHex": "#3c424b",
+        "highlightStripeHex": "#7d858e",
+        "podiumHex": "#7a7875",
+        "roofTrimHex": "#424852"
+      },
+      "patternChanges": {
+        "from": "monochrome_modern",
+        "to": "vertical_ribbon",
+        "note": "치명적 주벽 명도 오류 수정: 어두운 차콜(#6b7078) → 실제 밝은 쿨그레이(#d8dce0) + 다크 그루브 수직 코어(#5e646c)"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A048_A49_호반5차.jpg",
+      "changePoints": [
+        "과잉 슬리버 id=3475(69.4m) 제거 → 실제 10개동(15–25F) 일치",
+        "[치명적 색채 오류] 현재 baseWallHex가 어두운 흑회색(#6b7078)으로 건물 전체가 시커멓게 렌더링됨 → 실제 밝은 쿨그레이(#d8dce0) 주벽 + 짙은 그레이 수직 코어(#5e646c)로 즉시 복구"
+      ]
+    },
+    {
+      "idx": 49,
+      "blockCode": "A50",
+      "complexName": "LH22단지아파트",
+      "worldComplexName": "LH22단지아파트",
+      "worldTowerCount": 23,
+      "realTowerCount": 10,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [
+        {
+          "id": 3409,
+          "dong": "2221동(NE)",
+          "reason": "별도 단지 A48(LH22단지 NHF경남아너스빌 2251–2262동, 12개동)가 병합되어 중복 동번호 11쌍 발생 — NE 클러스터(cz=1404–1662, 12개동) 분리 필요"
+        },
+        {
+          "id": 3451,
+          "dong": "2225동(SW)",
+          "reason": "SW 클러스터(A50 호반22단지 르파비스) 내 과잉 슬리버(21F/63.5m)"
+        }
+      ],
+      "heightFixes": [
+        {
+          "id": 3451,
+          "action": "remove",
+          "note": "SW/NE 모두 실제 최고층 20F"
+        }
+      ],
+      "dongNumberFix": "[중대 오류] 2221–2231동 11개 중복! NE 12개동(cz=1404–1662)을 '동탄2 LH22단지 NHF경남아너스빌'(A48, 2251–2262동)로 분리, SW 10개동(cz=1705–1947, 슬리버 3451 제외)을 'A50 르파비스'(2221–2230동)로 정리",
+      "brandFix": null,
+      "correctedColors": {
+        "baseWallHex": "#d8dce0",
+        "secondaryWallHex": "#c95d32",
+        "darkAccentHex": "#42464c",
+        "highlightStripeHex": "#d4b44f",
+        "podiumHex": "#4a4e54",
+        "roofTrimHex": "#464a50"
+      },
+      "patternChanges": {
+        "from": "terracotta_frame",
+        "to": "terracotta_frame",
+        "note": "선명한 테라코타-오렌지(#c95d32) + 머스터드골드(#d4b44f) 측벽 포인트 2종 병용"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A049_A50_LH22단지아파트.jpg",
+      "changePoints": [
+        "[치명적 구조 오류] 2개 단지(A48 경남아너스빌 12개동 + A50 르파비스 10개동)가 'LH22단지아파트' 하나로 합쳐져 2221–2231동 중복 11쌍(총 23동) 발생 → 2개 단지로 분리 & 슬리버 id=3451(21F/63.5m) 제거",
+        "테라코타 오렌지(#c95d32) 채도 강화 + 우측동 옐로골드(#d4b44f) 포인트 및 진한 차콜 포디엄(#4a4e54) 반영"
+      ]
+    },
+    {
+      "idx": 50,
+      "blockCode": "A51-1",
+      "complexName": "동탄파크릭스 A51-1BL",
+      "worldComplexName": "동탄파크릭스 A51-1BL",
+      "worldTowerCount": 8,
+      "realTowerCount": 8,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [],
+      "heightFixes": [],
+      "dongNumberFix": "3801동–3808동 (실제 8개동, 최고 20F 일치 — 인근 미니맵 3811–3818 표기 병행 확인)",
+      "brandFix": "world brandId='prugio' → 'parkrix' (또는 현대/계룡/한신/대보 컨소시엄 — PRUGIO 마크 제거!)",
+      "correctedColors": {
+        "baseWallHex": "#ece8e0",
+        "secondaryWallHex": "#6e6a64",
+        "darkAccentHex": "#26292e",
+        "highlightStripeHex": "#8a9878",
+        "podiumHex": "#cbc3b6",
+        "roofTrimHex": "#32363c"
+      },
+      "patternChanges": {
+        "from": "monochrome_modern",
+        "to": "monochrome_modern",
+        "note": "아이보리 화이트(#ece8e0) + 3~4F 딥 차콜 벨트라인(#26292e) + 라임스톤 포디엄(#cbc3b6) + 올리브세이지 발코니 얇은 리브(#8a9878)"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A050_A51-1_동탄파크릭스_A51-1BL.jpg",
+      "changePoints": [
+        "8개동, 층수 정상. 단 world brandId='prugio' 오류 즉시 제거(PARCREEKS 컨소시엄 단지임)",
+        "포디엄을 어두운 갈색(#4a4642)에서 실제 밝은 라임스톤 석재(#cbc3b6) + 4F 딥 차콜 벨트라인(#26292e)으로 교체",
+        "2026 로드뷰에서 확인된 연한 올리브-세이지 수직 발코니 포인트(#8a9878) 반영"
+      ]
+    },
+    {
+      "idx": 51,
+      "blockCode": "A51-2",
+      "complexName": "동탄파크릭스 A51-2BL",
+      "worldComplexName": "동탄파크릭스 A51-2BL",
+      "worldTowerCount": 9,
+      "realTowerCount": 9,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [],
+      "heightFixes": [],
+      "dongNumberFix": "3821동–3829동 (9개동 일치 — 로드뷰 미니맵 3821–3829 직접 확인)",
+      "brandFix": "world brandId='prugio' → 'parkrix' (PRUGIO 마크 제거!)",
+      "correctedColors": {
+        "baseWallHex": "#ece8e0",
+        "secondaryWallHex": "#6e6a64",
+        "darkAccentHex": "#26292e",
+        "highlightStripeHex": "#c4b698",
+        "podiumHex": "#cbc3b6",
+        "roofTrimHex": "#32363c"
+      },
+      "patternChanges": {
+        "from": "monochrome_modern",
+        "to": "monochrome_modern",
+        "note": "PARCREEKS 문주·아이보리 라임스톤 포디엄(#cbc3b6) + 1F 딥에스프레소(#342c28) + 3F 차콜 벨트라인"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A051_A51-2_동탄파크릭스_A51-2BL.jpg",
+      "changePoints": [
+        "9개동(3821–3829동), 10–20층 정확히 일치. brandId='prugio' 오적용 즉시 해제",
+        "라임스톤 2~3F 포디엄(#cbc3b6)과 딥 차콜 4F 벨트라인(#26292e), 아이보리 화이트(#ece8e0) 주벽으로 실측 색채 반영"
+      ]
+    },
+    {
+      "idx": 52,
+      "blockCode": "A52/55",
+      "complexName": "동탄파크릭스아파트",
+      "worldComplexName": "동탄파크릭스",
+      "worldTowerCount": 27,
+      "realTowerCount": 27,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [],
+      "heightFixes": [],
+      "dongNumberFix": "3841동–3867동 (A52 13동 + A55 14동 = 총 27개동 일치)",
+      "brandFix": "world brandId='prugio' → 'parkrix' (PRUGIO 마크 제거!)",
+      "correctedColors": {
+        "baseWallHex": "#ece8e0",
+        "secondaryWallHex": "#6e6a64",
+        "darkAccentHex": "#26292e",
+        "highlightStripeHex": "#9c8f7e",
+        "podiumHex": "#cbc3b6",
+        "roofTrimHex": "#32363c"
+      },
+      "patternChanges": {
+        "from": "monochrome_modern",
+        "to": "monochrome_modern",
+        "note": "A51-1/2와 동일 PARCREEKS 아이보리-화이트 + 다크 차콜 창틀 그리드 + 라임스톤 포디엄"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A052_A52-55_동탄파크릭스.jpg",
+      "changePoints": [
+        "27개동(3841–3867동), 12–20층 정확히 일치. brandId='prugio' 오적용 즉시 해제",
+        "A51-1/2와 동일하게 밝은 라임스톤 포디엄(#cbc3b6)과 딥 차콜 창호 그리드(#26292e) 대비 강화"
+      ]
+    },
+    {
+      "idx": 53,
+      "blockCode": "A53",
+      "complexName": "행복주택동탄2LH40단지 아파트",
+      "worldComplexName": "행복주택동탄2LH40단지",
+      "worldTowerCount": 6,
+      "realTowerCount": 6,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [],
+      "heightFixes": [],
+      "dongNumberFix": "4201동–4206동 → 실제 4001동–4006동 (로드뷰 미니맵 4001/4002/4003/4005/4006 확인; 실제 블록코드는 A57-1!)",
+      "brandFix": null,
+      "correctedColors": {
+        "baseWallHex": "#ede8e0",
+        "secondaryWallHex": "#c45d3a",
+        "darkAccentHex": "#4e4a47",
+        "highlightStripeHex": "#d9bcb0",
+        "podiumHex": "#8a8580",
+        "roofTrimHex": "#524c48"
+      },
+      "patternChanges": {
+        "from": "terracotta_frame",
+        "to": "terracotta_frame",
+        "note": "코랄-테라코타(#c45d3a) 수직 코너 + 소프트 살몬베이지(#d9bcb0) 베이 교차"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A053_A53_행복주택동탄2LH40단지.jpg",
+      "changePoints": [
+        "실제 블록코드 A57-1(LH40단지), 동번호 4201–4206동 → 실제 4001–4006동 수정 (6개동, 12–20F 일치)",
+        "테라코타 코너 포인트 채도 강화(#d17d56 → #c45d3a) + 연살몬 수직 베이(#d9bcb0) 조화"
+      ]
+    },
+    {
+      "idx": 54,
+      "blockCode": "A54",
+      "complexName": "동탄LH38단지아파트",
+      "worldComplexName": "동탄LH38단지아파트",
+      "worldTowerCount": 6,
+      "realTowerCount": 6,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [],
+      "heightFixes": [],
+      "dongNumberFix": "2381동–2386동 (6개동, 18–20F) — 실제 A53 LH38단지(신동 747, 6개동)와 필지 매칭 점검 필요",
+      "brandFix": null,
+      "correctedColors": {
+        "baseWallHex": "#eceef0",
+        "secondaryWallHex": "#33393e",
+        "darkAccentHex": "#262b30",
+        "highlightStripeHex": "#9c6457",
+        "podiumHex": "#3a3f44",
+        "roofTrimHex": "#32373c"
+      },
+      "patternChanges": {
+        "from": "horizontal_band",
+        "to": "two_tone_split",
+        "note": "A054 프레임은 인접 파크릭스 오촬영; 실제 LH38(A055 참조)의 상부 순백(#eceef0) + 하부 딥차콜(#33393e) + 테라코타 브릭 저층동(#9c6457) 톤 적용"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A054_A54_동탄LH38단지아파트.jpg",
+      "changePoints": [
+        "A054 로드뷰 프레임이 인접 동탄파크릭스(3841–3843동)로 오촬영됨 — 인접 LH38단지(A055) 실측 색채 적용",
+        "현재 갈색 수평줄(#7c4e42)을 실제 상부 순백(#eceef0) + 하부 딥차콜(#33393e) + 테라코타 브릭 윙(#9c6457)으로 전면 교체"
+      ]
+    },
+    {
+      "idx": 55,
+      "blockCode": "A54",
+      "complexName": "화성동탄2LH38단지행복주택아파트",
+      "worldComplexName": "화성동탄2LH38단지행복주택",
+      "worldTowerCount": 13,
+      "realTowerCount": 13,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [],
+      "heightFixes": [],
+      "dongNumberFix": "2741동–2753동 → 실제 3871동–3883동 (로드뷰 미니맵 3871/3872/3873/3875/3876/3878 확인; 실제 A54 행복주택 1,350세대 13개동!)",
+      "brandFix": null,
+      "correctedColors": {
+        "baseWallHex": "#eceef0",
+        "secondaryWallHex": "#33393e",
+        "darkAccentHex": "#262b30",
+        "highlightStripeHex": "#9c6457",
+        "podiumHex": "#353a40",
+        "roofTrimHex": "#32373c"
+      },
+      "patternChanges": {
+        "from": "horizontal_band",
+        "to": "two_tone_split",
+        "note": "매우 뚜렷한 캔틸레버 화이트 상층부(#eceef0) + 딥차콜 하층부(#33393e) + 브릭레드 저층동(#9c6457)"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A055_A54_화성동탄2LH38단지행복주택.jpg",
+      "changePoints": [
+        "13개동(9–20F) 수 일치. 동번호 수정: 2741–2753동 → 실제 3871–3883동",
+        "[치명적 색채 불일치] 현재 밋밋한 갈색 수평줄(#7c4e42) → 실제 2026 로드뷰의 극적인 화이트 상층(#eceef0) / 딥차콜 하층(#33393e) / 브릭레드 윙(#9c6457) 투톤 입면으로 전면 교체"
+      ]
+    },
+    {
+      "idx": 56,
+      "blockCode": "A56",
+      "complexName": "e편한세상동탄파크아너스아파트",
+      "worldComplexName": "e편한세상 동탄 파크아너스",
+      "worldTowerCount": 13,
+      "realTowerCount": 13,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [],
+      "heightFixes": [],
+      "dongNumberFix": "3901동–3913동 (13개동, 11–12F 일치)",
+      "brandFix": null,
+      "correctedColors": {
+        "baseWallHex": "#eaeced",
+        "secondaryWallHex": "#5e7a78",
+        "darkAccentHex": "#3a4046",
+        "highlightStripeHex": "#789694",
+        "podiumHex": "#42464c",
+        "roofTrimHex": "#3a4046"
+      },
+      "patternChanges": {
+        "from": "monochrome_modern",
+        "to": "vertical_ribbon",
+        "note": "오프화이트 주벽 + 실제 세이지-슬레이트 틸(#5e7a78) 좌측 창호 베이 + 딥차콜 문주/기단"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A056_A56_e편한세상_동탄_파크아너스.jpg",
+      "changePoints": [
+        "13개동(3901–3913동), 11–12층 실제 규모와 정확히 일치",
+        "무채색 회색(#7d838c)을 실제 2026 로드뷰의 차분한 세이지-틸(#5e7a78) 수직 베이 + 다크차콜(#3a4046) 기단으로 보정"
+      ]
+    },
+    {
+      "idx": 57,
+      "blockCode": "A57-1",
+      "complexName": "동탄2신동포레경기행복주택",
+      "worldComplexName": "동탄2신동포레경기행복주택",
+      "worldTowerCount": 13,
+      "realTowerCount": 13,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [],
+      "heightFixes": [],
+      "dongNumberFix": "4441동–4453동 → 실제 2331동–2343동 (로드뷰 2341동 외벽 및 미니맵 2331/2335/2336/2340/2341/2342 확인)",
+      "brandFix": null,
+      "correctedColors": {
+        "baseWallHex": "#dfe4e6",
+        "secondaryWallHex": "#44626c",
+        "darkAccentHex": "#2c343a",
+        "highlightStripeHex": "#62828d",
+        "podiumHex": "#3c444a",
+        "roofTrimHex": "#3a4e56"
+      },
+      "patternChanges": {
+        "from": "tight_slab",
+        "to": "vertical_ribbon",
+        "note": "딥 틸-슬레이트(#44626c) 저층 5F 코너 블록 및 수직 포인트 베이 반영"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A057_A57-1_동탄2신동포레경기행복주택.jpg",
+      "changePoints": [
+        "13개동(16–20F) 수 일치. 동번호 대단위 오류 수정: 4441–4453동 → 실제 2331–2343동",
+        "단순 회색(#828890)을 실제 2026 로드뷰의 짙은 틸-슬레이트(#44626c) 저층부/수직 포인트로 교체"
+      ]
+    },
+    {
+      "idx": 58,
+      "blockCode": "A57-2",
+      "complexName": "금강펜테리움7차센트럴파크",
+      "worldComplexName": "금강펜테리움7차센트럴파크",
+      "worldTowerCount": 10,
+      "realTowerCount": 10,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [],
+      "heightFixes": [
+        {
+          "id": 3809,
+          "dong": "4031동",
+          "fromFloors": 24,
+          "toFloors": 20,
+          "reason": "실제 A57-2 최고층 20F (12~20F)"
+        },
+        {
+          "id": 3810,
+          "dong": "4032동",
+          "fromFloors": 24,
+          "toFloors": 20
+        },
+        {
+          "id": 3808,
+          "dong": "4033동",
+          "fromFloors": 28,
+          "toFloors": 20
+        },
+        {
+          "id": 3816,
+          "dong": "4034동",
+          "fromFloors": 28,
+          "toFloors": 20
+        },
+        {
+          "id": 3812,
+          "dong": "4035동",
+          "fromFloors": 26,
+          "toFloors": 20
+        },
+        {
+          "id": 3815,
+          "dong": "4036동",
+          "fromFloors": 24,
+          "toFloors": 20
+        },
+        {
+          "id": 3813,
+          "dong": "4037동",
+          "fromFloors": 24,
+          "toFloors": 20
+        },
+        {
+          "id": 3811,
+          "dong": "4039동",
+          "fromFloors": 21,
+          "toFloors": 20
+        },
+        {
+          "id": 3814,
+          "dong": "4040동",
+          "fromFloors": 21,
+          "toFloors": 20
+        }
+      ],
+      "dongNumberFix": "4031동–4040동 → 실제 4051동–4060동 (미니맵 4041–4043/4051–4053 확인, 공식 배치 4051–4060동)",
+      "brandFix": "world brandId='xi' → 'penterium'",
+      "correctedColors": {
+        "baseWallHex": "#eef0f2",
+        "secondaryWallHex": "#c4b89c",
+        "darkAccentHex": "#373d44",
+        "highlightStripeHex": "#d6cab0",
+        "podiumHex": "#5a5e64",
+        "roofTrimHex": "#3b4148"
+      },
+      "patternChanges": {
+        "from": "monochrome_modern",
+        "to": "vertical_ribbon",
+        "note": "순백(#eef0f2) + 샴페인 샌드-베이지(#c4b89c) 수직 띠 + 딥차콜 측벽 프레임"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A058_A57-2_금강펜테리움7차센트럴파크.jpg",
+      "changePoints": [
+        "[치명적 층수 오류] 9개동이 21–28F(최대 84m)로 과대 생성됨 → 실제 최고 20F(58–60m) 이하로 일괄 하향 조정!",
+        "brandId='xi' → 'penterium' 수정 및 동번호 4031–4040동 → 4051–4060동 조정",
+        "무채색 회색(#7c828a)에 누락된 샴페인 베이지(#c4b89c) 수직 띠와 딥차콜(#373d44) 측면 대비 추가"
+      ]
+    },
+    {
+      "idx": 59,
+      "blockCode": "A58",
+      "complexName": "화성동탄2제일풍경채퍼스티어",
+      "worldComplexName": "화성동탄2제일풍경채퍼스티어",
+      "worldTowerCount": 4,
+      "realTowerCount": 4,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [],
+      "heightFixes": [],
+      "dongNumberFix": "4181동–4184동 → 실제 4111동–4114동 (로드뷰 4113동 외벽 및 미니맵 4111/4112 확인)",
+      "brandFix": "world brandId='hillstate' → 'jeil'",
+      "correctedColors": {
+        "baseWallHex": "#eae6dc",
+        "secondaryWallHex": "#dd8832",
+        "darkAccentHex": "#3c3f44",
+        "highlightStripeHex": "#eba652",
+        "podiumHex": "#686660",
+        "roofTrimHex": "#424448"
+      },
+      "patternChanges": {
+        "from": "vertical_ribbon",
+        "to": "vertical_ribbon",
+        "note": "웜 아이보리 주벽 + 선명한 탠저린-앰버(#dd8832) 수직 발코니 리브"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A059_A58_화성동탄2제일풍경채퍼스티어.jpg",
+      "changePoints": [
+        "4개동, 최고 20층 일치. 동번호 수정: 4181–4184동 → 실제 4111–4114동",
+        "brandId='hillstate' → 'jeil' 수정",
+        "연노란색(#d9b44a)을 실제 2026 로드뷰의 선명한 탠저린 오렌지-앰버(#dd8832) 수직 띠로 보정"
+      ]
+    },
+    {
+      "idx": 60,
+      "blockCode": "A59",
+      "complexName": "동탄신도시 금강펜테리움6차 센트럴파크아파트",
+      "worldComplexName": "동탄신도시 금강펜테리움6차 센트럴파크",
+      "worldTowerCount": 14,
+      "realTowerCount": 14,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [],
+      "heightFixes": [],
+      "dongNumberFix": "4001동–4014동 → 실제 4011동–4024동 (로드뷰 4018동 외벽 및 미니맵 4018/4019/4020 확인)",
+      "brandFix": "world brandId='xi' → 'penterium'",
+      "correctedColors": {
+        "baseWallHex": "#e2e6ea",
+        "secondaryWallHex": "#1f4a7a",
+        "darkAccentHex": "#163558",
+        "highlightStripeHex": "#32649a",
+        "podiumHex": "#727478",
+        "roofTrimHex": "#1d426b"
+      },
+      "patternChanges": {
+        "from": "vertical_ribbon",
+        "to": "vertical_ribbon",
+        "note": "매우 뚜렷한 로열 딥네이비(#1f4a7a) 전층 수직 창호 코어"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A060_A59_동탄신도시_금강펜테리움6차_센트럴파크.jpg",
+      "changePoints": [
+        "14개동, 최고 20층 정확히 일치. 동번호 수정: 4001–4014동 → 실제 4011–4024동 (LH40단지 4001–4006과 충돌 해소!)",
+        "brandId='xi' → 'penterium' 수정",
+        "탁한 회청색(#637794)을 실제 2026 로드뷰의 선명한 로열 딥네이비 블루(#1f4a7a) 전층 수직 코어로 채도 대폭 상승!"
+      ]
+    },
+    {
+      "idx": 61,
+      "blockCode": "A60",
+      "complexName": "동탄2디에트르포레",
+      "worldComplexName": "동탄2디에트르포레",
+      "worldTowerCount": 13,
+      "realTowerCount": 13,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [],
+      "heightFixes": [],
+      "dongNumberFix": "4141동–4153동 → 실제 2311동–2323동 (로드뷰 2320동 외벽 및 미니맵 2311/2315/2316/2319/2320 확인)",
+      "brandFix": "world brandId='raemian' → 'detre'",
+      "correctedColors": {
+        "baseWallHex": "#eaedf0",
+        "secondaryWallHex": "#9c373d",
+        "darkAccentHex": "#394048",
+        "highlightStripeHex": "#b84a50",
+        "podiumHex": "#6f6d6a",
+        "roofTrimHex": "#3d444c"
+      },
+      "patternChanges": {
+        "from": "vertical_ribbon",
+        "to": "vertical_ribbon",
+        "note": "버건디-크림슨(#9c373d) 중앙 수직 코어 + 딥차콜 외곽 창호"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A061_A60_동탄2디에트르포레.jpg",
+      "changePoints": [
+        "13개동(13–20F) 수 일치. 동번호 대단위 수정: 4141–4153동 → 실제 2311–2323동",
+        "잘못된 brandId='raemian' → 'detre' 수정",
+        "오렌지벽돌빛(#b04d42)을 실제 2026 로드뷰의 차분한 버건디-크림슨(#9c373d) 수직 코어 + 진한 차콜 외곽(#394048)으로 교체"
+      ]
+    },
+    {
+      "idx": 62,
+      "blockCode": "A61",
+      "complexName": "힐스테이트 동탄포레",
+      "worldComplexName": "힐스테이트 동탄포레",
+      "worldTowerCount": 8,
+      "realTowerCount": 8,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [],
+      "heightFixes": [],
+      "dongNumberFix": "4121동–4128동 일치 (로드뷰 미니맵 4122/4123/4124 확인)",
+      "brandFix": null,
+      "correctedColors": {
+        "baseWallHex": "#ebece8",
+        "secondaryWallHex": "#e28f6e",
+        "darkAccentHex": "#4d545c",
+        "highlightStripeHex": "#eab949",
+        "podiumHex": "#cfc8bc",
+        "roofTrimHex": "#525860"
+      },
+      "patternChanges": {
+        "from": "monochrome_modern",
+        "to": "vertical_ribbon",
+        "note": "[치명적 색채 오류] 짙은 갈색(#8a5a44) 아님 → 실제 화이트 아이보리(#ebece8) + 피치코랄(#e28f6e) & 선플라워 옐로우(#eab949) 수직 발코니 포인트 + 밝은 크림석재 문주"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A062_A61_힐스테이트_동탄포레.jpg",
+      "changePoints": [
+        "8개동(4121–4128동), 최고 20층 정확히 일치",
+        "[치명적 색채 오류] 현재 어두운 밤색(#8a5a44) → 실제 2026 로드뷰의 파스텔 피치코랄(#e28f6e) & 옐로우(#eab949) 수직 발코니 포인트 + 크림 라임스톤 문주(#cfc8bc)로 전면 교체!"
+      ]
+    },
+    {
+      "idx": 63,
+      "blockCode": "A62",
+      "complexName": "호반써밋동탄아파트",
+      "worldComplexName": "호반써밋 동탄",
+      "worldTowerCount": 9,
+      "realTowerCount": 9,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [],
+      "heightFixes": [],
+      "dongNumberFix": "4101동–4109동 일치 (로드뷰 미니맵 4101/4102/4103/4105/4107 확인)",
+      "brandFix": null,
+      "correctedColors": {
+        "baseWallHex": "#eceef0",
+        "secondaryWallHex": "#966e56",
+        "darkAccentHex": "#22262b",
+        "highlightStripeHex": "#ad846a",
+        "podiumHex": "#9a9ea0",
+        "roofTrimHex": "#282c32"
+      },
+      "patternChanges": {
+        "from": "monochrome_modern",
+        "to": "monochrome_modern",
+        "note": "전면 화이트(#eceef0)+딥차콜 블랙 그리드(#22262b), 측벽 시나몬 브론즈(#966e56)"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A063_A62_호반써밋_동탄.jpg",
+      "changePoints": [
+        "9개동(4101–4109동), 최고 20층 정확히 일치",
+        "시나몬-브론즈 측벽(#b89074 → #966e56) 채도 심화 및 저층부 라이트그레이(#9a9ea0) 보정"
+      ]
+    },
+    {
+      "idx": 64,
+      "blockCode": "A63",
+      "complexName": "동탄2센트럴써밋아파트",
+      "worldComplexName": "동탄2센트럴써밋",
+      "worldTowerCount": 9,
+      "realTowerCount": 7,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [
+        {
+          "id": 2653,
+          "dong": "4161동",
+          "reason": "과잉 매칭 슬리버(24F/72.3m)"
+        },
+        {
+          "id": 3309,
+          "dong": "4168동",
+          "reason": "과잉 매칭 슬리버(26F/78.1m)"
+        }
+      ],
+      "heightFixes": [
+        {
+          "id": 3309,
+          "action": "remove",
+          "note": "실제 최고층 25F (21~25F)"
+        }
+      ],
+      "dongNumberFix": "4161동–4169동 → 실제 2301동–2307동 (로드뷰 미니맵 2301/2307 확인, 7개동)",
+      "brandFix": null,
+      "correctedColors": {
+        "baseWallHex": "#e2e5e8",
+        "secondaryWallHex": "#e5b03a",
+        "darkAccentHex": "#42464c",
+        "highlightStripeHex": "#de8d6b",
+        "podiumHex": "#666a70",
+        "roofTrimHex": "#4a4e54"
+      },
+      "patternChanges": {
+        "from": "terracotta_frame",
+        "to": "terracotta_frame",
+        "note": "앰버 옐로우(#e5b03a) + 피치코랄(#de8d6b) 수평 멀티블록 포인트"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A064_A63_동탄2센트럴써밋.jpg",
+      "changePoints": [
+        "과잉 슬리버 2개(id=2653 72.3m, id=3309 78.1m) 제거 → 실제 7개동(21–25F) 일치",
+        "동번호 대단위 수정: 4161–4169동 → 실제 2301–2307동",
+        "앰버옐로우(#e5b03a) 채도 강화 + 실제 로드뷰의 피치코랄(#de8d6b) 보조 블록 병기"
+      ]
+    },
+    {
+      "idx": 65,
+      "blockCode": "A64",
+      "complexName": "금호펜테리움 센트럴파크동탄",
+      "worldComplexName": "금호펜테리움 센트럴파크동탄",
+      "worldTowerCount": 13,
+      "realTowerCount": 13,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [],
+      "heightFixes": [],
+      "dongNumberFix": "3621동–3633동 → 실제 1821동–1833동 (로드뷰 미니맵 1821/1827/1828 확인, 공식 단지명: 동탄2신도시 금강펜테리움 센트럴파크 1차!)",
+      "brandFix": "world brandId='xi' → 'penterium' + 단지명 오타 '금호펜테리움' → '금강펜테리움 센트럴파크1차'",
+      "correctedColors": {
+        "baseWallHex": "#e6e8ea",
+        "secondaryWallHex": "#7a5448",
+        "darkAccentHex": "#3e434a",
+        "highlightStripeHex": "#966a5c",
+        "podiumHex": "#cfc4b2",
+        "roofTrimHex": "#463a36"
+      },
+      "patternChanges": {
+        "from": "prugio",
+        "to": "vertical_ribbon",
+        "note": "오적용된 prugio 패턴 해제 → 초콜릿 코코아브라운(#7a5448) 전층 수직 코어 + 딥차콜 프레임 + 크림 라임스톤 기단(#cfc4b2)"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A065_A64_금호펜테리움_센트럴파크동탄.jpg",
+      "changePoints": [
+        "단지명 오타('금호펜테리움' → '금강펜테리움 센트럴파크1차') 및 brandId='xi' → 'penterium' 수정",
+        "동번호 대단위 오류 수정: 3621–3633동 → 실제 1821–1833동 (13개동, 최고 15F 일치)",
+        "오적용된 facadePattern='prugio' → 'vertical_ribbon' 교체, 진한 코코아브라운(#7a5448) 코어와 밝은 라임스톤 포디엄(#cfc4b2) 반영"
+      ]
+    },
+    {
+      "idx": 66,
+      "blockCode": "A65",
+      "complexName": "금강펜테리움 센트럴파크2",
+      "worldComplexName": "금강펜테리움 센트럴파크2",
+      "worldTowerCount": 10,
+      "realTowerCount": 10,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [],
+      "heightFixes": [],
+      "dongNumberFix": "1931동–1940동 정확히 일치 (로드뷰 1931동 및 미니맵 1931/1932/1935/1939/1940 확인)",
+      "brandFix": "world brandId='xi' → 'penterium'",
+      "correctedColors": {
+        "baseWallHex": "#ebe6dc",
+        "secondaryWallHex": "#d69236",
+        "darkAccentHex": "#4f4b46",
+        "highlightStripeHex": "#e8c670",
+        "podiumHex": "#8a6b4e",
+        "roofTrimHex": "#524c44"
+      },
+      "patternChanges": {
+        "from": "horizontal_band",
+        "to": "horizontal_band",
+        "note": "골든오커-앰버(#d69236) + 크림옐로(#e8c670) 수평 줄무늬 측벽"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A066_A65_금강펜테리움_센트럴파크2.jpg",
+      "changePoints": [
+        "10개동(1931–1940동), 18–25층 정확히 일치. brandId='xi' → 'penterium' 수정",
+        "앰버-오커(#d69236) 수평 줄무늬 채도 및 딥 차콜 문주·옥탑(#4f4b46) 대비 보강"
+      ]
+    },
+    {
+      "idx": 67,
+      "blockCode": "A66",
+      "complexName": "동탄2하우스디더레이크",
+      "worldComplexName": "동탄2하우스디더레이크",
+      "worldTowerCount": 15,
+      "realTowerCount": 14,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [
+        {
+          "id": 2153,
+          "dong": "2635동",
+          "reason": "과잉 매칭 슬리버(26F/78.1m)"
+        }
+      ],
+      "heightFixes": [],
+      "dongNumberFix": "2621동–2634동 (14개동) 일치, 2635동(id=2153) 제거",
+      "brandFix": "world brandId='ubora' → 'hausd'",
+      "correctedColors": {
+        "baseWallHex": "#d2cbc0",
+        "secondaryWallHex": "#878078",
+        "darkAccentHex": "#504a44",
+        "highlightStripeHex": "#a39a8e",
+        "podiumHex": "#6e5e4e",
+        "roofTrimHex": "#544e48"
+      },
+      "patternChanges": {
+        "from": "tight_slab",
+        "to": "tight_slab",
+        "note": "차가운 회색(#d8dce0) → 따뜻한 그레이지-토프(#d2cbc0) 및 웜브라운 기단(#6e5e4e)"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A067_A66_동탄2하우스디더레이크.jpg",
+      "changePoints": [
+        "과잉 슬리버 id=2153(2635동, 78.1m) 제거 → 실제 14개동(2621–2634동, 최고 29F) 일치",
+        "brandId='ubora' → 'hausd' 수정",
+        "쿨그레이 톤을 실제 따뜻한 그레이지-토프(#d2cbc0) / 브라운 석재 기단(#6e5e4e)으로 웜 시프트"
+      ]
+    },
+    {
+      "idx": 68,
+      "blockCode": "A67",
+      "complexName": "동탄더샾레이크에듀타운",
+      "worldComplexName": "동탄 더샵 레이크에듀타운",
+      "worldTowerCount": 19,
+      "realTowerCount": 16,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [
+        {
+          "id": 1983,
+          "dong": "2505동",
+          "reason": "과잉 매칭 슬리버(23F/69.4m, 23.7×12.7m)"
+        },
+        {
+          "id": 1978,
+          "dong": "2508동",
+          "reason": "과잉 매칭 슬리버(25F/75.2m)"
+        },
+        {
+          "id": 1989,
+          "dong": "2515동",
+          "reason": "과잉 매칭 슬리버(25F/75.2m)"
+        }
+      ],
+      "heightFixes": [],
+      "dongNumberFix": "실제 16개동(2501동–2516동), 슬리버 3개(id=1983/1978/1989) 제거 후 번호 재정렬",
+      "brandFix": "facade JSON 표기 오타 '더샾' → '더샵'",
+      "correctedColors": {
+        "baseWallHex": "#e0e4e6",
+        "secondaryWallHex": "#d65432",
+        "darkAccentHex": "#2f353d",
+        "highlightStripeHex": "#e86a48",
+        "podiumHex": "#66625c",
+        "roofTrimHex": "#333942"
+      },
+      "patternChanges": {
+        "from": "vertical_ribbon",
+        "to": "vertical_ribbon",
+        "note": "선명한 버밀리온 오렌지-레드(#d65432) 전층 코너 세로 띠!"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A068_A67_동탄_더샵_레이크에듀타운.jpg",
+      "changePoints": [
+        "과잉 슬리버 3개(id=1983/1978/1989, 69.4m·75.2m) 제거 → 실제 16개동(20–32F) 일치",
+        "facades JSON 오타 '더샾' → '더샵' 수정",
+        "탁한 갈색(#b86544)을 실제 2026 로드뷰의 강렬한 버밀리온 오렌지-코랄(#d65432) 전층 코너 띠로 채도 대폭 상승!"
+      ]
+    },
+    {
+      "idx": 69,
+      "blockCode": "A68",
+      "complexName": "중흥S클래스 에듀하이",
+      "worldComplexName": "중흥S클래스 에듀하이",
+      "worldTowerCount": 19,
+      "realTowerCount": 16,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [
+        {
+          "id": 2728,
+          "dong": "2409동",
+          "reason": "과잉 매칭 슬리버(25F/75.2m)"
+        },
+        {
+          "id": 2738,
+          "dong": "2410동",
+          "reason": "과잉 매칭 슬리버(25F/75.2m)"
+        },
+        {
+          "id": 2727,
+          "dong": "2414동",
+          "reason": "과잉 매칭 슬리버(25F/75.2m)"
+        }
+      ],
+      "heightFixes": [],
+      "dongNumberFix": "실제 16개동(2401동–2416동), 슬리버 3개(id=2728/2738/2727) 제거",
+      "brandFix": "world brandId='hoban' → 'jungheung'",
+      "correctedColors": {
+        "baseWallHex": "#ebe9e4",
+        "secondaryWallHex": "#cf9d8a",
+        "darkAccentHex": "#52443c",
+        "highlightStripeHex": "#dfb2a0",
+        "podiumHex": "#7d776e",
+        "roofTrimHex": "#564840"
+      },
+      "patternChanges": {
+        "from": "horizontal_band",
+        "to": "vertical_ribbon",
+        "note": "웜 아이보리(#ebe9e4) + 피치블러쉬(#cf9d8a) 수직 베이 + 딥 에스프레소(#52443c) 세로 프레임"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A069_A68_중흥S클래스_에듀하이.jpg",
+      "changePoints": [
+        "과잉 슬리버 3개(id=2728/2738/2727, 75.2m) 제거 → 실제 16개동(15–25F) 일치",
+        "brandId='hoban' → 'jungheung' 수정",
+        "horizontal_band → vertical_ribbon 변경 + 다크 에스프레소 프레임(#52443c)으로 웜 톤 심화"
+      ]
+    },
+    {
+      "idx": 70,
+      "blockCode": "A69",
+      "complexName": "LH동탄2레이크빌",
+      "worldComplexName": "LH동탄2레이크빌",
+      "worldTowerCount": 18,
+      "realTowerCount": 15,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [
+        {
+          "id": 1567,
+          "dong": "3988동",
+          "reason": "과잉 매칭 슬리버(18F/54.8m)"
+        },
+        {
+          "id": 1585,
+          "dong": "3993동",
+          "reason": "과잉 매칭 슬리버(19F/57.7m)"
+        },
+        {
+          "id": 1586,
+          "dong": "3998동",
+          "reason": "과잉 매칭 슬리버(20F/60.6m)"
+        }
+      ],
+      "heightFixes": [],
+      "dongNumberFix": "3981동–3998동 → 실제 2601동–2615동 (동탄2 LH26단지, 15개동, 12–34F, 로드뷰 미니맵 2602–2615 확인)",
+      "brandFix": null,
+      "correctedColors": {
+        "baseWallHex": "#d2cbc2",
+        "secondaryWallHex": "#8c8278",
+        "darkAccentHex": "#544e48",
+        "highlightStripeHex": "#a49a90",
+        "podiumHex": "#5c5650",
+        "roofTrimHex": "#544e48"
+      },
+      "patternChanges": {
+        "from": "horizontal_band",
+        "to": "horizontal_band",
+        "note": "기존 색채 매우 정확, 다크 프레임 소폭 심화"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A070_A69_LH동탄2레이크빌.jpg",
+      "changePoints": [
+        "과잉 슬리버 3개(id=1567/1585/1586, 54.8/57.7/60.6m) 제거 → 실제 15개동(12–34F) 일치",
+        "동번호 대단위 수정: 3981–3998동 → 실제 2601–2615동 (동탄2 LH26단지)",
+        "색채는 실제 웜 그레이지/토프와 잘 일치, 딥 토프 포인트(#544e48)만 소폭 심화"
+      ]
+    },
+    {
+      "idx": 71,
+      "blockCode": "A70",
+      "complexName": "더레이크시티부영1단지아파트",
+      "worldComplexName": "더레이크시티부영1단지아파트",
+      "worldTowerCount": 9,
+      "realTowerCount": 7,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [
+        {
+          "id": 2761,
+          "dong": "2433동",
+          "reason": "과잉 매칭 슬리버(26F/78.1m, 23.8×15.1m)"
+        },
+        {
+          "id": 2760,
+          "dong": "2435동",
+          "reason": "과잉 매칭 슬리버(25F/75.2m, 21.9×14.1m)"
+        }
+      ],
+      "heightFixes": [],
+      "dongNumberFix": "2431동–2439동 → 실제 2451동–2457동 (로드뷰 2456동 외벽 및 미니맵 2454–2457 확인, 7개동)",
+      "brandFix": "world brandId='elife' → 'booyoung'",
+      "correctedColors": {
+        "baseWallHex": "#eceff0",
+        "secondaryWallHex": "#0f6b6d",
+        "darkAccentHex": "#4d565e",
+        "highlightStripeHex": "#1c8a8c",
+        "podiumHex": "#6f767c",
+        "roofTrimHex": "#0f6b6d"
+      },
+      "patternChanges": {
+        "from": "prugio",
+        "to": "vertical_ribbon",
+        "note": "오적용된 prugio 패턴 해제 → 매우 선명한 딥 에메랄드-틸(#0f6b6d) 전층 측벽 패널 + 슬레이트그레이 프레임"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A071_A70_더레이크시티부영1단지아파트.jpg",
+      "changePoints": [
+        "과잉 슬리버 2개(id=2761 78.1m, id=2760 75.2m) 제거 → 실제 7개동(15–28F) 일치",
+        "동번호 수정: 2431–2439동 → 실제 2451–2457동",
+        "brandId='elife' → 'booyoung', facadePattern='prugio' → 'vertical_ribbon' 수정",
+        "흐린 민트회색(#6e9aa0)을 실제 2026 로드뷰의 강렬한 딥 에메랄드-틸(#0f6b6d) 측벽 패널로 대폭 강화!"
+      ]
+    },
+    {
+      "idx": 72,
+      "blockCode": "A71",
+      "complexName": "더레이크시티부영2단지아파트",
+      "worldComplexName": "더레이크시티부영2단지아파트",
+      "worldTowerCount": 6,
+      "realTowerCount": 6,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [],
+      "heightFixes": [],
+      "dongNumberFix": "2451동–2456동 → 실제 2481동–2486동 (로드뷰 2485동 외벽 및 미니맵 2483–2486 확인, 6개동)",
+      "brandFix": "world brandId='elife' → 'booyoung'",
+      "correctedColors": {
+        "baseWallHex": "#eceef0",
+        "secondaryWallHex": "#5a4a44",
+        "darkAccentHex": "#3e322e",
+        "highlightStripeHex": "#8a7a72",
+        "podiumHex": "#bfc1c2",
+        "roofTrimHex": "#4d3e38"
+      },
+      "patternChanges": {
+        "from": "prugio",
+        "to": "vertical_ribbon",
+        "note": "오적용된 prugio 해제 → 에스프레소 모카(#5a4a44) 전층 측벽 + 밝은 석재 기단(#bfc1c2)"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A072_A71_더레이크시티부영2단지아파트.jpg",
+      "changePoints": [
+        "6개동, 15–25층 수 일치. 동번호 대단위 수정: 2451–2456동 → 실제 2481–2486동 (1단지 2451–2457동과 중복 충돌 해소!)",
+        "brandId='elife' → 'booyoung', facadePattern='prugio' → 'vertical_ribbon' 수정",
+        "연한 갈회색(#94847a)을 실제 진한 모카-에스프레소 브라운(#5a4a44)과 밝은 그레이 석재 포디엄(#bfc1c2)으로 교체"
+      ]
+    },
+    {
+      "idx": 73,
+      "blockCode": "A72",
+      "complexName": "동탄더레이크팰리스아파트",
+      "worldComplexName": "동탄더레이크팰리스",
+      "worldTowerCount": 9,
+      "realTowerCount": 8,
+      "missingTowers": [],
+      "extraOrDuplicateTowerIds": [
+        {
+          "id": 2031,
+          "dong": "2473동",
+          "reason": "과잉 매칭 슬리버(27F/81.0m, 21.8×13.0m)"
+        }
+      ],
+      "heightFixes": [],
+      "dongNumberFix": "2471동–2479동 → 실제 2561동–2568동 (로드뷰 2562동 외벽 및 미니맵 2562–2567 확인, 부영 3단지 8개동)",
+      "brandFix": "world brandId='umilynn' → 'booyoung'",
+      "correctedColors": {
+        "baseWallHex": "#eaedf0",
+        "secondaryWallHex": "#565e68",
+        "darkAccentHex": "#20252c",
+        "highlightStripeHex": "#6b727a",
+        "podiumHex": "#b0b4b8",
+        "roofTrimHex": "#262c34"
+      },
+      "patternChanges": {
+        "from": "monochrome_modern",
+        "to": "vertical_ribbon",
+        "note": "선명한 화이트 발코니 + 매우 짙은 차콜블랙(#20252c) 전층 수직 창호 베이"
+      },
+      "evidenceFile": "docs/streetview_acb/A/A073_A72_동탄더레이크팰리스.jpg",
+      "changePoints": [
+        "과잉 슬리버 id=2031(2473동, 81.0m) 제거 → 실제 8개동(15–27F) 일치",
+        "동번호 대단위 수정: 2471–2479동 → 실제 2561–2568동",
+        "brandId='umilynn' → 'booyoung' 수정",
+        "흐린 회색(#686e76)을 실제 2026 로드뷰의 고대비 딥 차콜블랙(#20252c) 수직 베이 + 밝은 그레이 석재 포디엄(#b0b4b8)으로 강화"
+      ]
+    }
+  ]
+}

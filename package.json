@@ -1,0 +1,23 @@
+{
+  "name": "virtual-dongtan",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "pipeline": "/home/dolidoli/.local/bin/uv run --with pillow --with numpy --with shapely --with pyproj python3 pipeline/build_world.py"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.14.0",
+    "earcut": "^3.0.1",
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "@types/earcut": "^2.1.4",
+    "@types/three": "^0.174.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0"
+  }
+}

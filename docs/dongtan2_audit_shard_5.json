@@ -1,0 +1,479 @@
+[
+  {
+    "blockCode": "B2",
+    "complexName": "중흥S클래스파크더테라스",
+    "worldCount": 11,
+    "realCount": "10개동 (+부속시설 1동, 162세대, 4F)",
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [],
+    "reclassifications": [],
+    "correctedColors": {
+      "baseWallHex": "#e0d9cc",
+      "secondaryWallHex": "#b89b82",
+      "darkAccentHex": "#4d5056",
+      "highlightStripeHex": "#c7ab90",
+      "podiumHex": "#4d5056",
+      "roofTrimHex": "#3e4246"
+    },
+    "patternChanges": {
+      "facadePattern": "terrace",
+      "podiumStyle": "dark_basalt",
+      "podiumFloors": 2.0,
+      "crownStyle": "dark_zinc_terrace",
+      "sidewallGraphic": "framed_inset"
+    },
+    "changePoints": [
+      "B000 실사 반영: 주조벽을 탁한 베이지(#cbc2b2)에서 밝은 웜아이보리(#e0d9cc)로 밝게 보정",
+      "1F·코너 체크 패턴 사암(#b89b82) 강조색 추가 및 2F 다크 차콜 석재 필로티/아케이드(#4d5056) 명확화",
+      "계단실 짙은 청록색 수직 연창 리본 유지"
+    ]
+  },
+  {
+    "blockCode": "B3",
+    "complexName": "동탄2솔리움더테라스",
+    "worldCount": 5,
+    "realCount": "5개동 (73세대, 4F, 313~317동)",
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [
+      { "id": 4248, "oldDong": "221동", "newDong": "313동", "note": "B001 실사 외벽 '313' 및 미니맵 313~317동 확인" },
+      { "id": 4245, "oldDong": "222동", "newDong": "314동" },
+      { "id": 4247, "oldDong": "223동", "newDong": "315동" },
+      { "id": 4246, "oldDong": "224동", "newDong": "316동" },
+      { "id": 4244, "oldDong": "225동", "newDong": "317동" }
+    ],
+    "reclassifications": [],
+    "correctedColors": {
+      "baseWallHex": "#dde4e8",
+      "secondaryWallHex": "#a59a8d",
+      "darkAccentHex": "#464a4f",
+      "highlightStripeHex": "#b8ada0",
+      "podiumHex": "#464a4f",
+      "roofTrimHex": "#3d4146"
+    },
+    "patternChanges": {
+      "facadePattern": "eco_terrace",
+      "podiumStyle": "dark_basalt",
+      "podiumFloors": 1.2,
+      "crownStyle": "pitched_zinc_gable",
+      "sidewallGraphic": "minimal_monochrome"
+    },
+    "changePoints": [
+      "동번호 오류 수정: 221~225동 → 실사 기준 313~317동(B001 사진에 '313' 선명히 표기)",
+      "선명한 수평 3단 트라이밴드 적용: 1F 다크 차콜(#464a4f) / 2~3F 밝은 쿨화이트(#dde4e8) / 4F 웜토프베이지(#a59a8d)",
+      "상부 다락 경사 박공 징크 지붕 유지"
+    ]
+  },
+  {
+    "blockCode": "B4",
+    "complexName": "동탄역플라쎄더테라스",
+    "worldCount": 11,
+    "realCount": "11개동 (166세대, 4F, 341~351동 / 미니맵 343~351+)",
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [
+      { "range": "241동~251동", "newRange": "341동~351동", "note": "B002 실사 외벽 '345' 및 미니맵 343~351 확인 (구체 매핑은 현장 배치도 대조 권장)" }
+    ],
+    "reclassifications": [],
+    "correctedColors": {
+      "baseWallHex": "#dfe5e8",
+      "secondaryWallHex": "#68625e",
+      "darkAccentHex": "#383d42",
+      "highlightStripeHex": "#5a82a6",
+      "podiumHex": "#383d42",
+      "roofTrimHex": "#4c5258"
+    },
+    "patternChanges": {
+      "facadePattern": "terrace",
+      "podiumStyle": "dark_basalt",
+      "podiumFloors": 1.5,
+      "crownStyle": "pitched_zinc_gable",
+      "sidewallGraphic": "framed_inset"
+    },
+    "changePoints": [
+      "동번호 오류 수정: 241~251동 → 341~351동대(B002 사진에 '345' 확인)",
+      "B002 실사 색채 강화: 밝은 쿨화이트(#dfe5e8) + 깊은 다크차콜 1F~1.5F(#383d42) + 웜브라운슬레이트 코어(#68625e)",
+      "코어 수직 블루유리 커튼월 계단실 및 비대칭 징크 다락 지붕(#4c5258) 강조"
+    ]
+  },
+  {
+    "blockCode": "B5/B6",
+    "complexName": "중흥S클래스더테라스리버파크1차 / 2차",
+    "worldCount": 21,
+    "realCount": "B5 리버파크 I 11개동(1631~1641동, 158세대) + B6 리버파크 II 10개동(1651~1660동, 104세대) = 21개동",
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [
+      { "note": "1631~1641동(11개동)은 B5 '중흥S클래스더테라스리버파크1차', 1651~1660동(10개동)은 B6 '중흥S클래스더테라스리버파크2차'로 단지명 분리 권장" }
+    ],
+    "reclassifications": [],
+    "correctedColors": {
+      "baseWallHex": "#dfd7c8",
+      "secondaryWallHex": "#c4998a",
+      "darkAccentHex": "#585c62",
+      "highlightStripeHex": "#b4826e",
+      "podiumHex": "#585c62",
+      "roofTrimHex": "#42464c"
+    },
+    "patternChanges": {
+      "facadePattern": "brick_terrace",
+      "podiumStyle": "dark_basalt",
+      "podiumFloors": 1.2,
+      "crownStyle": "dark_zinc_terrace",
+      "sidewallGraphic": "brick_gable"
+    },
+    "changePoints": [
+      "통합 표기 분리: 21개동 중 1651~1660동(10개동)을 B6 리버파크2차로 구분 태깅",
+      "B003 실사 반영: 1637동 코너 강조 패널을 어두운 갈색(#8a6856)에서 실제 밝은 살몬·더스티로즈 석재(#c4998a) + 골드 S-CLASS 로고로 보정",
+      "주조색 크림베이지(#dfd7c8) 및 1F 다크 현무암 기단(#585c62) 대비 강화"
+    ]
+  },
+  {
+    "blockCode": "B7",
+    "complexName": "중흥S클래스더테라스리버파크3차",
+    "worldCount": 10,
+    "realCount": "10개동 (104세대, 4F, 1731~1740동)",
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [
+      { "range": "1671동~1680동", "newRange": "1731동~1740동", "note": "B004 미니맵에 1731, 1736, 1737, 1739, 1740동 확인 (기존 B8이 1731~1739로 잘못 충돌 중!)" }
+    ],
+    "reclassifications": [],
+    "correctedColors": {
+      "baseWallHex": "#e4e9ee",
+      "secondaryWallHex": "#666e76",
+      "darkAccentHex": "#3f444a",
+      "highlightStripeHex": "#c8b48c",
+      "podiumHex": "#808286",
+      "roofTrimHex": "#383c42"
+    },
+    "patternChanges": {
+      "facadePattern": "terrace",
+      "podiumStyle": "granite",
+      "podiumFloors": 1.8,
+      "crownStyle": "dark_zinc_terrace",
+      "sidewallGraphic": "minimal_monochrome"
+    },
+    "changePoints": [
+      "동번호 충돌 해결: B7을 1671~1680동 → 실사 기준 1731~1740동으로 수정(B004 미니맵 검증)",
+      "B004 실사 색채: 밝은 쿨화이트(#e4e9ee) + 쿨슬레이트 그레이(#666e76) 수직 분절 + 1F 상가 위 체크보드 샌드스톤/라이트그레이 화시아(#c8b48c/#808286)",
+      "2F 필로티 화강석 아케이드(#808286) 밝기 상향"
+    ]
+  },
+  {
+    "blockCode": "B8",
+    "complexName": "힐스테이트동탄더테라스",
+    "worldCount": 9,
+    "realCount": "9개동 (125세대, 4F, 1721~1729동)",
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [
+      { "range": "1731동~1739동", "newRange": "1721동~1729동", "note": "B005 사진에 '1729' 및 미니맵 1721~1729동 직접 확인! (기존 B7과 동번호 충돌 해결)" }
+    ],
+    "reclassifications": [],
+    "correctedColors": {
+      "baseWallHex": "#dfe4e8",
+      "secondaryWallHex": "#555b62",
+      "darkAccentHex": "#3f444b",
+      "highlightStripeHex": "#c87d68",
+      "podiumHex": "#6e574c",
+      "roofTrimHex": "#3a3e44"
+    },
+    "patternChanges": {
+      "facadePattern": "brick_terrace",
+      "podiumStyle": "brick",
+      "podiumFloors": 1.6,
+      "crownStyle": "dark_zinc_terrace",
+      "sidewallGraphic": "brick_gable"
+    },
+    "changePoints": [
+      "동번호 충돌 해결: 1731~1739동 → 실사 기준 1721~1729동(B005 사진 출입구 '1729' 표기 확인)",
+      "1F~1.6F 빈티지 브라운 치장벽돌(#6e574c) 채도/명도 현실화(기존 #5c4e46 대비 붉은 벽돌감 살림)",
+      "상층부 밝은 라이트그레이(#dfe4e8) + 차콜 세로 띠(#555b62) + 테라코타 오렌지 강조 스트라이프(#c87d68) 반영"
+    ]
+  },
+  {
+    "blockCode": "B9",
+    "complexName": "동탄역남해오네뜨더테라스",
+    "worldCount": 11,
+    "realCount": "10개동 + 상가 1동 (147세대, 4F, 1711~1720동)",
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [
+      { "id": 1266, "oldDong": "1712동", "newDong": "1712동" },
+      { "id": 1265, "oldDong": "1711동", "newDong": "1711동" },
+      { "id": 1263, "oldDong": "1713동", "newDong": "1713동" },
+      { "id": 1262, "oldDong": "1714동", "newDong": "1714동" },
+      { "id": 1218, "oldDong": "1715동", "newDong": "1715동" },
+      { "id": 1216, "oldDong": "1716동", "newDong": "1717동", "note": "중복 1716동 해소 (B007 미니맵 배치 기준)" },
+      { "id": 1217, "oldDong": "1716동", "newDong": "1716동" },
+      { "id": 1214, "oldDong": "1720동", "newDong": "1720동" },
+      { "id": 1215, "oldDong": "1720동", "newDong": "1719동", "note": "중복 1720동 해소 (B007 미니맵 배치 기준)" },
+      { "id": 1213, "oldDong": "1720동", "newDong": "1718동", "note": "중복 1720동 해소 (B007 미니맵 배치 기준)" }
+    ],
+    "reclassifications": [],
+    "correctedColors": {
+      "baseWallHex": "#e2dacf",
+      "secondaryWallHex": "#9f6a50",
+      "darkAccentHex": "#4a4644",
+      "highlightStripeHex": "#b88264",
+      "podiumHex": "#8a624e",
+      "roofTrimHex": "#3c3f44"
+    },
+    "patternChanges": {
+      "facadePattern": "brick_terrace",
+      "podiumStyle": "brick",
+      "podiumFloors": 1.5,
+      "crownStyle": "pitched_zinc_gable",
+      "sidewallGraphic": "brick_gable"
+    },
+    "changePoints": [
+      "중복 동번호 완전 해소: 기존 1716동(2회)·1720동(3회) 중복 → 1711~1720동 10개 고유 동번호로 복원",
+      "B007 로드뷰가 지하차도 내부 촬영으로 가려져 외관 색상은 웹/분양 자료 기준 보정: 웜아이보리 석재(#e2dacf) + 테라코타 브라운 파벽돌(#9f6a50)"
+    ]
+  },
+  {
+    "blockCode": "B10",
+    "complexName": "테라스 더모스트 동탄",
+    "worldCount": 10,
+    "realCount": "9개동 + 부속 1동 (140세대, 4F, 3138~3146동)",
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [
+      { "range": "3281동~3289동", "newRange": "3138동~3146동", "note": "B008 미니맵에 3138, 3139, 3140, 3141, 3145동 직접 확인!" }
+    ],
+    "reclassifications": [],
+    "correctedColors": {
+      "baseWallHex": "#ebeae4",
+      "secondaryWallHex": "#d2d0ca",
+      "darkAccentHex": "#5a423a",
+      "highlightStripeHex": "#785c50",
+      "podiumHex": "#58595c",
+      "roofTrimHex": "#5a423a"
+    },
+    "patternChanges": {
+      "facadePattern": "terrace",
+      "podiumStyle": "granite",
+      "podiumFloors": 1.0,
+      "crownStyle": "pitched_zinc_gable",
+      "sidewallGraphic": "minimal_monochrome"
+    },
+    "changePoints": [
+      "단지명 정식화: '더모스트테라스' → '테라스 더모스트 동탄'",
+      "동번호 오류 수정: 3281~3289동 → 3138~3146동(B008 미니맵 기준)",
+      "B008 실사 반영: 회색 보조벽(#8c8682) 비중을 대폭 줄이고 밝은 순백·아이보리 패널(#ebeae4) + 얇은 에스프레소 브라운 지붕 처마(#5a423a) 강조"
+    ]
+  },
+  {
+    "blockCode": "B13",
+    "complexName": "동탄호수우남더테라스",
+    "worldCount": 9,
+    "realCount": "9개동 (238세대, 4F, 장지동 B13블록 — 기존 B11 '테라스하우스'로 오기재)",
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [
+      { "note": "기존 blockCode B11 및 일반명 '테라스하우스' → 공식 B13 '동탄호수우남더테라스(우남퍼스트빌 더 테라스)'로 정정 (실제 B11은 신동 '동탄 그웬 160')" }
+    ],
+    "reclassifications": [],
+    "correctedColors": {
+      "baseWallHex": "#dadde0",
+      "secondaryWallHex": "#e3c258",
+      "darkAccentHex": "#4a4e54",
+      "highlightStripeHex": "#edd06e",
+      "podiumHex": "#7d5948",
+      "roofTrimHex": "#484c54"
+    },
+    "patternChanges": {
+      "facadePattern": "terrace",
+      "podiumStyle": "brick",
+      "podiumFloors": 1.5,
+      "crownStyle": "dark_zinc_terrace",
+      "sidewallGraphic": "framed_inset"
+    },
+    "changePoints": [
+      "블록/단지명 오기재 수정: B11 '테라스하우스' → B13 '동탄호수우남더테라스' (9개동 일치, B009 장지동 위치 확인)",
+      "기단부 재질 핵심 수정: 회색 화강석(#6e7278) → 실사 B009와 동일한 따뜻한 브라운 치장벽돌(#7d5948)",
+      "수평 줄눈 라이트그레이 코어(#dadde0) + 선명한 머스타드 옐로우 테라스 포인트(#e3c258) 채도 강화"
+    ]
+  },
+  {
+    "blockCode": "B15/B16",
+    "complexName": "동탄레이크자이 더 테라스",
+    "worldCount": 32,
+    "realCount": "27개동 + 상가/부속 5동 (483세대, 4F, B16=2701~2720동, B15=2721~2727동)",
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [
+      { "id": 2179, "oldDong": "2704동", "newDong": "2724동", "note": "B15 북동쪽 클러스터 중복 동번호 해소" },
+      { "id": 2180, "oldDong": "2706동", "newDong": "2726동" },
+      { "id": 2183, "oldDong": "2705동", "newDong": "2725동" },
+      { "id": 2184, "oldDong": "2702동", "newDong": "2722동" },
+      { "id": 2186, "oldDong": "2701동", "newDong": "2721동" },
+      { "id": 2188, "oldDong": "2703동", "newDong": "2723동" },
+      { "id": 2189, "oldDong": "2707동", "newDong": "2727동" }
+    ],
+    "reclassifications": [],
+    "correctedColors": {
+      "baseWallHex": "#e4e1db",
+      "secondaryWallHex": "#de945c",
+      "darkAccentHex": "#484b4f",
+      "highlightStripeHex": "#eba66c",
+      "podiumHex": "#5a5c60",
+      "roofTrimHex": "#42464a"
+    },
+    "patternChanges": {
+      "facadePattern": "eco_terrace",
+      "podiumStyle": "dark_basalt",
+      "podiumFloors": 1.2,
+      "crownStyle": "dark_zinc_terrace",
+      "sidewallGraphic": "minimal_monochrome"
+    },
+    "changePoints": [
+      "중복 동번호 해소: B15 북동 클러스터 7개동(2701~2707 중복) → 2721~2727동으로 분리(총 27개동 일치)",
+      "B010 실사 반영: 탁한 갈색(#b68454) → 실제 화사한 살구·시더우드 패널(#de945c)로 채도·색온도 보정",
+      "옥상 반투명 곡선 퍼걸러·조경 테라스 난간 및 밝은 아이보리 주조벽(#e4e1db) 대비 강화"
+    ]
+  },
+  {
+    "blockCode": "BD8/12/13/14",
+    "complexName": "화성동탄2 로렌하우스",
+    "worldCount": 101,
+    "realCount": "101~104개동 (332세대, 최고 3F, 제로에너지 단독·블록형 주택)",
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [],
+    "reclassifications": [
+      {
+        "complexName": "화성동탄2 로렌하우스",
+        "fromKind": "sangga",
+        "toKind": "house",
+        "count": 72,
+        "breakdown": "2F 39동 + 1F 33동 = 총 72동이 현재 상가(sangga)로 오분류되어 점포 간판/유리창이 생성됨 → 단독형 타운하우스(house)로 일괄 재분류 필수!"
+      }
+    ],
+    "correctedColors": {
+      "baseWallHex": "#ece9db",
+      "secondaryWallHex": "#8d583a",
+      "darkAccentHex": "#383d42",
+      "highlightStripeHex": "#a8704e",
+      "podiumHex": "#9c9994",
+      "roofTrimHex": "#383d42"
+    },
+    "patternChanges": {
+      "facadePattern": "eco_terrace",
+      "podiumStyle": "brick",
+      "podiumFloors": 1.0,
+      "crownStyle": "pitched_zinc_gable",
+      "sidewallGraphic": "brick_gable"
+    },
+    "changePoints": [
+      "핵심 버그 수정: 전체 101동 중 무려 72동(1F 33, 2F 39)이 kind='sangga'(상가)로 오분류 → house로 재분류하여 상점 간판 제거 및 로렌하우스 전용 외관 일괄 적용",
+      "B006 실사 반영: 웜크림 아이보리 스타코(#ece9db) + 최상층 테라스 도머 시더우드 패널(#8d583a) + 라이트그레이 텍스처 브릭 코너(#9c9994) + 다크 징크 박공 경사지붕(#383d42)"
+    ]
+  },
+  {
+    "blockCode": "Townhouse-1",
+    "complexName": "인헤리티지",
+    "worldCount": 6,
+    "realCount": "반송동 숲세권 게이티드 타운하우스 (3~4F, world.json apt=3, sangga=3)",
+    "missingTowers": [],
+    "heightFixes": [],
+    "dongFixes": [],
+    "reclassifications": [
+      {
+        "complexName": "인헤리티지",
+        "fromKind": "sangga",
+        "toKind": "house",
+        "count": 3,
+        "note": "단지 내 부속/저층 주거동 3개가 sangga로 분류됨 — 상가 간판 방지를 위해 house로 재분류 권장"
+      }
+    ],
+    "correctedColors": {
+      "baseWallHex": "#e5e0d6",
+      "secondaryWallHex": "#8e6854",
+      "darkAccentHex": "#3f444a",
+      "highlightStripeHex": "#a87e66",
+      "podiumHex": "#7c6052",
+      "roofTrimHex": "#393e44"
+    },
+    "patternChanges": {
+      "facadePattern": "brick_terrace",
+      "podiumStyle": "brick",
+      "podiumFloors": 1.5,
+      "crownStyle": "pitched_zinc_gable",
+      "sidewallGraphic": "brick_gable"
+    },
+    "changePoints": [
+      "B011 로드뷰는 방풍림/가로수에 가려져 외관 검증 제한 — 기존 클래식 적갈색 벽돌(#8e6854) + 웜아이보리(#e5e0d6) + 다크징크 지붕 유지",
+      "sangga 3동을 house로 재분류 권장"
+    ]
+  },
+  {
+    "blockCode": "Townhouse-2",
+    "complexName": "동탄에코릿지타운하우스",
+    "worldCount": 4,
+    "realCount": "99세대 (2F 저층 타운하우스, 반송동 208 일대) — 현재 world.json에 4동(apt=2, sangga=2)만 과소 구축!",
+    "missingTowers": [
+      { "dong": "누락 타운하우스군 (~20~30동)", "x": -785, "z": 1415, "w": 18, "d": 10, "yaw": 0, "floors": 2, "note": "OSM/VWorld 원본 폴리곤 보강 필요 (99세대 규모 대비 현재 4동만 존재)" }
+    ],
+    "heightFixes": [],
+    "dongFixes": [],
+    "reclassifications": [
+      { "complexName": "동탄에코릿지타운하우스", "fromKind": "sangga", "toKind": "house", "count": 2 }
+    ],
+    "correctedColors": {
+      "baseWallHex": "#e6e4de",
+      "secondaryWallHex": "#9e8266",
+      "darkAccentHex": "#3c4148",
+      "highlightStripeHex": "#b89472",
+      "podiumHex": "#7e7268",
+      "roofTrimHex": "#363b42"
+    },
+    "patternChanges": {
+      "facadePattern": "eco_terrace",
+      "podiumStyle": "limestone",
+      "podiumFloors": 1.0,
+      "crownStyle": "pitched_zinc_gable",
+      "sidewallGraphic": "brick_gable"
+    },
+    "changePoints": [
+      "누락 건물 경고: 실제 99세대 규모이나 현재 4동(apt=2, sangga=2)만 존재 → 지적/항공사진 기반 타운하우스동 보강 필요",
+      "sangga 2동을 house로 재분류 및 우드(#9e8266)·아이보리(#e6e4de)·다크징크 지붕 색채 강화"
+    ]
+  },
+  {
+    "blockCode": "Townhouse-3",
+    "complexName": "화성동탄파라곤타운하우스",
+    "worldCount": 6,
+    "realCount": "32개동 (32세대, 최고 3F 단독형, 반송동 206 일대) — 현재 world.json에 1~2F sangga 6개만 존재(apt=0)!",
+    "missingTowers": [
+      { "dong": "누락 단독형 타운하우스 (~26동)", "x": -655, "z": 1490, "w": 12, "d": 10, "yaw": 0, "floors": 3, "note": "실제 32개동 3F 단독형 타운하우스이나 현재 1~2F sangga 6동만 존재 — 보강 필수" }
+    ],
+    "heightFixes": [
+      { "ids": [183, 184, 185, 186, 187, 188], "oldFloors": "1~2F", "newFloors": 3 }
+    ],
+    "dongFixes": [],
+    "reclassifications": [
+      { "complexName": "화성동탄파라곤타운하우스", "fromKind": "sangga", "toKind": "house", "count": 6 }
+    ],
+    "correctedColors": {
+      "baseWallHex": "#e4dfd5",
+      "secondaryWallHex": "#7e6858",
+      "darkAccentHex": "#3e4248",
+      "highlightStripeHex": "#a8927c",
+      "podiumHex": "#6a5f58",
+      "roofTrimHex": "#363a40"
+    },
+    "patternChanges": {
+      "facadePattern": "brick_terrace",
+      "podiumStyle": "limestone",
+      "podiumFloors": 1.0,
+      "crownStyle": "pitched_zinc_gable",
+      "sidewallGraphic": "brick_gable"
+    },
+    "changePoints": [
+      "심각한 누락/오분류: 실제 32개동(3F 단독형)이나 world.json에 1~2F sangga 6동만 존재(apt=0) → 6동 모두 house 3F로 수정 및 누락 ~26동 보강 필요"
+    ]
+  }
+]

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+pipeline/.cache/
+*.pdf
+docs/*.md
+docs/prugio_pdf_pages/
+docs/streetview_refs/
+docs/streetview_acb/
+*.log
+*.local
+.DS_Store

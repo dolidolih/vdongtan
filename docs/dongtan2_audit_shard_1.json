@@ -1,0 +1,1101 @@
+[
+  {
+    "index": 0,
+    "blockCode": "A1",
+    "complexName": "파크푸르지오",
+    "matchKeys": [
+      "파크푸르지오",
+      "동탄파크푸르지오"
+    ],
+    "missingTowers": [],
+    "heightFixes": [
+      {
+        "note": "실제 10개동(101~110동, 최고 20층) + 커뮤니티 1동. 현재 id=4215(21F) -> 20F 확인 권장."
+      }
+    ],
+    "correctedColors": {
+      "baseWallHex": "#e1e5e7",
+      "secondaryWallHex": "#b0b7bc",
+      "darkAccentHex": "#1a4d4c",
+      "highlightStripeHex": "#d4af64",
+      "podiumHex": "#9a908a",
+      "roofTrimHex": "#275856"
+    },
+    "patternChanges": {
+      "facadePattern": "prugio",
+      "subVariant": 0
+    },
+    "changePoints": [
+      "브리티시 그린(#234f4f→#1a4d4c) 및 골드 수직 BI(#c9b078→#d4af64) 채도 강화 (주광 ACES 하에서 물빠짐 방지)",
+      "저층 화강석 기단부 톤 미세 심화(#a7a09c→#9a908a)",
+      "id=4215(21F) 실제 최고층 20F 검증"
+    ]
+  },
+  {
+    "index": 1,
+    "blockCode": "A1-LH",
+    "complexName": "LH1단지아파트",
+    "matchKeys": [
+      "LH1단지아파트",
+      "동탄2LH1단지"
+    ],
+    "missingTowers": [],
+    "heightFixes": [
+      {
+        "note": "실제 A6블록 국민·영구임대 4개동(최고 20층) + 부속 1동(id=4846, 20F -> 4~5F 커뮤니티동 검증 권장)."
+      }
+    ],
+    "correctedColors": {
+      "baseWallHex": "#e3e5e7",
+      "secondaryWallHex": "#6f7780",
+      "darkAccentHex": "#3e434a",
+      "highlightStripeHex": "#8d96a2",
+      "podiumHex": "#61666e",
+      "roofTrimHex": "#474d54"
+    },
+    "patternChanges": {
+      "facadePattern": "vertical_ribbon",
+      "subVariant": 0
+    },
+    "changePoints": [
+      "수직 그레이 베이 대비 강화(#7c8187→#6f7780, 하단 차콜 #4e5256→#3e434a)",
+      "blockCode A1-LH → 실제 A6블록(영천동) 수정 권장"
+    ]
+  },
+  {
+    "index": 2,
+    "blockCode": "A1",
+    "complexName": "동탄역 푸르지오",
+    "matchKeys": [
+      "동탄역 푸르지오",
+      "영천동 동탄역 푸르지오"
+    ],
+    "missingTowers": [],
+    "heightFixes": [
+      {
+        "note": "701~710동 10개동 20~25F 전수 존재 확인."
+      }
+    ],
+    "correctedColors": {
+      "baseWallHex": "#eef0f2",
+      "secondaryWallHex": "#adb0b5",
+      "darkAccentHex": "#4f5256",
+      "highlightStripeHex": "#215858",
+      "podiumHex": "#8f8a85",
+      "roofTrimHex": "#3c696b"
+    },
+    "patternChanges": {
+      "facadePattern": "prugio",
+      "subVariant": 0
+    },
+    "changePoints": [
+      "주광 채도 상향: 브리티시그린(#395f60→#215858), 옥탑 슬레이트(#5d767a→#3c696b), 다크 그레이 코어(#636466→#4f5256)"
+    ]
+  },
+  {
+    "index": 3,
+    "blockCode": "A2",
+    "complexName": "동탄파크한양수자인",
+    "matchKeys": [
+      "동탄파크한양수자인",
+      "동탄파크 한양수자인"
+    ],
+    "missingTowers": [],
+    "heightFixes": [],
+    "correctedColors": {
+      "baseWallHex": "#e4e2dc",
+      "secondaryWallHex": "#7e887f",
+      "darkAccentHex": "#46544d",
+      "highlightStripeHex": "#66786d",
+      "podiumHex": "#7d776e",
+      "roofTrimHex": "#46544d"
+    },
+    "patternChanges": {
+      "facadePattern": "horizontal_band",
+      "subVariant": 0
+    },
+    "changePoints": [
+      "세이지 올리브·차콜 포인트 채도 강화(#5a635e→#46544d, #8e948c→#7e887f)",
+      "131동 측벽 수평 밴드 선명도 상향"
+    ]
+  },
+  {
+    "index": 4,
+    "blockCode": "A2",
+    "complexName": "동탄센트럴자이",
+    "matchKeys": [
+      "동탄센트럴자이",
+      "동탄 센트럴자이"
+    ],
+    "missingTowers": [],
+    "heightFixes": [
+      {
+        "id": 4450,
+        "dong": "601동",
+        "fromFloors": 7,
+        "toFloors": 25,
+        "reason": "실제 위성(07_central_xi_yemiji_sangrok.jpg) 및 로드뷰(A_sheet_01 [04])상 601동은 25F 고층 주동이며 대형 그림자를 드리움 (현재 7F 오분류)."
+      }
+    ],
+    "correctedColors": {
+      "baseWallHex": "#e8eaed",
+      "secondaryWallHex": "#7f8c9c",
+      "darkAccentHex": "#213247",
+      "highlightStripeHex": "#405875",
+      "podiumHex": "#6f757e",
+      "roofTrimHex": "#213247"
+    },
+    "patternChanges": {
+      "facadePattern": "vertical_ribbon",
+      "subVariant": 1
+    },
+    "changePoints": [
+      "[높이 오류 수정] 601동(id=4450) 7F → 25F 복원!",
+      "딥 네이비 수직 코너 밴드(#2f3b4a→#213247) 채도·명암비 강화"
+    ]
+  },
+  {
+    "index": 5,
+    "blockCode": "A4-2",
+    "complexName": "동탄2LH행복주택2단지",
+    "matchKeys": [
+      "동탄2LH행복주택2단지",
+      "LH행복주택2단지"
+    ],
+    "missingTowers": [],
+    "heightFixes": [
+      {
+        "note": "실제 14개동(최고 20F)이나 월드 JSON은 저층/분리윙 포함 27개 폴리곤(3~20F) — 중복/부속동 kind 정리 권장."
+      }
+    ],
+    "correctedColors": {
+      "baseWallHex": "#e9ebed",
+      "secondaryWallHex": "#768a86",
+      "darkAccentHex": "#465855",
+      "highlightStripeHex": "#e09938",
+      "podiumHex": "#757a7d",
+      "roofTrimHex": "#465855"
+    },
+    "patternChanges": {
+      "facadePattern": "terracotta_frame",
+      "subVariant": 1
+    },
+    "changePoints": [
+      "세이지그레이 리세스 프레임(#5e6a68→#465855) 및 웜 앰버/오렌지 포인트(#d49c54→#e09938) 선명화",
+      "부속/저층 폴리곤(3~5F) 중복 apartment 분류 점검"
+    ]
+  },
+  {
+    "index": 6,
+    "blockCode": "A4",
+    "complexName": "동탄2LH4단지아파트",
+    "matchKeys": [
+      "동탄2LH4단지아파트",
+      "LH4단지아파트"
+    ],
+    "missingTowers": [],
+    "heightFixes": [],
+    "correctedColors": {
+      "baseWallHex": "#cfd3d8",
+      "secondaryWallHex": "#70757c",
+      "darkAccentHex": "#45494e",
+      "highlightStripeHex": "#7f8690",
+      "podiumHex": "#474b52",
+      "roofTrimHex": "#45494e"
+    },
+    "patternChanges": {
+      "facadePattern": "horizontal_band",
+      "subVariant": 1
+    },
+    "changePoints": [
+      "시그니처 상·하 2톤 수평 분할 대비 강화(하단 다크 슬레이트 #56595d→#45494e, 상단 라이트 그레이 유지)"
+    ]
+  },
+  {
+    "index": 7,
+    "blockCode": "A6",
+    "complexName": "동탄역센트럴상록",
+    "matchKeys": [
+      "동탄역센트럴상록",
+      "동탄역 센트럴상록"
+    ],
+    "missingTowers": [],
+    "heightFixes": [],
+    "correctedColors": {
+      "baseWallHex": "#dfe4e8",
+      "secondaryWallHex": "#7c8692",
+      "darkAccentHex": "#485260",
+      "highlightStripeHex": "#627285",
+      "podiumHex": "#727882",
+      "roofTrimHex": "#485260"
+    },
+    "patternChanges": {
+      "facadePattern": "vertical_ribbon",
+      "subVariant": 0
+    },
+    "changePoints": [
+      "슬레이트 수직 리본(#5e646d→#485260) 채도 보강으로 흐린 회색감 해소"
+    ]
+  },
+  {
+    "index": 8,
+    "blockCode": "A8",
+    "complexName": "동탄파크자이",
+    "matchKeys": [
+      "동탄파크자이",
+      "동탄 파크자이"
+    ],
+    "missingTowers": [],
+    "heightFixes": [],
+    "correctedColors": {
+      "baseWallHex": "#e6e7e9",
+      "secondaryWallHex": "#a86242",
+      "darkAccentHex": "#3e4248",
+      "highlightStripeHex": "#c4744e",
+      "podiumHex": "#6c655e",
+      "roofTrimHex": "#3e4248"
+    },
+    "patternChanges": {
+      "facadePattern": "terracotta_frame",
+      "subVariant": 0
+    },
+    "changePoints": [
+      "테라코타 브라운 코너윙(#9b6d55→#a86242, 하이라이트 #b37e62→#c4744e) 채도 대폭 보강 — 주광에서 동탄파크자이 특유의 벽돌색 포인트 선명 구현"
+    ]
+  },
+  {
+    "index": 9,
+    "blockCode": "A9",
+    "complexName": "동탄2신도시 이지더원아파트",
+    "matchKeys": [
+      "동탄2신도시 이지더원아파트",
+      "동탄2 이지더원"
+    ],
+    "missingTowers": [],
+    "heightFixes": [
+      {
+        "note": "A9블록 동탄2신도시 이지더원(13개동 15F)과 [10] 동탄파크 이지더원(1개동 21F)이 인접 — 동일 단지 팔레트 통일 확인."
+      }
+    ],
+    "correctedColors": {
+      "baseWallHex": "#dadcd9",
+      "secondaryWallHex": "#8a8b84",
+      "darkAccentHex": "#696962",
+      "highlightStripeHex": "#c4b08e",
+      "podiumHex": "#9d907d",
+      "roofTrimHex": "#62625c"
+    },
+    "patternChanges": {
+      "facadePattern": "horizontal_band",
+      "subVariant": 0
+    },
+    "changePoints": [
+      "하단 5층 웜그레이 밴드(#7c7d78→#696962) 및 샴페인 스톤 문주톤(#b8aa94→#c4b08e) 대비 보강"
+    ]
+  },
+  {
+    "index": 10,
+    "blockCode": "A9",
+    "complexName": "동탄파크 이지더원",
+    "matchKeys": [
+      "동탄파크 이지더원",
+      "동탄파크이지더원"
+    ],
+    "missingTowers": [],
+    "heightFixes": [
+      {
+        "note": "id=1061동 단일 고층(21F) — [09] A9 이지더원과 동일 브랜드/외장 통일 유지."
+      }
+    ],
+    "correctedColors": {
+      "baseWallHex": "#dadcd9",
+      "secondaryWallHex": "#8a8b84",
+      "darkAccentHex": "#696962",
+      "highlightStripeHex": "#c4b08e",
+      "podiumHex": "#9d907d",
+      "roofTrimHex": "#62625c"
+    },
+    "patternChanges": {
+      "facadePattern": "horizontal_band",
+      "subVariant": 0
+    },
+    "changePoints": [
+      "[09] 동탄2신도시 이지더원과 동일한 채도 보강 팔레트 동기화"
+    ]
+  },
+  {
+    "index": 11,
+    "blockCode": "A10",
+    "complexName": "동탄2상록리슈빌",
+    "matchKeys": [
+      "동탄2상록리슈빌",
+      "동탄2 상록리슈빌"
+    ],
+    "missingTowers": [],
+    "heightFixes": [
+      {
+        "note": "실제 8개동(최고 24~25F). 현재 9개동(511~519동) — 1개 부속동 확인."
+      }
+    ],
+    "correctedColors": {
+      "baseWallHex": "#e6e0d4",
+      "secondaryWallHex": "#d07640",
+      "darkAccentHex": "#5e463a",
+      "highlightStripeHex": "#e38a52",
+      "podiumHex": "#8e8070",
+      "roofTrimHex": "#5e463a"
+    },
+    "patternChanges": {
+      "facadePattern": "terracotta_frame",
+      "subVariant": 0
+    },
+    "changePoints": [
+      "시그니처 웜 테라코타/앰버 수직 창호베이(#c47e54→#d07640, #d69368→#e38a52) 채도 강화 (518동 로드뷰 실색상 반영)"
+    ]
+  },
+  {
+    "index": 12,
+    "blockCode": "A11",
+    "complexName": "선납재성원상떼빌",
+    "matchKeys": [
+      "선납재성원상떼빌",
+      "선납재 성원상떼빌"
+    ],
+    "missingTowers": [],
+    "heightFixes": [],
+    "correctedColors": {
+      "baseWallHex": "#f1f2f4",
+      "secondaryWallHex": "#c4cbd4",
+      "darkAccentHex": "#6d747e",
+      "highlightStripeHex": "#a4acb8",
+      "podiumHex": "#8c929a",
+      "roofTrimHex": "#8c939e"
+    },
+    "patternChanges": {
+      "facadePattern": "gallery",
+      "subVariant": 0
+    },
+    "changePoints": [
+      "현 단지명 '동탄퍼스트파크'(구 선납재성원상떼빌) 병기",
+      "클래식 퓨어화이트 + 쿨그레이 트림 선명도 유지"
+    ]
+  },
+  {
+    "index": 13,
+    "blockCode": "A11-2",
+    "complexName": "금성백조예미지",
+    "matchKeys": [
+      "금성백조예미지",
+      "동탄 금성백조예미지"
+    ],
+    "missingTowers": [],
+    "heightFixes": [],
+    "correctedColors": {
+      "baseWallHex": "#d2d6dc",
+      "secondaryWallHex": "#697585",
+      "darkAccentHex": "#2e3745",
+      "highlightStripeHex": "#53657d",
+      "podiumHex": "#5e6570",
+      "roofTrimHex": "#2e3745"
+    },
+    "patternChanges": {
+      "facadePattern": "vertical_ribbon",
+      "subVariant": 2
+    },
+    "changePoints": [
+      "다크 네이비-차콜 수직 핀(#3f4650→#2e3745) 및 실버-그레이 대비 강화"
+    ]
+  },
+  {
+    "index": 14,
+    "blockCode": "A13",
+    "complexName": "반도 유보라 2차",
+    "matchKeys": [
+      "반도 유보라 2차",
+      "반도유보라2차"
+    ],
+    "missingTowers": [],
+    "heightFixes": [],
+    "correctedColors": {
+      "baseWallHex": "#dae0e6",
+      "secondaryWallHex": "#737e8c",
+      "darkAccentHex": "#424a56",
+      "highlightStripeHex": "#606d80",
+      "podiumHex": "#727882",
+      "roofTrimHex": "#424a56"
+    },
+    "patternChanges": {
+      "facadePattern": "prugio",
+      "subVariant": 1
+    },
+    "changePoints": [
+      "쿨 라이트그레이+다크 슬레이트 4열 블록 대비 강화(#565c66→#424a56)"
+    ]
+  },
+  {
+    "index": 15,
+    "blockCode": "A15",
+    "complexName": "시범우남퍼스트빌",
+    "matchKeys": [
+      "시범우남퍼스트빌",
+      "동탄 시범우남퍼스트빌"
+    ],
+    "missingTowers": [],
+    "heightFixes": [],
+    "correctedColors": {
+      "baseWallHex": "#d4c4aa",
+      "secondaryWallHex": "#9a8264",
+      "darkAccentHex": "#4e4134",
+      "highlightStripeHex": "#bfa47e",
+      "podiumHex": "#6b5b49",
+      "roofTrimHex": "#4e4134"
+    },
+    "patternChanges": {
+      "facadePattern": "gallery",
+      "subVariant": 1
+    },
+    "changePoints": [
+      "시범우남퍼스트빌 특유의 웜 골든-샌드스톤 석재 컬러 채도 대폭 강화(#d1c6b2→#d4c4aa, #9b8b74→#9a8264, 브론즈 기단부 #5b5045→#4e4134)"
+    ]
+  },
+  {
+    "index": 16,
+    "blockCode": "A16",
+    "complexName": "시범계룡리슈빌",
+    "matchKeys": [
+      "시범계룡리슈빌",
+      "동탄 시범계룡리슈빌"
+    ],
+    "missingTowers": [],
+    "heightFixes": [
+      {
+        "id": 1843,
+        "fromFloors": 7,
+        "toFloors": 4,
+        "reason": "시범계룡리슈빌 천변 연립/테라스형 저층동(실제 4F 내외, 현재 7F 오분류)."
+      },
+      {
+        "id": 1844,
+        "fromFloors": 7,
+        "toFloors": 4,
+        "reason": "천변 테라스형 저층동(4F)."
+      },
+      {
+        "id": 1846,
+        "fromFloors": 7,
+        "toFloors": 4,
+        "reason": "천변 테라스형 저층동(4F)."
+      },
+      {
+        "id": 1848,
+        "fromFloors": 7,
+        "toFloors": 4,
+        "reason": "천변 테라스형 저층동(4F)."
+      }
+    ],
+    "correctedColors": {
+      "baseWallHex": "#dce1e6",
+      "secondaryWallHex": "#818a96",
+      "darkAccentHex": "#5a626d",
+      "highlightStripeHex": "#717c8a",
+      "podiumHex": "#4a5058",
+      "roofTrimHex": "#5a626d"
+    },
+    "patternChanges": {
+      "facadePattern": "horizontal_band",
+      "subVariant": 0
+    },
+    "changePoints": [
+      "[높이 오류 수정] 천변 저층 연립/테라스동 4개(id=1843/1844/1846/1848) 7F → 4F 조정",
+      "리슈빌 그레이 수평 리본 및 다크 스톤 기단부 대비 강화"
+    ]
+  },
+  {
+    "index": 17,
+    "blockCode": "A17",
+    "complexName": "시범예미지",
+    "matchKeys": [
+      "시범예미지",
+      "시범금성백조예미지"
+    ],
+    "missingTowers": [],
+    "heightFixes": [
+      {
+        "id": 1852,
+        "fromFloors": 7,
+        "toFloors": 4,
+        "reason": "시범예미지 천변 저층 연립/테라스형 동(실제 4F 내외, 현재 7F 오분류)."
+      },
+      {
+        "id": 1853,
+        "fromFloors": 7,
+        "toFloors": 4,
+        "reason": "천변 저층 연립/테라스형 동(4F)."
+      },
+      {
+        "id": 1861,
+        "fromFloors": 7,
+        "toFloors": 4,
+        "reason": "천변 저층 연립/테라스형 동(4F)."
+      }
+    ],
+    "correctedColors": {
+      "baseWallHex": "#edf0f3",
+      "secondaryWallHex": "#627da0",
+      "darkAccentHex": "#162a4b",
+      "highlightStripeHex": "#2e4e7c",
+      "podiumHex": "#5d6778",
+      "roofTrimHex": "#162a4b"
+    },
+    "patternChanges": {
+      "facadePattern": "vertical_ribbon",
+      "subVariant": 1
+    },
+    "changePoints": [
+      "[높이 오류 수정] 천변 저층동 3개(id=1852/1853/1861) 7F → 4F 조정",
+      "로열 네이비 측벽/수직 스트라이프(#23334d→#162a4b, #3d5578→#2e4e7c) 채도 강화 — 주광에서 화이트+네이비 대비 극대화"
+    ]
+  },
+  {
+    "index": 18,
+    "blockCode": "A18",
+    "complexName": "시범반도유보라 아이비파크",
+    "matchKeys": [
+      "시범반도유보라 아이비파크",
+      "시범반도유보라아이비파크",
+      "반도유보라아이비파크1.0"
+    ],
+    "missingTowers": [],
+    "heightFixes": [],
+    "correctedColors": {
+      "baseWallHex": "#e3e5e7",
+      "secondaryWallHex": "#a37b66",
+      "darkAccentHex": "#424850",
+      "highlightStripeHex": "#b87a5e",
+      "podiumHex": "#504e4b",
+      "roofTrimHex": "#424850"
+    },
+    "patternChanges": {
+      "facadePattern": "terracotta_frame",
+      "subVariant": 1
+    },
+    "changePoints": [
+      "테라코타 액센트(#9a8274→#a37b66, #a87e68→#b87a5e) 채도 상향 및 다크 스톤 기단부 심화"
+    ]
+  },
+  {
+    "index": 19,
+    "blockCode": "A19",
+    "complexName": "금강펜테리움센트럴파크3차",
+    "matchKeys": [
+      "금강펜테리움센트럴파크3차",
+      "금강펜테리움3차"
+    ],
+    "missingTowers": [],
+    "heightFixes": [],
+    "correctedColors": {
+      "baseWallHex": "#e9ebed",
+      "secondaryWallHex": "#707c80",
+      "darkAccentHex": "#2b3538",
+      "highlightStripeHex": "#526268",
+      "podiumHex": "#606669",
+      "roofTrimHex": "#2b3538"
+    },
+    "patternChanges": {
+      "facadePattern": "vertical_ribbon",
+      "subVariant": 0
+    },
+    "changePoints": [
+      "딥 포레스트-차콜 수직 측벽(#3b4244→#2b3538) 채도·명암 대비 보강"
+    ]
+  },
+  {
+    "index": 20,
+    "blockCode": "A20",
+    "complexName": "시범대원칸타빌",
+    "matchKeys": [
+      "시범대원칸타빌",
+      "동탄 시범대원칸타빌"
+    ],
+    "missingTowers": [],
+    "heightFixes": [],
+    "correctedColors": {
+      "baseWallHex": "#e3e5e8",
+      "secondaryWallHex": "#747d88",
+      "darkAccentHex": "#3b434e",
+      "highlightStripeHex": "#626e7c",
+      "podiumHex": "#6c727a",
+      "roofTrimHex": "#3b434e"
+    },
+    "patternChanges": {
+      "facadePattern": "tight_slab",
+      "subVariant": 0
+    },
+    "changePoints": [
+      "수직 다크 차콜 창호스택(#4a5058→#3b434e) 대비 보강"
+    ]
+  },
+  {
+    "index": 21,
+    "blockCode": "A21",
+    "complexName": "동탄역한화꿈에그린프레스티지",
+    "matchKeys": [
+      "동탄역한화꿈에그린프레스티지",
+      "시범한화꿈에그린",
+      "동탄역 시범한화꿈에그린"
+    ],
+    "missingTowers": [],
+    "heightFixes": [
+      {
+        "id": 1804,
+        "dong": "1420~1425동(재매핑)",
+        "fromFloors": 29,
+        "toFloors": 29,
+        "reason": "현재 name='공동주택 단지', brandId='ubora'(1883동)로 오분류 — 실제 A21 한화꿈에그린프레스티지(25개동, 최고 36F) 인접 주동으로 재분류/확인 필요."
+      },
+      {
+        "id": 1807,
+        "dong": "1420~1425동(재매핑)",
+        "fromFloors": 35,
+        "toFloors": 35,
+        "reason": "현재 name='공동주택 단지', brandId='ubora'(1882동)로 오분류 — 실제 A21 한화꿈에그린프레스티지(35F) 인접 주동으로 재분류/확인 필요."
+      }
+    ],
+    "correctedColors": {
+      "baseWallHex": "#e6e1d9",
+      "secondaryWallHex": "#8a8076",
+      "darkAccentHex": "#3f434a",
+      "highlightStripeHex": "#cc5a30",
+      "podiumHex": "#726a60",
+      "roofTrimHex": "#3f434a"
+    },
+    "patternChanges": {
+      "facadePattern": "vertical_ribbon",
+      "subVariant": 2
+    },
+    "changePoints": [
+      "[오분류/누락 후보] id=1804(29F), id=1807(35F) '공동주택 단지/ubora' → A21 한화꿈에그린프레스티지(실제 1401~1425동, 25개동) 귀속 확인",
+      "시그니처 오렌지-테라코타 수직 포인트(#b86342→#cc5a30) 채도 강화"
+    ]
+  },
+  {
+    "index": 22,
+    "blockCode": "A22",
+    "complexName": "시범호반베르디움",
+    "matchKeys": [
+      "시범호반베르디움",
+      "시범호반써밋",
+      "시범호반"
+    ],
+    "missingTowers": [],
+    "heightFixes": [
+      {
+        "id": 1866,
+        "fromFloors": 10,
+        "toFloors": 3,
+        "reason": "위성(02_hoban_A22.jpg) 좌하단 넓은 평지붕 상가/주차동(현재 10F apartment 오분류 → 2~3F 상가/커뮤니티 검증)."
+      }
+    ],
+    "correctedColors": {
+      "baseWallHex": "#e6e4de",
+      "secondaryWallHex": "#8b8876",
+      "darkAccentHex": "#4d4f3f",
+      "highlightStripeHex": "#7f8064",
+      "podiumHex": "#706e64",
+      "roofTrimHex": "#4d4f3f"
+    },
+    "patternChanges": {
+      "facadePattern": "prugio",
+      "subVariant": 2
+    },
+    "changePoints": [
+      "올리브-차콜 측벽(#5f6052→#4d4f3f, 보조 #969488→#8b8876) 채도 강화 — 1467동 로드뷰 고유 올리브 톤 부각",
+      "id=1866(10F) 상가/부속동 용도·층수 점검"
+    ]
+  },
+  {
+    "index": 23,
+    "blockCode": "A23",
+    "complexName": "동탄역포레너스아파트",
+    "matchKeys": [
+      "동탄역포레너스아파트",
+      "동탄역포레너스"
+    ],
+    "missingTowers": [],
+    "heightFixes": [],
+    "correctedColors": {
+      "baseWallHex": "#e0e2e4",
+      "secondaryWallHex": "#7e848c",
+      "darkAccentHex": "#52575e",
+      "highlightStripeHex": "#8a919b",
+      "podiumHex": "#5f646c",
+      "roofTrimHex": "#52575e"
+    },
+    "patternChanges": {
+      "facadePattern": "horizontal_band",
+      "subVariant": 1
+    },
+    "changePoints": [
+      "하단 1/3 다크 그레이 밴드(#64676b→#52575e) 대비 강화"
+    ]
+  },
+  {
+    "index": 24,
+    "blockCode": "A25",
+    "complexName": "모아미래도",
+    "matchKeys": [
+      "모아미래도",
+      "동탄 모아미래도"
+    ],
+    "missingTowers": [],
+    "heightFixes": [
+      {
+        "note": "실제 모아미래도 최고층 20~25F 확인(현재 22~25F)."
+      }
+    ],
+    "correctedColors": {
+      "baseWallHex": "#eaebed",
+      "secondaryWallHex": "#dc7730",
+      "darkAccentHex": "#484d54",
+      "highlightStripeHex": "#ee8d40",
+      "podiumHex": "#7c766e",
+      "roofTrimHex": "#484d54"
+    },
+    "patternChanges": {
+      "facadePattern": "terracotta_frame",
+      "subVariant": 0
+    },
+    "changePoints": [
+      "시그니처 비비드 오렌지-오커 수직 창호열(#c97b42→#dc7730, #d98d52→#ee8d40) 채도 대폭 강화"
+    ]
+  },
+  {
+    "index": 25,
+    "blockCode": "A26",
+    "complexName": "신안인스빌 리베라2차",
+    "matchKeys": [
+      "신안인스빌 리베라2차",
+      "신안인스빌리베라2차"
+    ],
+    "missingTowers": [],
+    "heightFixes": [],
+    "correctedColors": {
+      "baseWallHex": "#e6e9ed",
+      "secondaryWallHex": "#6c7580",
+      "darkAccentHex": "#333942",
+      "highlightStripeHex": "#5b6572",
+      "podiumHex": "#5d626a",
+      "roofTrimHex": "#333942"
+    },
+    "patternChanges": {
+      "facadePattern": "tight_slab",
+      "subVariant": 1
+    },
+    "changePoints": [
+      "다크 차콜 수직 리세스 창호열 및 옥탑 밴드(#41464d→#333942) 명암 강화"
+    ]
+  },
+  {
+    "index": 26,
+    "blockCode": "A27",
+    "complexName": "동탄역KCC스위첸",
+    "matchKeys": [
+      "동탄역KCC스위첸",
+      "동탄역 KCC스위첸"
+    ],
+    "missingTowers": [],
+    "heightFixes": [],
+    "correctedColors": {
+      "baseWallHex": "#dbe0e5",
+      "secondaryWallHex": "#687b94",
+      "darkAccentHex": "#44566e",
+      "highlightStripeHex": "#5c7391",
+      "podiumHex": "#6a727c",
+      "roofTrimHex": "#44566e"
+    },
+    "patternChanges": {
+      "facadePattern": "monochrome_modern",
+      "subVariant": 1
+    },
+    "changePoints": [
+      "스위첸 쿨 슬레이트-블루 그리드 컬럼(#596678→#44566e, #7c8a9c→#687b94) 채도 상향"
+    ]
+  },
+  {
+    "index": 27,
+    "blockCode": "A28",
+    "complexName": "롯데캐슬 알바트로스",
+    "matchKeys": [
+      "롯데캐슬 알바트로스",
+      "동탄 롯데캐슬 알바트로스"
+    ],
+    "missingTowers": [],
+    "heightFixes": [
+      {
+        "note": "Round 11(#167) 검증 완료: 1301~1318동 18개동(15~29F) + 상가 6동, 이택지 0건."
+      }
+    ],
+    "correctedColors": {
+      "baseWallHex": "#d8cab4",
+      "secondaryWallHex": "#9a866f",
+      "darkAccentHex": "#756352",
+      "highlightStripeHex": "#cbb18a",
+      "podiumHex": "#7f6f5c",
+      "roofTrimHex": "#5c4d3e"
+    },
+    "patternChanges": {
+      "facadePattern": "gallery",
+      "subVariant": 2
+    },
+    "changePoints": [
+      "클래식 샴페인-스톤 석재 컬러 채도 보강(#d5ccbe→#d8cab4, #8c7d6e→#756352, 하이라이트 #c4b296→#cbb18a) — 1316동 고급 석재 기단부 실감 구현"
+    ]
+  },
+  {
+    "index": 28,
+    "blockCode": "A29",
+    "complexName": "동탄역센트럴푸르지오",
+    "matchKeys": [
+      "동탄역센트럴푸르지오",
+      "동탄역 센트럴 푸르지오"
+    ],
+    "missingTowers": [],
+    "heightFixes": [
+      {
+        "note": "실제 11개동(최고 25F). 현재 12개동(21~26F) — 1개 부속동 및 26F→25F 미세 조정 권장."
+      }
+    ],
+    "correctedColors": {
+      "baseWallHex": "#dde0e3",
+      "secondaryWallHex": "#80878e",
+      "darkAccentHex": "#555c63",
+      "highlightStripeHex": "#2f645c",
+      "podiumHex": "#7a7b78",
+      "roofTrimHex": "#3b5852"
+    },
+    "patternChanges": {
+      "facadePattern": "prugio",
+      "subVariant": 0
+    },
+    "changePoints": [
+      "푸르지오 다크그린 포인트(#4c6864→#2f645c) 채도 강화 및 차콜-그레이 대비 상향"
+    ]
+  },
+  {
+    "index": 29,
+    "blockCode": "A30",
+    "complexName": "동탄2호반베르디움더클래스",
+    "matchKeys": [
+      "동탄2호반베르디움더클래스",
+      "동탄2 호반베르디움 더클래스",
+      "호반베르디움더클래스"
+    ],
+    "missingTowers": [],
+    "heightFixes": [],
+    "correctedColors": {
+      "baseWallHex": "#e7e9ec",
+      "secondaryWallHex": "#566a87",
+      "darkAccentHex": "#2c3d59",
+      "highlightStripeHex": "#47628a",
+      "podiumHex": "#666e7a",
+      "roofTrimHex": "#2c3d59"
+    },
+    "patternChanges": {
+      "facadePattern": "vertical_ribbon",
+      "subVariant": 1
+    },
+    "changePoints": [
+      "딥 슬레이트-네이비 수직 리본(#404d60→#2c3d59) 채도 대폭 강화 (1203동 로드뷰 반영)"
+    ]
+  },
+  {
+    "index": 30,
+    "blockCode": "A31",
+    "complexName": "청계숲사랑으로부영",
+    "matchKeys": [
+      "청계숲사랑으로부영",
+      "청계숲 사랑으로부영"
+    ],
+    "missingTowers": [],
+    "heightFixes": [],
+    "correctedColors": {
+      "baseWallHex": "#dad9d3",
+      "secondaryWallHex": "#7a736a",
+      "darkAccentHex": "#3e3935",
+      "highlightStripeHex": "#6c635a",
+      "podiumHex": "#6a645e",
+      "roofTrimHex": "#3e3935"
+    },
+    "patternChanges": {
+      "facadePattern": "tight_slab",
+      "subVariant": 0
+    },
+    "changePoints": [
+      "웜그레이+딥 차콜브라운 창호베이(#4e4a47→#3e3935) 명암 대비 강화"
+    ]
+  },
+  {
+    "index": 31,
+    "blockCode": "A32",
+    "complexName": "반도 유보라 아이비파크 6차",
+    "matchKeys": [
+      "반도 유보라 아이비파크 6차",
+      "반도유보라아이비파크6차",
+      "반도유보라6차"
+    ],
+    "missingTowers": [],
+    "heightFixes": [],
+    "correctedColors": {
+      "baseWallHex": "#dbe0e6",
+      "secondaryWallHex": "#5f6e84",
+      "darkAccentHex": "#303b4d",
+      "highlightStripeHex": "#4a5c76",
+      "podiumHex": "#5d6572",
+      "roofTrimHex": "#303b4d"
+    },
+    "patternChanges": {
+      "facadePattern": "prugio",
+      "subVariant": 1
+    },
+    "changePoints": [
+      "2026년 재도장 반영 다크 차콜-네이비 수직 블록(#434b57→#303b4d) 채도 강화"
+    ]
+  },
+  {
+    "index": 32,
+    "blockCode": "A32",
+    "complexName": "신안인스빌 리베라1차",
+    "matchKeys": [
+      "신안인스빌 리베라1차",
+      "신안인스빌리베라1차"
+    ],
+    "missingTowers": [],
+    "heightFixes": [],
+    "correctedColors": {
+      "baseWallHex": "#e6e8eb",
+      "secondaryWallHex": "#7c838d",
+      "darkAccentHex": "#464c54",
+      "highlightStripeHex": "#646d79",
+      "podiumHex": "#6c727a",
+      "roofTrimHex": "#464c54"
+    },
+    "patternChanges": {
+      "facadePattern": "vertical_ribbon",
+      "subVariant": 0
+    },
+    "changePoints": [
+      "수직 다크 차콜 스파인(#585c62→#464c54) 대비 보강 (1347동 로드뷰 반영)"
+    ]
+  },
+  {
+    "index": 33,
+    "blockCode": "A33",
+    "complexName": "대원칸타빌포레지움",
+    "matchKeys": [
+      "대원칸타빌포레지움",
+      "대원칸타빌 포레지움"
+    ],
+    "missingTowers": [],
+    "heightFixes": [
+      {
+        "note": "실제 대원칸타빌 포레지움 8개동(최고 25F) — 현재 10개동(24~26F, 2개 분리윙/부속 확인)."
+      }
+    ],
+    "correctedColors": {
+      "baseWallHex": "#e3ded4",
+      "secondaryWallHex": "#b06544",
+      "darkAccentHex": "#4b403b",
+      "highlightStripeHex": "#ca7854",
+      "podiumHex": "#7b6e64",
+      "roofTrimHex": "#4b403b"
+    },
+    "patternChanges": {
+      "facadePattern": "terracotta_frame",
+      "subVariant": 0
+    },
+    "changePoints": [
+      "테라코타-브라운 코너윙(#a26a52→#b06544, #ba7c62→#ca7854) 채도 강화"
+    ]
+  },
+  {
+    "index": 34,
+    "blockCode": "A34",
+    "complexName": "동탄2신도시 에일린의뜰",
+    "matchKeys": [
+      "동탄2신도시 에일린의뜰",
+      "동탄2 에일린의뜰"
+    ],
+    "missingTowers": [],
+    "heightFixes": [
+      {
+        "id": 1331,
+        "dong": "1601동",
+        "fromFloors": 7,
+        "toFloors": 14,
+        "reason": "위성(09_aileen_jungheung.jpg) 최상단 실제 주동으로 고층 그림자 확인 (현재 7F 오분류 → 14F)."
+      }
+    ],
+    "correctedColors": {
+      "baseWallHex": "#e7e9ec",
+      "secondaryWallHex": "#5a7ea2",
+      "darkAccentHex": "#335478",
+      "highlightStripeHex": "#4b7198",
+      "podiumHex": "#6e7884",
+      "roofTrimHex": "#335478"
+    },
+    "patternChanges": {
+      "facadePattern": "vertical_ribbon",
+      "subVariant": 1
+    },
+    "changePoints": [
+      "[높이 오류 수정] id=1331(1601동) 7F → 14F 복원",
+      "쿨 스틸-블루 수직 밴드(#4d647c→#335478) 채도 강화"
+    ]
+  },
+  {
+    "index": 35,
+    "blockCode": "A35",
+    "complexName": "동탄역중흥S클래스아파트",
+    "matchKeys": [
+      "동탄역중흥S클래스아파트",
+      "동탄역 중흥S클래스"
+    ],
+    "missingTowers": [],
+    "heightFixes": [
+      {
+        "id": 1282,
+        "fromFloors": 7,
+        "toFloors": 12,
+        "reason": "위성(09_aileen_jungheung.jpg) 하단 남동측 주동(12~15F 그림자 확인, 현재 7F 오분류)."
+      },
+      {
+        "id": 1291,
+        "fromFloors": 7,
+        "toFloors": 12,
+        "reason": "위성 하단 남측 중앙 주동(12~15F 그림자 확인, 현재 7F 오분류)."
+      },
+      {
+        "id": 1293,
+        "fromFloors": 7,
+        "toFloors": 12,
+        "reason": "위성 하단 남서측 주동(12~15F 그림자 확인, 현재 7F 오분류)."
+      }
+    ],
+    "correctedColors": {
+      "baseWallHex": "#d2cdc4",
+      "secondaryWallHex": "#807970",
+      "darkAccentHex": "#4c4742",
+      "highlightStripeHex": "#9a8268",
+      "podiumHex": "#756050",
+      "roofTrimHex": "#4c4742"
+    },
+    "patternChanges": {
+      "facadePattern": "gallery",
+      "subVariant": 0
+    },
+    "changePoints": [
+      "[높이 오류 수정] 남측 3개 주동(id=1282/1291/1293) 7F → 12F 복원",
+      "웜 스톤-그레이+다크 차콜브라운 및 브라운 기단부 대비 강화"
+    ]
+  }
+]

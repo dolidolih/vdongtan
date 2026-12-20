@@ -1,0 +1,2946 @@
+{
+  "count": 100,
+  "description": "Round 13 Street View audit of overly dark / pitch-black apartments with realistic Korean daylight sRGB hex lifts.",
+  "complexes": [
+    {
+      "blockCode": "C28",
+      "complexName": "힐스테이트동탄역센트릭",
+      "matchKeys": [
+        "힐스테이트동탄역센트릭",
+        "힐스테이트 동탄역 센트릭",
+        "동탄역센트릭"
+      ],
+      "phase": "C",
+      "isReallyDark": false,
+      "verdict": "REAL_WORLD_MUCH_BRIGHTER",
+      "reason": "Sep 2026 Roadview (C020): 103동 is light silver-white (#d2d6da) and 102동 is medium warm-graphite (#6e737b) with bright white balconies — NOT pitch-black #464a52!",
+      "previousColors": {
+        "baseWallHex": "#464a52",
+        "secondaryWallHex": "#eceff2",
+        "darkAccentHex": "#282c32",
+        "podiumHex": "#c8beaa",
+        "roofTrimHex": "#282c32",
+        "curtainWallLook": 0.64
+      },
+      "correctedColors": {
+        "baseWallHex": "#d2d6da",
+        "secondaryWallHex": "#6e737b",
+        "darkAccentHex": "#50565f",
+        "highlightStripeHex": "#eceff2",
+        "podiumHex": "#c8beaa",
+        "roofTrimHex": "#585f68",
+        "windowTintHex": "#627c96"
+      },
+      "curtainWallLook": 0.42
+    },
+    {
+      "blockCode": "C15",
+      "complexName": "반도유보라아이비파크4.0",
+      "matchKeys": [
+        "반도유보라아이비파크4.0",
+        "반도유보라4.0",
+        "반도 유보라 아이비파크 4.0"
+      ],
+      "phase": "C",
+      "isReallyDark": false,
+      "verdict": "REAL_WORLD_MUCH_BRIGHTER",
+      "reason": "Sep 2026 Roadview (C014): 1503동 & flanking towers are predominantly BRIGHT OFF-WHITE/COOL LIGHT-GREY (#dde1e5) and warm sandstone-terracotta (#ba886e) — NOT a dark #4d5560 tower!",
+      "previousColors": {
+        "baseWallHex": "#4d5560",
+        "secondaryWallHex": "#a86646",
+        "darkAccentHex": "#363c44",
+        "podiumHex": "#8a6858",
+        "roofTrimHex": "#363c44",
+        "curtainWallLook": 0.44
+      },
+      "correctedColors": {
+        "baseWallHex": "#dde1e5",
+        "secondaryWallHex": "#747e8a",
+        "darkAccentHex": "#56606c",
+        "highlightStripeHex": "#ba886e",
+        "podiumHex": "#a38370",
+        "roofTrimHex": "#5c6570",
+        "windowTintHex": "#627c96"
+      },
+      "curtainWallLook": 0.36
+    },
+    {
+      "blockCode": "C17",
+      "complexName": "동탄린스트라우스더레이크",
+      "matchKeys": [
+        "동탄린스트라우스더레이크",
+        "동탄 린스트라우스 더레이크",
+        "린스트라우스더레이크"
+      ],
+      "phase": "C",
+      "isReallyDark": false,
+      "verdict": "REAL_WORLD_MUCH_BRIGHTER",
+      "reason": "Sep 2026 Roadview (C017): concrete facades read as MEDIUM-LIGHT cool grey (#969ca4) with warm light-terracotta (#c4846c) upper wings — NOT pitch-black #525860/#32373e!",
+      "previousColors": {
+        "baseWallHex": "#525860",
+        "secondaryWallHex": "#be7254",
+        "darkAccentHex": "#32373e",
+        "podiumHex": "#aa6a52",
+        "roofTrimHex": "#343940",
+        "curtainWallLook": 0.5
+      },
+      "correctedColors": {
+        "baseWallHex": "#a8aeb6",
+        "secondaryWallHex": "#c4846c",
+        "darkAccentHex": "#626872",
+        "highlightStripeHex": "#d6b89e",
+        "podiumHex": "#b07860",
+        "roofTrimHex": "#5c626c",
+        "windowTintHex": "#627c96"
+      },
+      "curtainWallLook": 0.38
+    },
+    {
+      "blockCode": "C8",
+      "complexName": "반도 유보라 아이비파크 8차",
+      "matchKeys": [
+        "반도 유보라 아이비파크 8차",
+        "반도유보라아이비파크8차",
+        "반도유보라8차"
+      ],
+      "phase": "C",
+      "isReallyDark": false,
+      "verdict": "REAL_WORLD_BRIGHTER",
+      "reason": "Sep 2026 Roadview (C010): towers are bright cool white (#d8dce0) with medium slate-grey (#646e78) ribs — NOT #3e4650/#30363e!",
+      "previousColors": {
+        "baseWallHex": "#cfd4da",
+        "secondaryWallHex": "#3e4650",
+        "darkAccentHex": "#30363e",
+        "podiumHex": "#96543e",
+        "roofTrimHex": "#383e46",
+        "curtainWallLook": 0.44
+      },
+      "correctedColors": {
+        "baseWallHex": "#dbe0e5",
+        "secondaryWallHex": "#646e78",
+        "darkAccentHex": "#4f5864",
+        "highlightStripeHex": "#8a94a0",
+        "podiumHex": "#a2624a",
+        "roofTrimHex": "#545e6a",
+        "windowTintHex": "#627c96"
+      },
+      "curtainWallLook": 0.34
+    },
+    {
+      "blockCode": "A72",
+      "complexName": "동탄더레이크팰리스아파트",
+      "matchKeys": [
+        "동탄더레이크팰리스아파트",
+        "더레이크시티부영3단지",
+        "동탄더레이크팰리스"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "REAL_WORLD_BRIGHTER_ACCENTS",
+      "reason": "Sep 2026 Roadview (A073): white grid with medium-dark slate-charcoal (#4d5560) inset bays — NOT jet-black #2b323b/#1f252d!",
+      "previousColors": {
+        "baseWallHex": "#e5e8ec",
+        "secondaryWallHex": "#2b323b",
+        "darkAccentHex": "#1f252d",
+        "podiumHex": "#b8bec6",
+        "roofTrimHex": "#222830",
+        "curtainWallLook": 0.28
+      },
+      "correctedColors": {
+        "baseWallHex": "#e6e9ec",
+        "secondaryWallHex": "#525b66",
+        "darkAccentHex": "#434b55",
+        "highlightStripeHex": "#78828e",
+        "podiumHex": "#b8bec6",
+        "roofTrimHex": "#4a525c",
+        "windowTintHex": "#627c96"
+      },
+      "curtainWallLook": 0.28
+    },
+    {
+      "blockCode": "A106",
+      "complexName": "아테라파밀리에아파트",
+      "matchKeys": [
+        "아테라파밀리에아파트",
+        "아테라파밀리에",
+        "동탄 아테라 파밀리에"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "REAL_WORLD_BRIGHTER_ACCENTS",
+      "reason": "Sep 2026 Roadview (A106): bright silver-white (#e4e7ea) + medium cool slate-grey (#666e78) piers — NOT jet-black #2a3038/#1a1f24!",
+      "previousColors": {
+        "baseWallHex": "#f0f2f4",
+        "secondaryWallHex": "#2a3038",
+        "darkAccentHex": "#1a1f24",
+        "podiumHex": "#34383d",
+        "roofTrimHex": "#1f242a",
+        "curtainWallLook": 0.42
+      },
+      "correctedColors": {
+        "baseWallHex": "#e8ebee",
+        "secondaryWallHex": "#666e78",
+        "darkAccentHex": "#4c545e",
+        "highlightStripeHex": "#86909c",
+        "podiumHex": "#5d646e",
+        "roofTrimHex": "#4c545e",
+        "windowTintHex": "#627c96"
+      },
+      "curtainWallLook": 0.42
+    },
+    {
+      "blockCode": "A107",
+      "complexName": "숨마데시앙아파트",
+      "matchKeys": [
+        "숨마데시앙아파트",
+        "동탄숨마데시앙",
+        "숨마데시앙"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "REAL_WORLD_BRIGHTER_ACCENTS",
+      "reason": "Sep 2026 Roadview (A107): crisp bright white with medium slate-charcoal (#5a626c) trim — NOT jet-black #2b3138/#1d2228!",
+      "previousColors": {
+        "baseWallHex": "#f2f4f6",
+        "secondaryWallHex": "#2b3138",
+        "darkAccentHex": "#1d2228",
+        "podiumHex": "#2b2f35",
+        "roofTrimHex": "#1d2228",
+        "curtainWallLook": 0.4
+      },
+      "correctedColors": {
+        "baseWallHex": "#eaecef",
+        "secondaryWallHex": "#626a74",
+        "darkAccentHex": "#4a525c",
+        "highlightStripeHex": "#848e9a",
+        "podiumHex": "#586068",
+        "roofTrimHex": "#4c545e",
+        "windowTintHex": "#627c96"
+      },
+      "curtainWallLook": 0.4
+    },
+    {
+      "blockCode": "C?",
+      "complexName": "동탄헤미쉬오피스텔",
+      "matchKeys": [
+        "동탄헤미쉬오피스텔",
+        "동탄헤미쉬"
+      ],
+      "phase": "C",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#c8c4bc",
+        "secondaryWallHex": "#827e76",
+        "darkAccentHex": "#2e3238",
+        "podiumHex": "#2e3238",
+        "roofTrimHex": "#383c42",
+        "curtainWallLook": 0.36
+      },
+      "correctedColors": {
+        "baseWallHex": "#c8c4bc",
+        "secondaryWallHex": "#827e76",
+        "darkAccentHex": "#505459",
+        "podiumHex": "#55595e",
+        "roofTrimHex": "#52565c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.36
+    },
+    {
+      "blockCode": "A15",
+      "complexName": "시범우남퍼스트빌",
+      "matchKeys": [
+        "시범우남퍼스트빌",
+        "동탄 시범우남퍼스트빌"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#d4c4aa",
+        "secondaryWallHex": "#9a8264",
+        "darkAccentHex": "#4e4134",
+        "podiumHex": "#6b5b49",
+        "roofTrimHex": "#4e4134",
+        "curtainWallLook": 0.28
+      },
+      "correctedColors": {
+        "baseWallHex": "#d4c4aa",
+        "secondaryWallHex": "#9a8264",
+        "darkAccentHex": "#5c5248",
+        "podiumHex": "#6b5b49",
+        "roofTrimHex": "#5f544a",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.28
+    },
+    {
+      "blockCode": "C?",
+      "complexName": "동탄아피체오피스텔",
+      "matchKeys": [
+        "동탄아피체오피스텔",
+        "동탄아피체"
+      ],
+      "phase": "C",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#cdc5b8",
+        "secondaryWallHex": "#8a8076",
+        "darkAccentHex": "#2e3238",
+        "podiumHex": "#2e3238",
+        "roofTrimHex": "#3e4248",
+        "curtainWallLook": 0.36
+      },
+      "correctedColors": {
+        "baseWallHex": "#cdc5b8",
+        "secondaryWallHex": "#8a8076",
+        "darkAccentHex": "#505459",
+        "podiumHex": "#55595e",
+        "roofTrimHex": "#53565c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.36
+    },
+    {
+      "blockCode": "C4",
+      "complexName": "동원로얄듀크포레4차",
+      "matchKeys": [
+        "동원로얄듀크포레4차",
+        "동탄역 동원로얄듀크포레4차",
+        "동원로얄듀크4차"
+      ],
+      "phase": "C",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#d8d0c0",
+        "secondaryWallHex": "#b87470",
+        "darkAccentHex": "#4a3730",
+        "podiumHex": "#c8bebe",
+        "roofTrimHex": "#4e4c4a",
+        "curtainWallLook": 0.32
+      },
+      "correctedColors": {
+        "baseWallHex": "#d8d0c0",
+        "secondaryWallHex": "#b87470",
+        "darkAccentHex": "#5f514c",
+        "podiumHex": "#c8bebe",
+        "roofTrimHex": "#585655",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.32
+    },
+    {
+      "blockCode": "C?",
+      "complexName": "유퍼스트오피스텔",
+      "matchKeys": [
+        "유퍼스트오피스텔",
+        "유퍼스트"
+      ],
+      "phase": "C",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#cfd4da",
+        "secondaryWallHex": "#7a808a",
+        "darkAccentHex": "#2c3036",
+        "podiumHex": "#2c3036",
+        "roofTrimHex": "#383c42",
+        "curtainWallLook": 0.38
+      },
+      "correctedColors": {
+        "baseWallHex": "#cfd4da",
+        "secondaryWallHex": "#7a808a",
+        "darkAccentHex": "#4f5459",
+        "podiumHex": "#54585e",
+        "roofTrimHex": "#52565c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.38
+    },
+    {
+      "blockCode": "A101",
+      "complexName": "경남아너스빌",
+      "matchKeys": [
+        "경남아너스빌",
+        "동탄 경남아너스빌"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#cfd4da",
+        "secondaryWallHex": "#4b6b8d",
+        "darkAccentHex": "#343940",
+        "podiumHex": "#484d54",
+        "roofTrimHex": "#34495e",
+        "curtainWallLook": 0.22
+      },
+      "correctedColors": {
+        "baseWallHex": "#cfd4da",
+        "secondaryWallHex": "#4b6b8d",
+        "darkAccentHex": "#4f545a",
+        "podiumHex": "#555960",
+        "roofTrimHex": "#47596b",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.22
+    },
+    {
+      "blockCode": "C?",
+      "complexName": "여울시티II오피스텔",
+      "matchKeys": [
+        "여울시티II오피스텔",
+        "여울시티2"
+      ],
+      "phase": "C",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#d2d6dc",
+        "secondaryWallHex": "#828890",
+        "darkAccentHex": "#2c3036",
+        "podiumHex": "#2c3036",
+        "roofTrimHex": "#3c4046",
+        "curtainWallLook": 0.36
+      },
+      "correctedColors": {
+        "baseWallHex": "#d2d6dc",
+        "secondaryWallHex": "#828890",
+        "darkAccentHex": "#4f5459",
+        "podiumHex": "#54585e",
+        "roofTrimHex": "#52565c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.36
+    },
+    {
+      "blockCode": "A11-2",
+      "complexName": "금성백조예미지",
+      "matchKeys": [
+        "금성백조예미지",
+        "동탄 금성백조예미지"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#d2d6dc",
+        "secondaryWallHex": "#697585",
+        "darkAccentHex": "#2e3745",
+        "podiumHex": "#5e6570",
+        "roofTrimHex": "#2e3745",
+        "curtainWallLook": 0.3
+      },
+      "correctedColors": {
+        "baseWallHex": "#d2d6dc",
+        "secondaryWallHex": "#697585",
+        "darkAccentHex": "#4c5460",
+        "podiumHex": "#5e6570",
+        "roofTrimHex": "#4f5762",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.3
+    },
+    {
+      "blockCode": "A36",
+      "complexName": "동탄역더샵센트럴시티2차",
+      "matchKeys": [
+        "동탄역더샵센트럴시티2차",
+        "동탄역 더샵 센트럴시티 2차"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#d4d8dc",
+        "secondaryWallHex": "#2c4956",
+        "darkAccentHex": "#243540",
+        "podiumHex": "#585c62",
+        "roofTrimHex": "#32414c",
+        "curtainWallLook": 0.36
+      },
+      "correctedColors": {
+        "baseWallHex": "#d4d8dc",
+        "secondaryWallHex": "#4c646f",
+        "darkAccentHex": "#47555f",
+        "podiumHex": "#585c62",
+        "roofTrimHex": "#4b5862",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.36
+    },
+    {
+      "blockCode": "C?",
+      "complexName": "동탄역스타디움블루오피스텔",
+      "matchKeys": [
+        "동탄역스타디움블루오피스텔",
+        "스타디움블루"
+      ],
+      "phase": "C",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#dad8d4",
+        "secondaryWallHex": "#868480",
+        "darkAccentHex": "#2c3036",
+        "podiumHex": "#2c3036",
+        "roofTrimHex": "#3c4046",
+        "curtainWallLook": 0.36
+      },
+      "correctedColors": {
+        "baseWallHex": "#dad8d4",
+        "secondaryWallHex": "#868480",
+        "darkAccentHex": "#4f5459",
+        "podiumHex": "#54585e",
+        "roofTrimHex": "#52565c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.36
+    },
+    {
+      "blockCode": "A31",
+      "complexName": "청계숲사랑으로부영",
+      "matchKeys": [
+        "청계숲사랑으로부영",
+        "청계숲 사랑으로부영"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#dad9d3",
+        "secondaryWallHex": "#7a736a",
+        "darkAccentHex": "#3e3935",
+        "podiumHex": "#6a645e",
+        "roofTrimHex": "#3e3935",
+        "curtainWallLook": 0.14
+      },
+      "correctedColors": {
+        "baseWallHex": "#dad9d3",
+        "secondaryWallHex": "#7a736a",
+        "darkAccentHex": "#565350",
+        "podiumHex": "#6a645e",
+        "roofTrimHex": "#585553",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.14
+    },
+    {
+      "blockCode": "C9",
+      "complexName": "동탄역파라곤아파트",
+      "matchKeys": [
+        "동탄역파라곤아파트",
+        "동탄역 파라곤",
+        "파라곤"
+      ],
+      "phase": "C",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#d6dade",
+        "secondaryWallHex": "#628ca0",
+        "darkAccentHex": "#42464c",
+        "podiumHex": "#4f535a",
+        "roofTrimHex": "#42464c",
+        "curtainWallLook": 0.4
+      },
+      "correctedColors": {
+        "baseWallHex": "#d6dade",
+        "secondaryWallHex": "#628ca0",
+        "darkAccentHex": "#50545a",
+        "podiumHex": "#565960",
+        "roofTrimHex": "#53575c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.38
+    },
+    {
+      "blockCode": "C1",
+      "complexName": "동탄역삼정그린코아더베스트",
+      "matchKeys": [
+        "동탄역삼정그린코아더베스트",
+        "삼정그린코아더베스트"
+      ],
+      "phase": "C",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#d8dadc",
+        "secondaryWallHex": "#6b5044",
+        "darkAccentHex": "#3e4248",
+        "podiumHex": "#6e7278",
+        "roofTrimHex": "#42464c",
+        "curtainWallLook": 0.44
+      },
+      "correctedColors": {
+        "baseWallHex": "#d8dadc",
+        "secondaryWallHex": "#745c52",
+        "darkAccentHex": "#50545a",
+        "podiumHex": "#6e7278",
+        "roofTrimHex": "#53575c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.38
+    },
+    {
+      "blockCode": "B9",
+      "complexName": "동탄역남해오네뜨더테라스",
+      "matchKeys": [
+        "동탄역남해오네뜨더테라스",
+        "동탄역 남해오네뜨 더테라스",
+        "남해오네뜨더테라스"
+      ],
+      "phase": "B",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e2dacf",
+        "secondaryWallHex": "#9f6a50",
+        "darkAccentHex": "#4a4644",
+        "podiumHex": "#8a624e",
+        "roofTrimHex": "#3c3f44",
+        "curtainWallLook": 0.2
+      },
+      "correctedColors": {
+        "baseWallHex": "#e2dacf",
+        "secondaryWallHex": "#9f6a50",
+        "darkAccentHex": "#565352",
+        "podiumHex": "#8a624e",
+        "roofTrimHex": "#53565b",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.2
+    },
+    {
+      "blockCode": "C?",
+      "complexName": "여울시티오피스텔",
+      "matchKeys": [
+        "여울시티오피스텔",
+        "여울시티"
+      ],
+      "phase": "C",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#d8dce0",
+        "secondaryWallHex": "#8a9098",
+        "darkAccentHex": "#2e3238",
+        "podiumHex": "#2e3238",
+        "roofTrimHex": "#3e4248",
+        "curtainWallLook": 0.36
+      },
+      "correctedColors": {
+        "baseWallHex": "#d8dce0",
+        "secondaryWallHex": "#8a9098",
+        "darkAccentHex": "#505459",
+        "podiumHex": "#55595e",
+        "roofTrimHex": "#53565c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.36
+    },
+    {
+      "blockCode": "C?",
+      "complexName": "동탄역현대위버포레",
+      "matchKeys": [
+        "동탄역현대위버포레",
+        "현대위버포레"
+      ],
+      "phase": "C",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#d8dce0",
+        "secondaryWallHex": "#848a92",
+        "darkAccentHex": "#2e3238",
+        "podiumHex": "#2e3238",
+        "roofTrimHex": "#3e4248",
+        "curtainWallLook": 0.36
+      },
+      "correctedColors": {
+        "baseWallHex": "#d8dce0",
+        "secondaryWallHex": "#848a92",
+        "darkAccentHex": "#505459",
+        "podiumHex": "#55595e",
+        "roofTrimHex": "#53565c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.36
+    },
+    {
+      "blockCode": "A49",
+      "complexName": "호반5차",
+      "matchKeys": [
+        "호반5차",
+        "호반베르디움5차",
+        "동탄2 호반베르디움 5차"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#d8dce0",
+        "secondaryWallHex": "#5e646c",
+        "darkAccentHex": "#3c424b",
+        "podiumHex": "#7a7875",
+        "roofTrimHex": "#424852",
+        "curtainWallLook": 0.3
+      },
+      "correctedColors": {
+        "baseWallHex": "#d8dce0",
+        "secondaryWallHex": "#5e646c",
+        "darkAccentHex": "#4f545c",
+        "podiumHex": "#7a7875",
+        "roofTrimHex": "#515760",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.3
+    },
+    {
+      "blockCode": "A50",
+      "complexName": "LH22단지아파트",
+      "matchKeys": [
+        "LH22단지아파트",
+        "동탄2 LH22단지"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#d8dce0",
+        "secondaryWallHex": "#c95d32",
+        "darkAccentHex": "#42464c",
+        "podiumHex": "#4a4e54",
+        "roofTrimHex": "#464a50",
+        "curtainWallLook": 0.14
+      },
+      "correctedColors": {
+        "baseWallHex": "#d8dce0",
+        "secondaryWallHex": "#c95d32",
+        "darkAccentHex": "#50545a",
+        "podiumHex": "#56595f",
+        "roofTrimHex": "#53575c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.14
+    },
+    {
+      "blockCode": "A33",
+      "complexName": "대원칸타빌포레지움",
+      "matchKeys": [
+        "대원칸타빌포레지움",
+        "대원칸타빌 포레지움"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e3ded4",
+        "secondaryWallHex": "#b06544",
+        "darkAccentHex": "#4b403b",
+        "podiumHex": "#7b6e64",
+        "roofTrimHex": "#4b403b",
+        "curtainWallLook": 0.2
+      },
+      "correctedColors": {
+        "baseWallHex": "#e3ded4",
+        "secondaryWallHex": "#b06544",
+        "darkAccentHex": "#5b524e",
+        "podiumHex": "#7b6e64",
+        "roofTrimHex": "#5d5451",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.2
+    },
+    {
+      "blockCode": "Townhouse-3",
+      "complexName": "화성동탄파라곤타운하우스",
+      "matchKeys": [
+        "화성동탄파라곤타운하우스"
+      ],
+      "phase": "S5",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e4dfd5",
+        "secondaryWallHex": "#7e6858",
+        "darkAccentHex": "#3e4248",
+        "podiumHex": "#6a5f58",
+        "roofTrimHex": "#363a40",
+        "curtainWallLook": 0.0
+      },
+      "correctedColors": {
+        "baseWallHex": "#e4dfd5",
+        "secondaryWallHex": "#7e6858",
+        "darkAccentHex": "#50545a",
+        "podiumHex": "#6a5f58",
+        "roofTrimHex": "#52565c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.0
+    },
+    {
+      "blockCode": "A32",
+      "complexName": "반도 유보라 아이비파크 6차",
+      "matchKeys": [
+        "반도 유보라 아이비파크 6차",
+        "반도유보라아이비파크6차",
+        "반도유보라6차"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#dbe0e6",
+        "secondaryWallHex": "#5f6e84",
+        "darkAccentHex": "#303b4d",
+        "podiumHex": "#5d6572",
+        "roofTrimHex": "#303b4d",
+        "curtainWallLook": 0.28
+      },
+      "correctedColors": {
+        "baseWallHex": "#dbe0e6",
+        "secondaryWallHex": "#5f6e84",
+        "darkAccentHex": "#4b5464",
+        "podiumHex": "#5d6572",
+        "roofTrimHex": "#4d5766",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.28
+    },
+    {
+      "blockCode": "A95",
+      "complexName": "동탄2롯데캐슬",
+      "matchKeys": [
+        "동탄2롯데캐슬",
+        "동탄2 롯데캐슬"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e6dfd0",
+        "secondaryWallHex": "#8c7660",
+        "darkAccentHex": "#4f4236",
+        "podiumHex": "#726456",
+        "roofTrimHex": "#4f4236",
+        "curtainWallLook": 0.28
+      },
+      "correctedColors": {
+        "baseWallHex": "#e6dfd0",
+        "secondaryWallHex": "#8c7660",
+        "darkAccentHex": "#5c5248",
+        "podiumHex": "#726456",
+        "roofTrimHex": "#5f544b",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.28
+    },
+    {
+      "blockCode": "C?(CBD)",
+      "complexName": "동탄역루센채",
+      "matchKeys": [
+        "동탄역루센채"
+      ],
+      "phase": "S4",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#dce0e4",
+        "secondaryWallHex": "#68727e",
+        "darkAccentHex": "#323842",
+        "podiumHex": "#32363d",
+        "roofTrimHex": "#323842",
+        "curtainWallLook": 0.52
+      },
+      "correctedColors": {
+        "baseWallHex": "#dce0e4",
+        "secondaryWallHex": "#68727e",
+        "darkAccentHex": "#4e545d",
+        "podiumHex": "#55595f",
+        "roofTrimHex": "#51565f",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.38
+    },
+    {
+      "blockCode": "Townhouse",
+      "complexName": "인헤리티지",
+      "matchKeys": [
+        "인헤리티지",
+        "동탄 인헤리티지"
+      ],
+      "phase": "B",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e5e0d6",
+        "secondaryWallHex": "#8e6854",
+        "darkAccentHex": "#3f444a",
+        "podiumHex": "#7c6052",
+        "roofTrimHex": "#393e44",
+        "curtainWallLook": 0.22
+      },
+      "correctedColors": {
+        "baseWallHex": "#e5e0d6",
+        "secondaryWallHex": "#8e6854",
+        "darkAccentHex": "#4f545a",
+        "podiumHex": "#7c6052",
+        "roofTrimHex": "#52575c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.22
+    },
+    {
+      "blockCode": "A21",
+      "complexName": "동탄역한화꿈에그린프레스티지",
+      "matchKeys": [
+        "동탄역한화꿈에그린프레스티지",
+        "시범한화꿈에그린",
+        "동탄역 시범한화꿈에그린"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e6e1d9",
+        "secondaryWallHex": "#8a8076",
+        "darkAccentHex": "#3f434a",
+        "podiumHex": "#726a60",
+        "roofTrimHex": "#3f434a",
+        "curtainWallLook": 0.28
+      },
+      "correctedColors": {
+        "baseWallHex": "#e6e1d9",
+        "secondaryWallHex": "#8a8076",
+        "darkAccentHex": "#50545a",
+        "podiumHex": "#726a60",
+        "roofTrimHex": "#53565d",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.28
+    },
+    {
+      "blockCode": "C?",
+      "complexName": "어반스톤오피스텔",
+      "matchKeys": [
+        "어반스톤오피스텔",
+        "어반스톤"
+      ],
+      "phase": "C",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#dfe2e6",
+        "secondaryWallHex": "#526a88",
+        "darkAccentHex": "#32445c",
+        "podiumHex": "#383e46",
+        "roofTrimHex": "#32445c",
+        "curtainWallLook": 0.68
+      },
+      "correctedColors": {
+        "baseWallHex": "#dfe2e6",
+        "secondaryWallHex": "#526a88",
+        "darkAccentHex": "#46566a",
+        "podiumHex": "#545960",
+        "roofTrimHex": "#49586c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.46
+    },
+    {
+      "blockCode": "C?",
+      "complexName": "동탄역CH리베로",
+      "matchKeys": [
+        "동탄역CH리베로",
+        "CH리베로"
+      ],
+      "phase": "C",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#dfe2e6",
+        "secondaryWallHex": "#4e6d94",
+        "darkAccentHex": "#384e6c",
+        "podiumHex": "#2e333a",
+        "roofTrimHex": "#384e6c",
+        "curtainWallLook": 0.8
+      },
+      "correctedColors": {
+        "baseWallHex": "#dfe2e6",
+        "secondaryWallHex": "#4e6d94",
+        "darkAccentHex": "#435671",
+        "podiumHex": "#54595f",
+        "roofTrimHex": "#455973",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.46
+    },
+    {
+      "blockCode": "A57-1",
+      "complexName": "동탄2신동포레경기행복주택",
+      "matchKeys": [
+        "동탄2신동포레경기행복주택",
+        "신동포레경기행복주택"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#dfe4e6",
+        "secondaryWallHex": "#44626c",
+        "darkAccentHex": "#2c343a",
+        "podiumHex": "#3c444a",
+        "roofTrimHex": "#3a4e56",
+        "curtainWallLook": 0.16
+      },
+      "correctedColors": {
+        "baseWallHex": "#dfe4e6",
+        "secondaryWallHex": "#4a666f",
+        "darkAccentHex": "#4d545a",
+        "podiumHex": "#535a5f",
+        "roofTrimHex": "#485961",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.16
+    },
+    {
+      "blockCode": "B8",
+      "complexName": "힐스테이트동탄더테라스",
+      "matchKeys": [
+        "힐스테이트동탄더테라스",
+        "힐스테이트 동탄 더테라스"
+      ],
+      "phase": "B",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#dfe4e8",
+        "secondaryWallHex": "#555b62",
+        "darkAccentHex": "#3f444b",
+        "podiumHex": "#6e574c",
+        "roofTrimHex": "#3a3e44",
+        "curtainWallLook": 0.24
+      },
+      "correctedColors": {
+        "baseWallHex": "#dfe4e8",
+        "secondaryWallHex": "#5c6168",
+        "darkAccentHex": "#4f545b",
+        "podiumHex": "#6e574c",
+        "roofTrimHex": "#52565c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.24
+    },
+    {
+      "blockCode": "A67",
+      "complexName": "동탄더샾레이크에듀타운",
+      "matchKeys": [
+        "동탄더샾레이크에듀타운",
+        "동탄더샵레이크에듀타운",
+        "동탄 더샵 레이크에듀타운"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e0e4e6",
+        "secondaryWallHex": "#d65432",
+        "darkAccentHex": "#2f353d",
+        "podiumHex": "#66625c",
+        "roofTrimHex": "#333942",
+        "curtainWallLook": 0.28
+      },
+      "correctedColors": {
+        "baseWallHex": "#e0e4e6",
+        "secondaryWallHex": "#d65432",
+        "darkAccentHex": "#4e545b",
+        "podiumHex": "#66625c",
+        "roofTrimHex": "#51565e",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.28
+    },
+    {
+      "blockCode": "A37",
+      "complexName": "반도 유보라 아이비파크 5차",
+      "matchKeys": [
+        "반도 유보라 아이비파크 5차",
+        "반도유보라아이비파크5차",
+        "반도유보라5차"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e0e4e8",
+        "secondaryWallHex": "#364b5c",
+        "darkAccentHex": "#2c3540",
+        "podiumHex": "#5a5d60",
+        "roofTrimHex": "#36424e",
+        "curtainWallLook": 0.24
+      },
+      "correctedColors": {
+        "baseWallHex": "#e0e4e8",
+        "secondaryWallHex": "#516371",
+        "darkAccentHex": "#4c545e",
+        "podiumHex": "#5a5d60",
+        "roofTrimHex": "#4d5762",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.24
+    },
+    {
+      "blockCode": "A46",
+      "complexName": "금강4차",
+      "matchKeys": [
+        "금강4차",
+        "금강펜테리움4차",
+        "금강펜테리움센트럴파크4차"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e2e4e5",
+        "secondaryWallHex": "#2f5558",
+        "darkAccentHex": "#3e4446",
+        "podiumHex": "#757372",
+        "roofTrimHex": "#364648",
+        "curtainWallLook": 0.18
+      },
+      "correctedColors": {
+        "baseWallHex": "#e2e4e5",
+        "secondaryWallHex": "#46676a",
+        "darkAccentHex": "#4f5557",
+        "podiumHex": "#757372",
+        "roofTrimHex": "#4b595b",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.18
+    },
+    {
+      "blockCode": "A45",
+      "complexName": "동탄e편한세상",
+      "matchKeys": [
+        "동탄e편한세상",
+        "e편한세상 동탄"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e2e4e6",
+        "secondaryWallHex": "#80868d",
+        "darkAccentHex": "#3e444b",
+        "podiumHex": "#6a6662",
+        "roofTrimHex": "#464c52",
+        "curtainWallLook": 0.22
+      },
+      "correctedColors": {
+        "baseWallHex": "#e2e4e6",
+        "secondaryWallHex": "#80868d",
+        "darkAccentHex": "#4f545b",
+        "podiumHex": "#6a6662",
+        "roofTrimHex": "#52575d",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.22
+    },
+    {
+      "blockCode": "B4",
+      "complexName": "동탄역플라쎄더테라스",
+      "matchKeys": [
+        "동탄역플라쎄더테라스",
+        "동탄역 플라쎄 더테라스",
+        "플라쎄더테라스"
+      ],
+      "phase": "B",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#dfe5e8",
+        "secondaryWallHex": "#68625e",
+        "darkAccentHex": "#383d42",
+        "podiumHex": "#383d42",
+        "roofTrimHex": "#4c5258",
+        "curtainWallLook": 0.26
+      },
+      "correctedColors": {
+        "baseWallHex": "#dfe5e8",
+        "secondaryWallHex": "#68625e",
+        "darkAccentHex": "#4f5459",
+        "podiumHex": "#54595e",
+        "roofTrimHex": "#52575d",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.26
+    },
+    {
+      "blockCode": "Townhouse",
+      "complexName": "동탄에코릿지타운하우스",
+      "matchKeys": [
+        "동탄에코릿지타운하우스",
+        "동탄 에코릿지 타운하우스",
+        "에코릿지타운하우스"
+      ],
+      "phase": "B",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e6e4de",
+        "secondaryWallHex": "#9e8266",
+        "darkAccentHex": "#3c4148",
+        "podiumHex": "#7e7268",
+        "roofTrimHex": "#363b42",
+        "curtainWallLook": 0.22
+      },
+      "correctedColors": {
+        "baseWallHex": "#e6e4de",
+        "secondaryWallHex": "#9e8266",
+        "darkAccentHex": "#4f545a",
+        "podiumHex": "#7e7268",
+        "roofTrimHex": "#52565d",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.22
+    },
+    {
+      "blockCode": "A1",
+      "complexName": "파크푸르지오",
+      "matchKeys": [
+        "파크푸르지오",
+        "동탄파크푸르지오"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e1e5e7",
+        "secondaryWallHex": "#b0b7bc",
+        "darkAccentHex": "#1a4d4c",
+        "podiumHex": "#9a908a",
+        "roofTrimHex": "#275856",
+        "curtainWallLook": 0.25
+      },
+      "correctedColors": {
+        "baseWallHex": "#e1e5e7",
+        "secondaryWallHex": "#b0b7bc",
+        "darkAccentHex": "#315c5c",
+        "podiumHex": "#9a908a",
+        "roofTrimHex": "#345f5e",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.25
+    },
+    {
+      "blockCode": "A63",
+      "complexName": "동탄2센트럴써밋아파트",
+      "matchKeys": [
+        "동탄2센트럴써밋아파트",
+        "동탄2 센트럴써밋"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e2e5e8",
+        "secondaryWallHex": "#e5b03a",
+        "darkAccentHex": "#42464c",
+        "podiumHex": "#666a70",
+        "roofTrimHex": "#4a4e54",
+        "curtainWallLook": 0.22
+      },
+      "correctedColors": {
+        "baseWallHex": "#e2e5e8",
+        "secondaryWallHex": "#e5b03a",
+        "darkAccentHex": "#50545a",
+        "podiumHex": "#666a70",
+        "roofTrimHex": "#53575c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.22
+    },
+    {
+      "blockCode": "A1-LH",
+      "complexName": "LH1단지아파트",
+      "matchKeys": [
+        "LH1단지아파트",
+        "동탄2LH1단지"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e3e5e7",
+        "secondaryWallHex": "#6f7780",
+        "darkAccentHex": "#3e434a",
+        "podiumHex": "#61666e",
+        "roofTrimHex": "#474d54",
+        "curtainWallLook": 0.12
+      },
+      "correctedColors": {
+        "baseWallHex": "#e3e5e7",
+        "secondaryWallHex": "#6f7780",
+        "darkAccentHex": "#4f545b",
+        "podiumHex": "#61666e",
+        "roofTrimHex": "#51575e",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.12
+    },
+    {
+      "blockCode": "A18",
+      "complexName": "시범반도유보라 아이비파크",
+      "matchKeys": [
+        "시범반도유보라 아이비파크",
+        "시범반도유보라아이비파크",
+        "반도유보라아이비파크1.0"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e3e5e7",
+        "secondaryWallHex": "#a37b66",
+        "darkAccentHex": "#424850",
+        "podiumHex": "#504e4b",
+        "roofTrimHex": "#424850",
+        "curtainWallLook": 0.22
+      },
+      "correctedColors": {
+        "baseWallHex": "#e3e5e7",
+        "secondaryWallHex": "#a37b66",
+        "darkAccentHex": "#4f545c",
+        "podiumHex": "#5a5956",
+        "roofTrimHex": "#51575e",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.22
+    },
+    {
+      "blockCode": "A20",
+      "complexName": "시범대원칸타빌",
+      "matchKeys": [
+        "시범대원칸타빌",
+        "동탄 시범대원칸타빌"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e3e5e8",
+        "secondaryWallHex": "#747d88",
+        "darkAccentHex": "#3b434e",
+        "podiumHex": "#6c727a",
+        "roofTrimHex": "#3b434e",
+        "curtainWallLook": 0.2
+      },
+      "correctedColors": {
+        "baseWallHex": "#e3e5e8",
+        "secondaryWallHex": "#747d88",
+        "darkAccentHex": "#4d545e",
+        "podiumHex": "#6c727a",
+        "roofTrimHex": "#505761",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.2
+    },
+    {
+      "blockCode": "A95",
+      "complexName": "동탄행복마을 푸르지오",
+      "matchKeys": [
+        "동탄행복마을 푸르지오",
+        "행복마을푸르지오"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e4e6e2",
+        "secondaryWallHex": "#7c8482",
+        "darkAccentHex": "#244d47",
+        "podiumHex": "#6e6a66",
+        "roofTrimHex": "#244d47",
+        "curtainWallLook": 0.22
+      },
+      "correctedColors": {
+        "baseWallHex": "#e4e6e2",
+        "secondaryWallHex": "#7c8482",
+        "darkAccentHex": "#385b56",
+        "podiumHex": "#6e6a66",
+        "roofTrimHex": "#3b5d59",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.22
+    },
+    {
+      "blockCode": "A59",
+      "complexName": "동탄신도시 금강펜테리움6차 센트럴파크아파트",
+      "matchKeys": [
+        "동탄신도시 금강펜테리움6차 센트럴파크아파트",
+        "금강펜테리움6차"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e2e6ea",
+        "secondaryWallHex": "#1f4a7a",
+        "darkAccentHex": "#163558",
+        "podiumHex": "#727478",
+        "roofTrimHex": "#1d426b",
+        "curtainWallLook": 0.3
+      },
+      "correctedColors": {
+        "baseWallHex": "#e2e6ea",
+        "secondaryWallHex": "#42658c",
+        "darkAccentHex": "#3e5772",
+        "podiumHex": "#727478",
+        "roofTrimHex": "#3c5a7c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.3
+    },
+    {
+      "blockCode": "A73",
+      "complexName": "더레이크시티부영4차",
+      "matchKeys": [
+        "더레이크시티부영4차",
+        "더레이크시티부영4단지"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e2e6ea",
+        "secondaryWallHex": "#1c4d7e",
+        "darkAccentHex": "#13365c",
+        "podiumHex": "#626c78",
+        "roofTrimHex": "#163c66",
+        "curtainWallLook": 0.24
+      },
+      "correctedColors": {
+        "baseWallHex": "#e2e6ea",
+        "secondaryWallHex": "#3e668e",
+        "darkAccentHex": "#3b5775",
+        "podiumHex": "#626c78",
+        "roofTrimHex": "#3c5a7b",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.24
+    },
+    {
+      "blockCode": "A77",
+      "complexName": "동탄호수공원 경기행복주택",
+      "matchKeys": [
+        "동탄호수공원 경기행복주택",
+        "동탄호수공원경기행복주택"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e2e6ea",
+        "secondaryWallHex": "#6f8ea6",
+        "darkAccentHex": "#383b40",
+        "podiumHex": "#3d4045",
+        "roofTrimHex": "#464d56",
+        "curtainWallLook": 0.16
+      },
+      "correctedColors": {
+        "baseWallHex": "#e2e6ea",
+        "secondaryWallHex": "#6f8ea6",
+        "darkAccentHex": "#515458",
+        "podiumHex": "#56595d",
+        "roofTrimHex": "#51575f",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.16
+    },
+    {
+      "blockCode": "A58",
+      "complexName": "화성동탄2제일풍경채퍼스티어",
+      "matchKeys": [
+        "화성동탄2제일풍경채퍼스티어",
+        "제일풍경채퍼스티어",
+        "동탄2 제일풍경채 퍼스티어"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#eae6dc",
+        "secondaryWallHex": "#dd8832",
+        "darkAccentHex": "#3c3f44",
+        "podiumHex": "#686660",
+        "roofTrimHex": "#424448",
+        "curtainWallLook": 0.22
+      },
+      "correctedColors": {
+        "baseWallHex": "#eae6dc",
+        "secondaryWallHex": "#dd8832",
+        "darkAccentHex": "#515459",
+        "podiumHex": "#686660",
+        "roofTrimHex": "#54565a",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.22
+    },
+    {
+      "blockCode": "A90",
+      "complexName": "LH 동탄호수 하우스디",
+      "matchKeys": [
+        "LH 동탄호수 하우스디",
+        "동탄호수하우스디"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e4e7ea",
+        "secondaryWallHex": "#cf6850",
+        "darkAccentHex": "#3e444d",
+        "podiumHex": "#626870",
+        "roofTrimHex": "#3e444d",
+        "curtainWallLook": 0.18
+      },
+      "correctedColors": {
+        "baseWallHex": "#e4e7ea",
+        "secondaryWallHex": "#cf6850",
+        "darkAccentHex": "#4f545c",
+        "podiumHex": "#626870",
+        "roofTrimHex": "#51575f",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.18
+    },
+    {
+      "blockCode": "A8",
+      "complexName": "동탄파크자이",
+      "matchKeys": [
+        "동탄파크자이",
+        "동탄 파크자이"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e6e7e9",
+        "secondaryWallHex": "#a86242",
+        "darkAccentHex": "#3e4248",
+        "podiumHex": "#6c655e",
+        "roofTrimHex": "#3e4248",
+        "curtainWallLook": 0.22
+      },
+      "correctedColors": {
+        "baseWallHex": "#e6e7e9",
+        "secondaryWallHex": "#a86242",
+        "darkAccentHex": "#50545a",
+        "podiumHex": "#6c655e",
+        "roofTrimHex": "#53565c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.22
+    },
+    {
+      "blockCode": "C5",
+      "complexName": "반도 유보라 아이비파크 7차",
+      "matchKeys": [
+        "반도 유보라 아이비파크 7차",
+        "반도유보라아이비파크7차",
+        "반도유보라7차"
+      ],
+      "phase": "C",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e4e8ec",
+        "secondaryWallHex": "#4a525c",
+        "darkAccentHex": "#3a4048",
+        "podiumHex": "#d2a08c",
+        "roofTrimHex": "#3e444c",
+        "curtainWallLook": 0.46
+      },
+      "correctedColors": {
+        "baseWallHex": "#e4e8ec",
+        "secondaryWallHex": "#5a616a",
+        "darkAccentHex": "#4f545b",
+        "podiumHex": "#d2a08c",
+        "roofTrimHex": "#51575e",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.38
+    },
+    {
+      "blockCode": "C4-adj",
+      "complexName": "힐스테이트 동탄 르센텀",
+      "matchKeys": [
+        "힐스테이트 동탄 르센텀"
+      ],
+      "phase": "S4",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e4e8ec",
+        "secondaryWallHex": "#4a6c8e",
+        "darkAccentHex": "#324456",
+        "podiumHex": "#c8ccd2",
+        "roofTrimHex": "#324456",
+        "curtainWallLook": 0.78
+      },
+      "correctedColors": {
+        "baseWallHex": "#e4e8ec",
+        "secondaryWallHex": "#4a6c8e",
+        "darkAccentHex": "#465665",
+        "podiumHex": "#c8ccd2",
+        "roofTrimHex": "#495868",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.38
+    },
+    {
+      "blockCode": "A41",
+      "complexName": "호반베르디움3차",
+      "matchKeys": [
+        "호반베르디움3차",
+        "동탄2 호반베르디움 3차"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e4e8ec",
+        "secondaryWallHex": "#b5a498",
+        "darkAccentHex": "#3d454e",
+        "podiumHex": "#786e66",
+        "roofTrimHex": "#424a54",
+        "curtainWallLook": 0.16
+      },
+      "correctedColors": {
+        "baseWallHex": "#e4e8ec",
+        "secondaryWallHex": "#b5a498",
+        "darkAccentHex": "#4d555d",
+        "podiumHex": "#786e66",
+        "roofTrimHex": "#505760",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.16
+    },
+    {
+      "blockCode": "B10",
+      "complexName": "더모스트테라스",
+      "matchKeys": [
+        "더모스트테라스",
+        "더모스트 테라스"
+      ],
+      "phase": "B",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e6e8ea",
+        "secondaryWallHex": "#8c8682",
+        "darkAccentHex": "#463f3c",
+        "podiumHex": "#6a6460",
+        "roofTrimHex": "#463f3c",
+        "curtainWallLook": 0.24
+      },
+      "correctedColors": {
+        "baseWallHex": "#e6e8ea",
+        "secondaryWallHex": "#8c8682",
+        "darkAccentHex": "#585351",
+        "podiumHex": "#6a6460",
+        "roofTrimHex": "#5a5553",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.24
+    },
+    {
+      "blockCode": "A64",
+      "complexName": "금호펜테리움 센트럴파크동탄",
+      "matchKeys": [
+        "금호펜테리움 센트럴파크동탄",
+        "금강펜테리움 센트럴파크동탄",
+        "금강펜테리움센트럴파크1차"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e6e8ea",
+        "secondaryWallHex": "#7a5448",
+        "darkAccentHex": "#3e434a",
+        "podiumHex": "#cfc4b2",
+        "roofTrimHex": "#463a36",
+        "curtainWallLook": 0.2
+      },
+      "correctedColors": {
+        "baseWallHex": "#e6e8ea",
+        "secondaryWallHex": "#7d5a4f",
+        "darkAccentHex": "#4f545b",
+        "podiumHex": "#cfc4b2",
+        "roofTrimHex": "#5d5452",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.2
+    },
+    {
+      "blockCode": "C17N",
+      "complexName": "동탄역 린스트라우스",
+      "matchKeys": [
+        "동탄역 린스트라우스",
+        "동탄역린스트라우스"
+      ],
+      "phase": "C",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e6e8ea",
+        "secondaryWallHex": "#d86428",
+        "darkAccentHex": "#3e4650",
+        "podiumHex": "#c8c2b8",
+        "roofTrimHex": "#3e4650",
+        "curtainWallLook": 0.44
+      },
+      "correctedColors": {
+        "baseWallHex": "#e6e8ea",
+        "secondaryWallHex": "#d86428",
+        "darkAccentHex": "#4d555e",
+        "podiumHex": "#c8c2b8",
+        "roofTrimHex": "#505760",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.38
+    },
+    {
+      "blockCode": "A96",
+      "complexName": "제일풍경채 에듀앤파크",
+      "matchKeys": [
+        "제일풍경채 에듀앤파크",
+        "제일풍경채에듀앤파크"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e6e8ec",
+        "secondaryWallHex": "#8a8278",
+        "darkAccentHex": "#3f454e",
+        "podiumHex": "#5c6066",
+        "roofTrimHex": "#3f454e",
+        "curtainWallLook": 0.2
+      },
+      "correctedColors": {
+        "baseWallHex": "#e6e8ec",
+        "secondaryWallHex": "#8a8278",
+        "darkAccentHex": "#4f545c",
+        "podiumHex": "#5c6066",
+        "roofTrimHex": "#51575f",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.2
+    },
+    {
+      "blockCode": "A51-1",
+      "complexName": "동탄파크릭스 A51-1BL",
+      "matchKeys": [
+        "동탄파크릭스 A51-1BL",
+        "동탄파크릭스A51-1"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#ece8e0",
+        "secondaryWallHex": "#6e6a64",
+        "darkAccentHex": "#26292e",
+        "podiumHex": "#cbc3b6",
+        "roofTrimHex": "#32363c",
+        "curtainWallLook": 0.42
+      },
+      "correctedColors": {
+        "baseWallHex": "#ece8e0",
+        "secondaryWallHex": "#6e6a64",
+        "darkAccentHex": "#505358",
+        "podiumHex": "#cbc3b6",
+        "roofTrimHex": "#52565c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.38
+    },
+    {
+      "blockCode": "A51-2",
+      "complexName": "동탄파크릭스 A51-2BL",
+      "matchKeys": [
+        "동탄파크릭스 A51-2BL",
+        "동탄파크릭스A51-2"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#ece8e0",
+        "secondaryWallHex": "#6e6a64",
+        "darkAccentHex": "#26292e",
+        "podiumHex": "#cbc3b6",
+        "roofTrimHex": "#32363c",
+        "curtainWallLook": 0.42
+      },
+      "correctedColors": {
+        "baseWallHex": "#ece8e0",
+        "secondaryWallHex": "#6e6a64",
+        "darkAccentHex": "#505358",
+        "podiumHex": "#cbc3b6",
+        "roofTrimHex": "#52565c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.38
+    },
+    {
+      "blockCode": "A52/55",
+      "complexName": "동탄파크릭스아파트",
+      "matchKeys": [
+        "동탄파크릭스아파트",
+        "동탄파크릭스"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#ece8e0",
+        "secondaryWallHex": "#6e6a64",
+        "darkAccentHex": "#26292e",
+        "podiumHex": "#cbc3b6",
+        "roofTrimHex": "#32363c",
+        "curtainWallLook": 0.42
+      },
+      "correctedColors": {
+        "baseWallHex": "#ece8e0",
+        "secondaryWallHex": "#6e6a64",
+        "darkAccentHex": "#505358",
+        "podiumHex": "#cbc3b6",
+        "roofTrimHex": "#52565c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.38
+    },
+    {
+      "blockCode": "B7",
+      "complexName": "중흥S클래스더테라스리버파크3차",
+      "matchKeys": [
+        "중흥S클래스더테라스리버파크3차",
+        "중흥S클래스 더테라스 리버파크 3차",
+        "리버파크3차"
+      ],
+      "phase": "B",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e4e9ee",
+        "secondaryWallHex": "#666e76",
+        "darkAccentHex": "#3f444a",
+        "podiumHex": "#808286",
+        "roofTrimHex": "#383c42",
+        "curtainWallLook": 0.26
+      },
+      "correctedColors": {
+        "baseWallHex": "#e4e9ee",
+        "secondaryWallHex": "#666e76",
+        "darkAccentHex": "#4f545a",
+        "podiumHex": "#808286",
+        "roofTrimHex": "#52565c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.26
+    },
+    {
+      "blockCode": "A43",
+      "complexName": "동원로얄듀크2차",
+      "matchKeys": [
+        "동원로얄듀크2차",
+        "동탄 동원로얄듀크2차"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e6e9ec",
+        "secondaryWallHex": "#dc9f3d",
+        "darkAccentHex": "#2f353d",
+        "podiumHex": "#343942",
+        "roofTrimHex": "#343a44",
+        "curtainWallLook": 0.22
+      },
+      "correctedColors": {
+        "baseWallHex": "#e6e9ec",
+        "secondaryWallHex": "#dc9f3d",
+        "darkAccentHex": "#4e545b",
+        "podiumHex": "#545960",
+        "roofTrimHex": "#51565f",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.22
+    },
+    {
+      "blockCode": "A86",
+      "complexName": "동탄레이크자연앤푸르지오",
+      "matchKeys": [
+        "동탄레이크자연앤푸르지오",
+        "레이크자연앤푸르지오",
+        "동탄 레이크 자연앤 푸르지오"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e6e9ec",
+        "secondaryWallHex": "#adb4bc",
+        "darkAccentHex": "#343a42",
+        "podiumHex": "#3e434a",
+        "roofTrimHex": "#343a42",
+        "curtainWallLook": 0.22
+      },
+      "correctedColors": {
+        "baseWallHex": "#e6e9ec",
+        "secondaryWallHex": "#adb4bc",
+        "darkAccentHex": "#4e545b",
+        "podiumHex": "#54595f",
+        "roofTrimHex": "#51565e",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.22
+    },
+    {
+      "blockCode": "A82",
+      "complexName": "하우스디NHF",
+      "matchKeys": [
+        "하우스디NHF",
+        "하우스디 NHF"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e6e9ec",
+        "secondaryWallHex": "#d69764",
+        "darkAccentHex": "#3d4045",
+        "podiumHex": "#3f4247",
+        "roofTrimHex": "#5c5854",
+        "curtainWallLook": 0.16
+      },
+      "correctedColors": {
+        "baseWallHex": "#e6e9ec",
+        "secondaryWallHex": "#d69764",
+        "darkAccentHex": "#515459",
+        "podiumHex": "#56595d",
+        "roofTrimHex": "#5c5854",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.16
+    },
+    {
+      "blockCode": "BD8/12/13/14",
+      "complexName": "화성동탄2 로렌하우스",
+      "matchKeys": [
+        "화성동탄2 로렌하우스",
+        "로렌하우스",
+        "동탄2 로렌하우스"
+      ],
+      "phase": "B",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#ece9db",
+        "secondaryWallHex": "#8d583a",
+        "darkAccentHex": "#383d42",
+        "podiumHex": "#9c9994",
+        "roofTrimHex": "#383d42",
+        "curtainWallLook": 0.22
+      },
+      "correctedColors": {
+        "baseWallHex": "#ece9db",
+        "secondaryWallHex": "#8d583a",
+        "darkAccentHex": "#4f5459",
+        "podiumHex": "#9c9994",
+        "roofTrimHex": "#52575b",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.22
+    },
+    {
+      "blockCode": "A26",
+      "complexName": "신안인스빌 리베라2차",
+      "matchKeys": [
+        "신안인스빌 리베라2차",
+        "신안인스빌리베라2차"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e6e9ed",
+        "secondaryWallHex": "#6c7580",
+        "darkAccentHex": "#333942",
+        "podiumHex": "#5d626a",
+        "roofTrimHex": "#333942",
+        "curtainWallLook": 0.22
+      },
+      "correctedColors": {
+        "baseWallHex": "#e6e9ed",
+        "secondaryWallHex": "#6c7580",
+        "darkAccentHex": "#4e545c",
+        "podiumHex": "#5d626a",
+        "roofTrimHex": "#51565e",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.22
+    },
+    {
+      "blockCode": "A30",
+      "complexName": "동탄2호반베르디움더클래스",
+      "matchKeys": [
+        "동탄2호반베르디움더클래스",
+        "동탄2 호반베르디움 더클래스",
+        "호반베르디움더클래스"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e7e9ec",
+        "secondaryWallHex": "#566a87",
+        "darkAccentHex": "#2c3d59",
+        "podiumHex": "#666e7a",
+        "roofTrimHex": "#2c3d59",
+        "curtainWallLook": 0.22
+      },
+      "correctedColors": {
+        "baseWallHex": "#e7e9ec",
+        "secondaryWallHex": "#566a87",
+        "darkAccentHex": "#47556c",
+        "podiumHex": "#666e7a",
+        "roofTrimHex": "#49576e",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.22
+    },
+    {
+      "blockCode": "A68",
+      "complexName": "중흥S클래스 에듀하이",
+      "matchKeys": [
+        "중흥S클래스 에듀하이",
+        "중흥S클래스에듀하이"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#ebe9e4",
+        "secondaryWallHex": "#cf9d8a",
+        "darkAccentHex": "#52443c",
+        "podiumHex": "#7d776e",
+        "roofTrimHex": "#564840",
+        "curtainWallLook": 0.18
+      },
+      "correctedColors": {
+        "baseWallHex": "#ebe9e4",
+        "secondaryWallHex": "#cf9d8a",
+        "darkAccentHex": "#5d524b",
+        "podiumHex": "#7d776e",
+        "roofTrimHex": "#60544e",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.18
+    },
+    {
+      "blockCode": "B10",
+      "complexName": "테라스 더모스트 동탄",
+      "matchKeys": [
+        "테라스 더모스트 동탄"
+      ],
+      "phase": "S5",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#ebeae4",
+        "secondaryWallHex": "#d2d0ca",
+        "darkAccentHex": "#5a423a",
+        "podiumHex": "#58595c",
+        "roofTrimHex": "#5a423a",
+        "curtainWallLook": 0.0
+      },
+      "correctedColors": {
+        "baseWallHex": "#ebeae4",
+        "secondaryWallHex": "#d2d0ca",
+        "darkAccentHex": "#645049",
+        "podiumHex": "#58595c",
+        "roofTrimHex": "#66524c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.0
+    },
+    {
+      "blockCode": "A2",
+      "complexName": "동탄센트럴자이",
+      "matchKeys": [
+        "동탄센트럴자이",
+        "동탄 센트럴자이"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e8eaed",
+        "secondaryWallHex": "#7f8c9c",
+        "darkAccentHex": "#213247",
+        "podiumHex": "#6f757e",
+        "roofTrimHex": "#213247",
+        "curtainWallLook": 0.3
+      },
+      "correctedColors": {
+        "baseWallHex": "#e8eaed",
+        "secondaryWallHex": "#7f8c9c",
+        "darkAccentHex": "#475566",
+        "podiumHex": "#6f757e",
+        "roofTrimHex": "#4a5768",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.3
+    },
+    {
+      "blockCode": "A85",
+      "complexName": "동탄자이 파밀리에",
+      "matchKeys": [
+        "동탄자이 파밀리에",
+        "동탄 자이 파밀리에"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#ebeae6",
+        "secondaryWallHex": "#6f7378",
+        "darkAccentHex": "#2f343b",
+        "podiumHex": "#60646a",
+        "roofTrimHex": "#2f343b",
+        "curtainWallLook": 0.24
+      },
+      "correctedColors": {
+        "baseWallHex": "#ebeae6",
+        "secondaryWallHex": "#6f7378",
+        "darkAccentHex": "#4f545a",
+        "podiumHex": "#60646a",
+        "roofTrimHex": "#51565c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.24
+    },
+    {
+      "blockCode": "A47",
+      "complexName": "한신아파트",
+      "matchKeys": [
+        "한신아파트",
+        "동탄 한신더휴",
+        "한신더휴"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e8ebee",
+        "secondaryWallHex": "#606a78",
+        "darkAccentHex": "#1e2736",
+        "podiumHex": "#424852",
+        "roofTrimHex": "#222c3c",
+        "curtainWallLook": 0.22
+      },
+      "correctedColors": {
+        "baseWallHex": "#e8ebee",
+        "secondaryWallHex": "#606a78",
+        "darkAccentHex": "#4c5460",
+        "podiumHex": "#545962",
+        "roofTrimHex": "#4e5663",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.22
+    },
+    {
+      "blockCode": "A19",
+      "complexName": "금강펜테리움센트럴파크3차",
+      "matchKeys": [
+        "금강펜테리움센트럴파크3차",
+        "금강펜테리움3차"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e9ebed",
+        "secondaryWallHex": "#707c80",
+        "darkAccentHex": "#2b3538",
+        "podiumHex": "#606669",
+        "roofTrimHex": "#2b3538",
+        "curtainWallLook": 0.2
+      },
+      "correctedColors": {
+        "baseWallHex": "#e9ebed",
+        "secondaryWallHex": "#707c80",
+        "darkAccentHex": "#4c5558",
+        "podiumHex": "#606669",
+        "roofTrimHex": "#4f575a",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.2
+    },
+    {
+      "blockCode": "A-OSAN",
+      "complexName": "오산센트럴푸르지오",
+      "matchKeys": [
+        "오산센트럴푸르지오",
+        "오산 센트럴 푸르지오"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e8ecf0",
+        "secondaryWallHex": "#1f303e",
+        "darkAccentHex": "#14222e",
+        "podiumHex": "#44505c",
+        "roofTrimHex": "#14222e",
+        "curtainWallLook": 0.24
+      },
+      "correctedColors": {
+        "baseWallHex": "#e8ecf0",
+        "secondaryWallHex": "#54616d",
+        "darkAccentHex": "#49545e",
+        "podiumHex": "#505a65",
+        "roofTrimHex": "#4c5760",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.24
+    },
+    {
+      "blockCode": "A75",
+      "complexName": "더레이크시티부영6차",
+      "matchKeys": [
+        "더레이크시티부영6차",
+        "더레이크시티부영6단지"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e8ecf0",
+        "secondaryWallHex": "#3a4654",
+        "darkAccentHex": "#26303b",
+        "podiumHex": "#3c424a",
+        "roofTrimHex": "#26303b",
+        "curtainWallLook": 0.22
+      },
+      "correctedColors": {
+        "baseWallHex": "#e8ecf0",
+        "secondaryWallHex": "#57616d",
+        "darkAccentHex": "#4c545e",
+        "podiumHex": "#545960",
+        "roofTrimHex": "#4e5760",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.22
+    },
+    {
+      "blockCode": "A56",
+      "complexName": "e편한세상동탄파크아너스아파트",
+      "matchKeys": [
+        "e편한세상동탄파크아너스아파트",
+        "e편한세상 동탄 파크아너스",
+        "파크아너스"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#eaeced",
+        "secondaryWallHex": "#5e7a78",
+        "darkAccentHex": "#3a4046",
+        "podiumHex": "#42464c",
+        "roofTrimHex": "#3a4046",
+        "curtainWallLook": 0.34
+      },
+      "correctedColors": {
+        "baseWallHex": "#eaeced",
+        "secondaryWallHex": "#5e7a78",
+        "darkAccentHex": "#4f545a",
+        "podiumHex": "#55595f",
+        "roofTrimHex": "#51575c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.34
+    },
+    {
+      "blockCode": "A93",
+      "complexName": "동탄호수공원자연자이아파트",
+      "matchKeys": [
+        "동탄호수공원자연자이아파트",
+        "동탄호수공원 자연앤자이"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#e9ecf0",
+        "secondaryWallHex": "#343a42",
+        "darkAccentHex": "#20252b",
+        "podiumHex": "#3a3f46",
+        "roofTrimHex": "#242930",
+        "curtainWallLook": 0.3
+      },
+      "correctedColors": {
+        "baseWallHex": "#e9ecf0",
+        "secondaryWallHex": "#5b6067",
+        "darkAccentHex": "#4f5359",
+        "podiumHex": "#54595f",
+        "roofTrimHex": "#51565c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.3
+    },
+    {
+      "blockCode": "A91",
+      "complexName": "금호어울림레이크",
+      "matchKeys": [
+        "금호어울림레이크",
+        "금호어울림 레이크"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#eaedf0",
+        "secondaryWallHex": "#4a352f",
+        "darkAccentHex": "#272d34",
+        "podiumHex": "#483b36",
+        "roofTrimHex": "#2e2522",
+        "curtainWallLook": 0.24
+      },
+      "correctedColors": {
+        "baseWallHex": "#eaedf0",
+        "secondaryWallHex": "#6b5d59",
+        "darkAccentHex": "#4e545a",
+        "podiumHex": "#605754",
+        "roofTrimHex": "#595453",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.24
+    },
+    {
+      "blockCode": "A100",
+      "complexName": "동탄2아이파크 2단지",
+      "matchKeys": [
+        "동탄2아이파크 2단지",
+        "동탄2 아이파크 2단지"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#eaedf0",
+        "secondaryWallHex": "#175a58",
+        "darkAccentHex": "#0f3d3c",
+        "podiumHex": "#787f85",
+        "roofTrimHex": "#175a58",
+        "curtainWallLook": 0.24
+      },
+      "correctedColors": {
+        "baseWallHex": "#eaedf0",
+        "secondaryWallHex": "#336c6b",
+        "darkAccentHex": "#365b5b",
+        "podiumHex": "#787f85",
+        "roofTrimHex": "#286261",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.24
+    },
+    {
+      "blockCode": "A99",
+      "complexName": "동탄2아이파크 1단지",
+      "matchKeys": [
+        "동탄2아이파크 1단지",
+        "동탄2 아이파크 1단지"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#eaedf0",
+        "secondaryWallHex": "#465462",
+        "darkAccentHex": "#2c353e",
+        "podiumHex": "#626870",
+        "roofTrimHex": "#2c353e",
+        "curtainWallLook": 0.24
+      },
+      "correctedColors": {
+        "baseWallHex": "#eaedf0",
+        "secondaryWallHex": "#56626f",
+        "darkAccentHex": "#4c545c",
+        "podiumHex": "#626870",
+        "roofTrimHex": "#4f575f",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.24
+    },
+    {
+      "blockCode": "A87",
+      "complexName": "화성 한화포레나동탄호수 아파트",
+      "matchKeys": [
+        "화성 한화포레나동탄호수 아파트",
+        "한화포레나동탄호수",
+        "포레나동탄호수"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#eaedf0",
+        "secondaryWallHex": "#785a64",
+        "darkAccentHex": "#3c3e48",
+        "podiumHex": "#585c66",
+        "roofTrimHex": "#3c3e48",
+        "curtainWallLook": 0.28
+      },
+      "correctedColors": {
+        "baseWallHex": "#eaedf0",
+        "secondaryWallHex": "#785a64",
+        "darkAccentHex": "#51535c",
+        "podiumHex": "#585c66",
+        "roofTrimHex": "#54565f",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.28
+    },
+    {
+      "blockCode": "A60",
+      "complexName": "동탄2디에트르포레",
+      "matchKeys": [
+        "동탄2디에트르포레",
+        "디에트르포레",
+        "동탄2 디에트르 포레"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#eaedf0",
+        "secondaryWallHex": "#9c373d",
+        "darkAccentHex": "#394048",
+        "podiumHex": "#6f6d6a",
+        "roofTrimHex": "#3d444c",
+        "curtainWallLook": 0.3
+      },
+      "correctedColors": {
+        "baseWallHex": "#eaedf0",
+        "secondaryWallHex": "#a24e54",
+        "darkAccentHex": "#4e545c",
+        "podiumHex": "#6f6d6a",
+        "roofTrimHex": "#51575e",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.3
+    },
+    {
+      "blockCode": "A89",
+      "complexName": "계룡리슈빌",
+      "matchKeys": [
+        "계룡리슈빌",
+        "동탄 계룡리슈빌"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#ebedf0",
+        "secondaryWallHex": "#868d94",
+        "darkAccentHex": "#3b4046",
+        "podiumHex": "#44484e",
+        "roofTrimHex": "#c9aa4c",
+        "curtainWallLook": 0.22
+      },
+      "correctedColors": {
+        "baseWallHex": "#ebedf0",
+        "secondaryWallHex": "#868d94",
+        "darkAccentHex": "#4f545a",
+        "podiumHex": "#55595f",
+        "roofTrimHex": "#c9aa4c",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.22
+    },
+    {
+      "blockCode": "A102",
+      "complexName": "동탄역더샵센트럴시티",
+      "matchKeys": [
+        "동탄역더샵센트럴시티",
+        "동탄역 시범더샵 센트럴시티",
+        "시범더샵센트럴시티"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#eaeef2",
+        "secondaryWallHex": "#424c58",
+        "darkAccentHex": "#272e36",
+        "podiumHex": "#5c636c",
+        "roofTrimHex": "#272e36",
+        "curtainWallLook": 0.34
+      },
+      "correctedColors": {
+        "baseWallHex": "#eaeef2",
+        "secondaryWallHex": "#58616c",
+        "darkAccentHex": "#4e545b",
+        "podiumHex": "#5c636c",
+        "roofTrimHex": "#50565d",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.34
+    },
+    {
+      "blockCode": "A62",
+      "complexName": "호반써밋동탄아파트",
+      "matchKeys": [
+        "호반써밋동탄아파트",
+        "호반써밋 동탄",
+        "호반써밋동탄"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#eceef0",
+        "secondaryWallHex": "#966e56",
+        "darkAccentHex": "#22262b",
+        "podiumHex": "#9a9ea0",
+        "roofTrimHex": "#282c32",
+        "curtainWallLook": 0.4
+      },
+      "correctedColors": {
+        "baseWallHex": "#eceef0",
+        "secondaryWallHex": "#966e56",
+        "darkAccentHex": "#4f5358",
+        "podiumHex": "#9a9ea0",
+        "roofTrimHex": "#52565b",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.38
+    },
+    {
+      "blockCode": "A54",
+      "complexName": "동탄LH38단지아파트",
+      "matchKeys": [
+        "동탄LH38단지아파트",
+        "동탄LH38단지"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#eceef0",
+        "secondaryWallHex": "#33393e",
+        "darkAccentHex": "#262b30",
+        "podiumHex": "#3a3f44",
+        "roofTrimHex": "#32373c",
+        "curtainWallLook": 0.16
+      },
+      "correctedColors": {
+        "baseWallHex": "#eceef0",
+        "secondaryWallHex": "#5b6065",
+        "darkAccentHex": "#4f5458",
+        "podiumHex": "#54595e",
+        "roofTrimHex": "#52565b",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.16
+    },
+    {
+      "blockCode": "A54",
+      "complexName": "화성동탄2LH38단지행복주택아파트",
+      "matchKeys": [
+        "화성동탄2LH38단지행복주택아파트",
+        "LH38단지행복주택"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#eceef0",
+        "secondaryWallHex": "#33393e",
+        "darkAccentHex": "#262b30",
+        "podiumHex": "#353a40",
+        "roofTrimHex": "#32373c",
+        "curtainWallLook": 0.16
+      },
+      "correctedColors": {
+        "baseWallHex": "#eceef0",
+        "secondaryWallHex": "#5b6065",
+        "darkAccentHex": "#4f5458",
+        "podiumHex": "#54595e",
+        "roofTrimHex": "#52565b",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.16
+    },
+    {
+      "blockCode": "A71",
+      "complexName": "더레이크시티부영2단지아파트",
+      "matchKeys": [
+        "더레이크시티부영2단지아파트",
+        "더레이크시티부영2단지"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#eceef0",
+        "secondaryWallHex": "#5a4a44",
+        "darkAccentHex": "#3e322e",
+        "podiumHex": "#bfc1c2",
+        "roofTrimHex": "#4d3e38",
+        "curtainWallLook": 0.2
+      },
+      "correctedColors": {
+        "baseWallHex": "#eceef0",
+        "secondaryWallHex": "#6b5e59",
+        "darkAccentHex": "#5a524f",
+        "podiumHex": "#bfc1c2",
+        "roofTrimHex": "#5f5450",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.2
+    },
+    {
+      "blockCode": "A42",
+      "complexName": "힐스테이트동탄",
+      "matchKeys": [
+        "힐스테이트동탄",
+        "힐스테이트 동탄"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#eceef0",
+        "secondaryWallHex": "#ba3e31",
+        "darkAccentHex": "#32373d",
+        "podiumHex": "#5c6066",
+        "roofTrimHex": "#363c44",
+        "curtainWallLook": 0.3
+      },
+      "correctedColors": {
+        "baseWallHex": "#eceef0",
+        "secondaryWallHex": "#b94a3f",
+        "darkAccentHex": "#4f5459",
+        "podiumHex": "#5c6066",
+        "roofTrimHex": "#51575e",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.3
+    },
+    {
+      "blockCode": "A17",
+      "complexName": "시범예미지",
+      "matchKeys": [
+        "시범예미지",
+        "시범금성백조예미지"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#edf0f3",
+        "secondaryWallHex": "#627da0",
+        "darkAccentHex": "#162a4b",
+        "podiumHex": "#5d6778",
+        "roofTrimHex": "#162a4b",
+        "curtainWallLook": 0.26
+      },
+      "correctedColors": {
+        "baseWallHex": "#edf0f3",
+        "secondaryWallHex": "#627da0",
+        "darkAccentHex": "#45556e",
+        "podiumHex": "#5d6778",
+        "roofTrimHex": "#485770",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.26
+    },
+    {
+      "blockCode": "C1",
+      "complexName": "동탄역삼정그린코아더시티",
+      "matchKeys": [
+        "동탄역삼정그린코아더시티",
+        "삼정그린코아더시티"
+      ],
+      "phase": "C",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#eef0f2",
+        "secondaryWallHex": "#727a84",
+        "darkAccentHex": "#283038",
+        "podiumHex": "#dfe3e8",
+        "roofTrimHex": "#2c343d",
+        "curtainWallLook": 0.48
+      },
+      "correctedColors": {
+        "baseWallHex": "#eef0f2",
+        "secondaryWallHex": "#727a84",
+        "darkAccentHex": "#4d545b",
+        "podiumHex": "#dfe3e8",
+        "roofTrimHex": "#50575e",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.38
+    },
+    {
+      "blockCode": "A57-2",
+      "complexName": "금강펜테리움7차센트럴파크",
+      "matchKeys": [
+        "금강펜테리움7차센트럴파크",
+        "금강펜테리움7차"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#eef0f2",
+        "secondaryWallHex": "#c4b89c",
+        "darkAccentHex": "#373d44",
+        "podiumHex": "#5a5e64",
+        "roofTrimHex": "#3b4148",
+        "curtainWallLook": 0.32
+      },
+      "correctedColors": {
+        "baseWallHex": "#eef0f2",
+        "secondaryWallHex": "#c4b89c",
+        "darkAccentHex": "#4f545b",
+        "podiumHex": "#5a5e64",
+        "roofTrimHex": "#51575d",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.32
+    },
+    {
+      "blockCode": "C7",
+      "complexName": "동탄역 예미지시그너스",
+      "matchKeys": [
+        "동탄역 예미지시그너스",
+        "동탄역 예미지 시그너스",
+        "예미지시그너스"
+      ],
+      "phase": "C",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#eef0f2",
+        "secondaryWallHex": "#8e4842",
+        "darkAccentHex": "#3e3c3c",
+        "podiumHex": "#c27258",
+        "roofTrimHex": "#3e3c3c",
+        "curtainWallLook": 0.44
+      },
+      "correctedColors": {
+        "baseWallHex": "#eef0f2",
+        "secondaryWallHex": "#92544f",
+        "darkAccentHex": "#545354",
+        "podiumHex": "#c27258",
+        "roofTrimHex": "#565656",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.38
+    },
+    {
+      "blockCode": "A94",
+      "complexName": "동탄레이크파크자연&e편한세상",
+      "matchKeys": [
+        "동탄레이크파크자연&e편한세상",
+        "동탄레이크파크 자연&e편한세상",
+        "자연앤e편한세상"
+      ],
+      "phase": "A",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#eef1f4",
+        "secondaryWallHex": "#74889c",
+        "darkAccentHex": "#262d35",
+        "podiumHex": "#4b4f54",
+        "roofTrimHex": "#262d35",
+        "curtainWallLook": 0.38
+      },
+      "correctedColors": {
+        "baseWallHex": "#eef1f4",
+        "secondaryWallHex": "#74889c",
+        "darkAccentHex": "#4e545b",
+        "podiumHex": "#56595e",
+        "roofTrimHex": "#50565d",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.38
+    },
+    {
+      "blockCode": "C18",
+      "complexName": "동탄역 디에트르퍼스티지",
+      "matchKeys": [
+        "동탄역 디에트르퍼스티지",
+        "동탄역 대방디에트르 퍼스티지",
+        "디에트르퍼스티지",
+        "동탄역 디에트르"
+      ],
+      "phase": "C",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#eef1f4",
+        "secondaryWallHex": "#7c8896",
+        "darkAccentHex": "#26303c",
+        "podiumHex": "#d0ccc4",
+        "roofTrimHex": "#26303c",
+        "curtainWallLook": 0.56
+      },
+      "correctedColors": {
+        "baseWallHex": "#eef1f4",
+        "secondaryWallHex": "#7c8896",
+        "darkAccentHex": "#4c545e",
+        "podiumHex": "#d0ccc4",
+        "roofTrimHex": "#4e5761",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.38
+    },
+    {
+      "blockCode": "C2",
+      "complexName": "동탄역 금강 펜테리움 더 시글로",
+      "matchKeys": [
+        "동탄역 금강 펜테리움 더 시글로",
+        "금강펜테리움더시글로",
+        "더시글로"
+      ],
+      "phase": "C",
+      "isReallyDark": false,
+      "verdict": "DAYLIGHT_SLATE_LIFT",
+      "reason": "Overly dark accent/podium/base crushed to black under ACESFilmic daylight; lifted to realistic Korean medium-slate/daylight albedo (lum>=0.33) while preserving real Roadview hue.",
+      "previousColors": {
+        "baseWallHex": "#eef1f4",
+        "secondaryWallHex": "#66707a",
+        "darkAccentHex": "#364452",
+        "podiumHex": "#d6d2ca",
+        "roofTrimHex": "#364452",
+        "curtainWallLook": 0.5
+      },
+      "correctedColors": {
+        "baseWallHex": "#eef1f4",
+        "secondaryWallHex": "#66707a",
+        "darkAccentHex": "#495562",
+        "podiumHex": "#d6d2ca",
+        "roofTrimHex": "#4c5864",
+        "windowTintHex": "#5e7a96"
+      },
+      "curtainWallLook": 0.38
+    }
+  ]
+}
