@@ -18,6 +18,7 @@ import {
 } from './world/DongtanStationMasterplanBuilder';
 import { CityArchitectureBuilder } from './world/CityArchitectureBuilder';
 import { AmbientTrafficSystem } from './world/AmbientTrafficSystem';
+import { DongtanTramSystem } from './world/DongtanTramSystem';
 import { SkyAndLightingSystem } from './world/SkyAndLightingSystem';
 import { DistanceBlurPass } from './world/DistanceBlurPass';
 import { StreamingPhysicsWorld } from './physics/StreamingPhysicsWorld';
@@ -176,7 +177,13 @@ async function bootstrap(): Promise<void> {
   );
   scene.add(cityArch.group);
 
-  // 8. High-detail Korean Traffic, Physical Sky/Sun Lighting, Locomotion & Post-Processing (4× MSAA + Distance Blur + SMAA)
+  // 8. High-detail Korean Traffic, Dongtan Tram (Line 1 & Line 2, 21 stations, 16 5-module trams),
+  //    Physical Sky/Sun Lighting, Locomotion & Post-Processing (4× MSAA + Distance Blur + SMAA)
+  setLoadingProgress(95, '동탄트램 1·2호선 궤도·21개 정류장 및 5모듈 무가선 저상트램 운행 배치 중...');
+  await new Promise((r) => setTimeout(r, 16));
+  const tramSystem = new DongtanTramSystem(terrain, roadsAndWater, dataset.tunnels ?? []);
+  scene.add(tramSystem.group);
+
   setLoadingProgress(97, '광역버스·차량 교통류, 4× MSAA + SMAA 및 원거리 블러 설정 중...');
   const traffic = new AmbientTrafficSystem(roadsAndWater.trafficSplines);
   scene.add(traffic.group);
@@ -302,7 +309,10 @@ async function bootstrap(): Promise<void> {
     pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
     raycaster.setFromCamera(pointer, camera);
 
-    const bld = stationMasterplan.pickLandmark(raycaster) ?? cityArch.pickBuilding(raycaster);
+    const bld =
+      stationMasterplan.pickLandmark(raycaster) ??
+      tramSystem.pickStation(raycaster) ??
+      cityArch.pickBuilding(raycaster);
     hud.showBuildingInspector(bld);
   });
 
@@ -330,6 +340,7 @@ async function bootstrap(): Promise<void> {
     physics,
     terrain,
     stationMasterplan,
+    tramSystem,
     highQualityTrees,
     grassland,
     distanceBlurPass,
@@ -372,6 +383,7 @@ async function bootstrap(): Promise<void> {
     highQualityTrees.update(elapsed, camera.position);
     grassland.update(elapsed, camera.position);
     cityArch.update(elapsed, skyLighting.nightMix, camera.position);
+    tramSystem.update(dt, skyLighting.nightMix);
     traffic.update(dt, skyLighting.nightMix, camera.position);
     hud.update(dt, focusPos);
 

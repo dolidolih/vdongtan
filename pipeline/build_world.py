@@ -3114,19 +3114,37 @@ def main() -> None:
                 idx = len(raw_roads)
                 w = ow_w if is_oneway else tw_w
                 lanes = ow_l if is_oneway else tw_l
-                if is_lk and mapped_cls in ("motorway", "trunk", "primary"):
+                seg_cls = mapped_cls
+                seg_ow_w = ow_w
+                seg_ow_l = ow_l
+                # Round 19: Upgrade 동탄대로 (excl ~길) to grand 4+4 lane (왕복 8차선) spine boulevard
+                # with dedicated central Dongtan Tram median reserve!
+                if "동탄대로" in nm and "길" not in nm and seg_cls != "footway":
+                    seg_cls = "primary"
+                    if is_oneway:
+                        w = 13.6
+                        lanes = 4
+                        seg_ow_w = 13.6
+                        seg_ow_l = 4
+                    else:
+                        w = 20.8  # clears e편한세상 동탄역 어반원 (10.62m offset -> 0 overlaps!)
+                        lanes = 6
+                        seg_ow_w = 13.6
+                        seg_ow_l = 4
+                if is_lk and seg_cls in ("motorway", "trunk", "primary"):
                     # Interchange ramps are clean 1-2 lane curved flyovers rather than 6-lane mainlines
-                    w = min(w, 8.8 if mapped_cls == "motorway" else 7.8)
+                    w = min(w, 8.8 if seg_cls == "motorway" else 7.8)
                     lanes = min(lanes, 2)
                 raw_roads.append({
                     "line": ls_loc,
                     "pts": [[round(x, 1), round(z, 1)] for x, z in ls_loc.coords],
                     "width": w,
                     "lanes": lanes,
-                    "ow_w": ow_w,
-                    "ow_l": ow_l,
-                    "cls": mapped_cls,
+                    "ow_w": seg_ow_w,
+                    "ow_l": seg_ow_l,
+                    "cls": seg_cls,
                     "raw_cls": r_cls,
+                    "subclass": p.get("subclass") or "",
                     "isOneWay": is_oneway,
                     "isTunnel": is_tun,
                     "isBridge": is_br,
@@ -3159,6 +3177,51 @@ def main() -> None:
                         raw_roads[r_idx]["width"] = raw_roads[r_idx]["ow_w"]
                         raw_roads[r_idx]["lanes"] = raw_roads[r_idx]["ow_l"]
                         break
+
+    # 4a-bis. Round 19 동탄대로 narrow-pair safety cap: never let widened 13.6m (4-lane) carriageways overlap
+    # on narrow intersection pinches (keep >= 5.2m central Dongtan Tram median where c2c < 19.0m!)
+    _dt_idxs = [
+        i for i, r in enumerate(raw_roads)
+        if "동탄대로" in (r.get("name") or "") and "길" not in (r.get("name") or "") and r["isOneWay"] and r["cls"] != "footway"
+    ]
+    if _dt_idxs:
+        _dt_lns = [raw_roads[i]["line"] for i in _dt_idxs]
+        _dt_tree = STRtree(_dt_lns)
+        _dt_capped = 0
+        for _pi, _ri in enumerate(_dt_idxs):
+            _ln = _dt_lns[_pi]
+            if _ln.length < 6.0:
+                continue
+            _mid = _ln.interpolate(0.5, normalized=True)
+            _pa = _ln.interpolate(max(0.0, _ln.length * 0.5 - 2.0))
+            _pb = _ln.interpolate(min(_ln.length, _ln.length * 0.5 + 2.0))
+            _tx, _tz = _pb.x - _pa.x, _pb.y - _pa.y
+            _tl = math.hypot(_tx, _tz) or 1.0
+            _tx /= _tl
+            _tz /= _tl
+            _min_c2c = 999.0
+            for _pj in _dt_tree.query(_mid.buffer(22.0)):
+                _pj = int(_pj)
+                if _pj == _pi:
+                    continue
+                _oln = _dt_lns[_pj]
+                _s_j = _oln.project(_mid)
+                _pk = _oln.interpolate(_s_j)
+                _d = _mid.distance(_pk)
+                if _d < 4.0 or _d >= _min_c2c:
+                    continue
+                _oa = _oln.interpolate(max(0.0, _s_j - 2.0))
+                _ob = _oln.interpolate(min(_oln.length, _s_j + 2.0))
+                _ox, _oz = _ob.x - _oa.x, _ob.y - _oa.y
+                _ol = math.hypot(_ox, _oz) or 1.0
+                if abs((_tx * _ox + _tz * _oz) / _ol) > 0.85:
+                    _min_c2c = _d
+            if _min_c2c < 19.2:
+                _safe_w = round(max(9.2, (_min_c2c - 5.2)), 1)
+                if _safe_w < raw_roads[_ri]["width"]:
+                    raw_roads[_ri]["width"] = _safe_w
+                    _dt_capped += 1
+        print(f"      Round 19 동탄대로 4+4 lane upgrade: segs={len(_dt_idxs)}, narrow_pinch_capped={_dt_capped}")
 
     # 4b. Seamless 영천지하차도 (Z=-1052..-1024) <-> 동부대로 방음터널 (Z=-1024..-795) split-grade alignment (#162)
     yc_north_z = -1052.0
@@ -6423,9 +6486,92 @@ def main() -> None:
             return None
         return out_ln
 
+    # Build Round 19 vehicle road masks for genuine pedestrian overpass (보도육교) elevation
+    # and flat crosswalk/expressway strip trimming (eliminates footways slicing through road asphalt!)
+    veh_any_lns = [
+        LineString(r["pts"]).buffer(r["width"] * 0.5 + 0.6, cap_style=2)
+        for r in roads_out
+        if not r.get("isTunnel") and r["cls"] in ("motorway", "trunk", "primary", "secondary", "tertiary") and len(r["pts"]) >= 2
+    ]
+    veh_any_union = unary_union(veh_any_lns) if veh_any_lns else Polygon()
+    veh_any_prep = prep(veh_any_union) if not veh_any_union.is_empty else None
+    veh_exp_lns = [
+        LineString(r["pts"]).buffer(r["width"] * 0.5 + 0.6, cap_style=2)
+        for r in roads_out
+        if not r.get("isTunnel") and (r.get("layer") or 0) == 0 and r["cls"] in ("motorway", "trunk") and len(r["pts"]) >= 2
+    ]
+    veh_exp_union = unary_union(veh_exp_lns) if veh_exp_lns else Polygon()
+    veh_exp_prep = prep(veh_exp_union) if not veh_exp_union.is_empty else None
+    ped_overpass_cnt = 0
+    fw_asphalt_trimmed_cnt = 0
+
+    # Load P1 non-riverside arterial footway crossings from docs/dongtan_tram_and_station_exits_spec.json
+    r19_p1_centroids: list[tuple[float, float]] = []
+    _r19_spec_p = ROOT / "docs" / "dongtan_tram_and_station_exits_spec.json"
+    if _r19_spec_p.exists():
+        _r19_spec = json.loads(_r19_spec_p.read_text(encoding="utf-8"))
+        for _cx_item in (_r19_spec.get("pedestrianOverpassesAudit") or {}).get("crossings") or []:
+            if _cx_item.get("priority") != "P1":
+                continue
+            if "자전거길" in (_cx_item.get("name") or ""):
+                continue
+            r19_p1_centroids.append((float(_cx_item["cx"]), float(_cx_item["cz"])))
+
     def _emit_ground_footway_with_underbridge(r_meta: dict, f_ln: LineString) -> None:
-        nonlocal under_bridge_trails_cnt
+        nonlocal under_bridge_trails_cnt, ped_overpass_cnt, fw_asphalt_trimmed_cnt
         if f_ln.length < 2.5:
+            return
+        # Round 19A: Preserve genuine pedestrian overpasses (보도육교 / eco-bridges) flagged isBridge/layer>=1
+        # OR verified P1 non-riverside arterial crossings from docs/dongtan_tram_and_station_exits_spec.json!
+        _mid_fw = f_ln.interpolate(0.5, normalized=True)
+        is_r19_p1 = any((_mid_fw.x - px) ** 2 + (_mid_fw.y - pz) ** 2 <= 81.0 for px, pz in r19_p1_centroids)
+        is_ped_br = bool(r_meta.get("isBridge") or (r_meta.get("layer") or 0) >= 1 or is_r19_p1)
+        is_cross_strip = r_meta.get("subclass") in ("crosswalk", "cycle_crossing")
+        if is_ped_br and not is_cross_strip and veh_any_prep is not None and veh_any_prep.intersects(f_ln):
+            lyr_ov = max(1, int(r_meta.get("layer") or 1))
+            # Keep overpass span slightly extended past both curbs (+5.5m) for clean piers/stairs!
+            ov_zone = veh_any_union.intersection(f_ln.buffer(30.0)).buffer(5.5) if not veh_any_union.is_empty else Polygon()
+            ov_g = f_ln.intersection(ov_zone) if not ov_zone.is_empty else LineString()
+            gd_g = f_ln.difference(ov_zone) if not ov_zone.is_empty else f_ln
+            ov_parts = [ov_g] if isinstance(ov_g, LineString) else [g for g in getattr(ov_g, "geoms", []) if isinstance(g, LineString)]
+            gd_parts = [gd_g] if isinstance(gd_g, LineString) else [g for g in getattr(gd_g, "geoms", []) if isinstance(g, LineString)]
+            emitted_ov = False
+            for op in ov_parts:
+                if op.length >= 4.0 and veh_any_prep.intersects(op):
+                    rec_ov = _make_road_rec(r_meta, op, True, False, under_br=False, force_layer=lyr_ov)
+                    if rec_ov is not None:
+                        rec_ov["overRoad"] = True
+                        rec_ov["isBridge"] = True
+                        rec_ov["layer"] = lyr_ov
+                        roads_out.append(rec_ov)
+                        roads_out_over_water.append(False)
+                        over_road_flags.append(True)
+                        final_layers.append(lyr_ov)
+                        ped_overpass_cnt += 1
+                        emitted_ov = True
+            if emitted_ov:
+                for gp in gd_parts:
+                    if gp.length >= 2.5:
+                        rec_g = _make_road_rec(r_meta, gp, False, False, under_br=False, force_layer=0)
+                        if rec_g is not None:
+                            roads_out.append(rec_g)
+                            roads_out_over_water.append(False)
+                            over_road_flags.append(False)
+                            final_layers.append(0)
+                return
+        # Round 19B: Trim flat crosswalk / cycle_crossing strips slicing diagonally through vehicle asphalt
+        if is_cross_strip and veh_any_prep is not None and veh_any_prep.intersects(f_ln):
+            fw_asphalt_trimmed_cnt += 1
+            dry_fw = f_ln.difference(veh_any_union)
+            d_parts = [dry_fw] if isinstance(dry_fw, LineString) else [g for g in getattr(dry_fw, "geoms", []) if isinstance(g, LineString)]
+            for dp in d_parts:
+                if dp.length >= 3.0:
+                    rec_d = _make_road_rec(r_meta, dp, False, False, under_br=False, force_layer=0)
+                    if rec_d is not None:
+                        roads_out.append(rec_d)
+                        roads_out_over_water.append(False)
+                        over_road_flags.append(False)
+                        final_layers.append(0)
             return
         if veh_bridge_corridor_prep is not None and veh_bridge_corridor_prep.intersects(f_ln):
             ub_g = f_ln.intersection(veh_bridge_corridor)
@@ -6443,6 +6589,19 @@ def main() -> None:
                         under_bridge_trails_cnt += 1
             for op in op_parts:
                 if op.length >= 2.5:
+                    # Trim any non-underbridge footway slicing flat across surface motorway/trunk expressway!
+                    if veh_exp_prep is not None and veh_exp_prep.intersects(op):
+                        fw_asphalt_trimmed_cnt += 1
+                        op = op.difference(veh_exp_union)
+                        for sp in ([op] if isinstance(op, LineString) else [g for g in getattr(op, "geoms", []) if isinstance(g, LineString)]):
+                            if sp.length >= 2.5:
+                                rec_o = _make_road_rec(r_meta, sp, False, False, under_br=False, force_layer=0)
+                                if rec_o is not None:
+                                    roads_out.append(rec_o)
+                                    roads_out_over_water.append(False)
+                                    over_road_flags.append(False)
+                                    final_layers.append(0)
+                        continue
                     rec_o = _make_road_rec(r_meta, op, False, False, under_br=False, force_layer=0)
                     if rec_o is not None:
                         roads_out.append(rec_o)
@@ -6450,6 +6609,18 @@ def main() -> None:
                         over_road_flags.append(False)
                         final_layers.append(0)
         else:
+            if veh_exp_prep is not None and veh_exp_prep.intersects(f_ln):
+                fw_asphalt_trimmed_cnt += 1
+                f_rem = f_ln.difference(veh_exp_union)
+                for sp in ([f_rem] if isinstance(f_rem, LineString) else [g for g in getattr(f_rem, "geoms", []) if isinstance(g, LineString)]):
+                    if sp.length >= 2.5:
+                        rec_n = _make_road_rec(r_meta, sp, False, False, under_br=False, force_layer=0)
+                        if rec_n is not None:
+                            roads_out.append(rec_n)
+                            roads_out_over_water.append(False)
+                            over_road_flags.append(False)
+                            final_layers.append(0)
+                return
             rec_n = _make_road_rec(r_meta, f_ln, False, False, under_br=False, force_layer=0)
             if rec_n is not None:
                 roads_out.append(rec_n)
@@ -6528,6 +6699,11 @@ def main() -> None:
                 for dp in d_parts:
                     if dp.length >= 3.0:
                         _emit_ground_footway_with_underbridge(r, dp)
+
+    print(
+        f"      Round 19 보도육교 & footway cleanup: elevated_ped_overpasses={ped_overpass_cnt} | "
+        f"flat_crossings_trimmed={fw_asphalt_trimmed_cnt}"
+    )
 
     # Stamp final startY/endY & emit BridgeRecord for 100% of finalized over-water bridges & elevated viaducts (preserving exact curved pts!)
     for i, rec in enumerate(roads_out):
@@ -8437,7 +8613,7 @@ def main() -> None:
         dem.pop(priv_key, None)
 
     dataset = {
-        "version": 18,
+        "version": 19,
         "originWgs84": [ORIGIN_LAT, ORIGIN_LON],
         "epsg": "EPSG:5179",
         "chunkSize": CHUNK_SIZE,

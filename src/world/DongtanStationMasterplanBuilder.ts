@@ -1,6 +1,27 @@
 import * as THREE from 'three';
 import type { BuildingRecord, TreePlacementRecord } from '../types/world';
 import type { TerrainSystem } from './TerrainSampler';
+import tramAndStationSpec from '../../docs/dongtan_tram_and_station_exits_spec.json';
+
+interface StationEntranceSpec {
+  id: string;
+  exitNumber: string;
+  labelKo: string;
+  labelEn: string;
+  system: string;
+  status: string;
+  opened: string;
+  side: string;
+  x: number;
+  z: number;
+  facingYaw: number;
+  widthM: number;
+  depthM: number;
+  canopyHeightM: number;
+  hasEscalator: boolean;
+  hasElevator: boolean;
+  destinationKo: string;
+}
 
 export interface MasterplanExcludeBox {
   minX: number;
@@ -148,6 +169,7 @@ export class DongtanStationMasterplanBuilder {
     this.buildUpperParkDecksAndPromenades();
     this.buildHaneulmunGateOfSky();
     this.buildDongtanStationSunkenPlazaAndWaveCanopy();
+    this.buildAllDongtanStationEntrances();
     this.buildReflectingPoolsAndFountains();
     this.buildOrchidBridgeAndObservatory();
     this.buildCrossRoadSkybridges();
@@ -1303,7 +1325,7 @@ export class DongtanStationMasterplanBuilder {
       nightIntensity: 1.55,
     });
 
-    for (const sz of [cz - 52, cz + 52]) {
+    for (const sz of [cz - 72, cz + 52]) {
       const sy = this.terrain.getHeightAt(cx, sz) + 0.28;
       const pylon = new THREE.Mesh(
         new THREE.BoxGeometry(11.5, 3.6, 1.2),
@@ -1324,6 +1346,528 @@ export class DongtanStationMasterplanBuilder {
     }
 
     this.group.add(stationGroup);
+  }
+
+  private createStationEntranceSignTexture(ent: StationEntranceSpec): THREE.CanvasTexture {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1024;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d')!;
+
+    const isIndong = ent.id.startsWith('indong-');
+    const isMasterplan = ent.status === 'masterplan';
+    const primaryAccent = isIndong ? '#2563EB' : isMasterplan ? '#0E7490' : '#8B1E4E';
+    const secondaryAccent = isIndong ? '#0D9488' : '#7C3A7A';
+
+    // Dark anodized architectural fascia background
+    const bg = ctx.createLinearGradient(0, 0, 1024, 0);
+    bg.addColorStop(0, '#0E1520');
+    bg.addColorStop(0.65, '#131C2B');
+    bg.addColorStop(1, '#0E1520');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1024, 256);
+
+    // Top dual-line color bar (GTX-A + SRT or Indong + Tram)
+    ctx.fillStyle = primaryAccent;
+    ctx.fillRect(0, 0, 512, 18);
+    ctx.fillStyle = secondaryAccent;
+    ctx.fillRect(512, 0, 512, 18);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.fillRect(0, 238, 1024, 18);
+
+    // Exit number badge on left (yellow circle for official Korean metro exit style)
+    const shortBadge = ent.exitNumber.replace('(예정)', '');
+    const cx = 112;
+    const cy = 128;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 72, 0, Math.PI * 2);
+    ctx.fillStyle = isIndong ? '#E0F2FE' : isMasterplan ? '#CCFBF1' : '#FACC15';
+    ctx.fill();
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = primaryAccent;
+    ctx.stroke();
+
+    ctx.fillStyle = '#0F172A';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `800 ${shortBadge.length >= 3 ? 46 : shortBadge.length === 2 ? 56 : 74}px "Noto Sans KR", sans-serif`;
+    ctx.fillText(shortBadge, cx, cy + (ent.exitNumber.includes('예정') ? -8 : 2));
+    if (ent.exitNumber.includes('예정')) {
+      ctx.fillStyle = '#1D4ED8';
+      ctx.font = '700 22px "Noto Sans KR", sans-serif';
+      ctx.fillText('예정', cx, cy + 40);
+    }
+
+    // Line pills row
+    ctx.textAlign = 'left';
+    let pillX = 216;
+    const pills: Array<{ text: string; color: string }> = isIndong
+      ? [
+          { text: '인동선 117', color: '#2563EB' },
+          ...(ent.id === 'indong-north-hub' ? [{ text: '트램 2호선', color: '#00A39A' }] : []),
+          { text: '예정', color: '#B45309' },
+        ]
+      : isMasterplan
+        ? [
+            { text: 'GTX-A', color: '#7C3A7A' },
+            { text: 'SRT', color: '#8B1E4E' },
+            { text: '상부공원 직결', color: '#0E7490' },
+          ]
+        : [
+            { text: 'GTX-A', color: '#7C3A7A' },
+            { text: 'SRT', color: '#8B1E4E' },
+          ];
+    for (const p of pills) {
+      ctx.font = '700 24px "Noto Sans KR", sans-serif';
+      const tw = ctx.measureText(p.text).width + 26;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.roundRect(pillX, 38, tw, 36, 18);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(p.text, pillX + 13, 57);
+      pillX += tw + 12;
+    }
+
+    // Main Korean entrance title
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = '800 50px "Noto Sans KR", sans-serif';
+    ctx.fillText(ent.labelKo, 216, 126);
+
+    // English & destination subtitle
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '600 24px "Noto Sans KR", sans-serif';
+    const destShort =
+      ent.destinationKo.length > 42
+        ? `${ent.destinationKo.slice(0, 42)}…`
+        : ent.destinationKo;
+    ctx.fillText(destShort, 216, 186);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  private createExitTotemTexture(ent: StationEntranceSpec): THREE.CanvasTexture {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 512;
+    const ctx = canvas.getContext('2d')!;
+    const isIndong = ent.id.startsWith('indong-');
+    const accent = isIndong ? '#2563EB' : ent.status === 'masterplan' ? '#0E7490' : '#8B1E4E';
+
+    ctx.fillStyle = '#0F172A';
+    ctx.fillRect(0, 0, 256, 512);
+    ctx.fillStyle = accent;
+    ctx.fillRect(0, 0, 256, 20);
+    ctx.fillRect(0, 492, 256, 20);
+
+    const badge = ent.exitNumber.replace('(예정)', '');
+    ctx.beginPath();
+    ctx.arc(128, 128, 72, 0, Math.PI * 2);
+    ctx.fillStyle = isIndong ? '#E0F2FE' : ent.status === 'masterplan' ? '#CCFBF1' : '#FACC15';
+    ctx.fill();
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = accent;
+    ctx.stroke();
+
+    ctx.fillStyle = '#0F172A';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `800 ${badge.length >= 3 ? 46 : badge.length === 2 ? 56 : 78}px "Noto Sans KR", sans-serif`;
+    ctx.fillText(badge, 128, 128);
+
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = '800 34px "Noto Sans KR", sans-serif';
+    ctx.fillText('동탄역', 128, 256);
+
+    ctx.fillStyle = '#CBD5E1';
+    ctx.font = '600 22px "Noto Sans KR", sans-serif';
+    ctx.fillText(isIndong ? '인동선 117(예정)' : 'GTX-A · SRT', 128, 304);
+
+    ctx.fillStyle = isIndong ? '#60A5FA' : '#F472B6';
+    ctx.font = '700 20px "Noto Sans KR", sans-serif';
+    ctx.fillText(ent.exitNumber.includes('예정') ? '출입구 예정' : '출구 · EXIT', 128, 356);
+
+    // Down arrow cue toward concourse
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '700 44px sans-serif';
+    ctx.fillText('↓', 128, 430);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  /**
+   * Round 19: Build ALL 9 Dongtan Station Entrances from docs/dongtan_tram_and_station_exits_spec.json:
+   *  - Operational SRT / GTX-A Exits 1–4 + Lotte Dept. Store B2 Link + Upper Park Central Gate
+   *  - Planned Indong Line (117정거장) Exits 5(예정), 6(예정) & North Transfer Pavilion I-1(예정)
+   * Features cantilevered glass-and-steel canopies, descending escalators & stairs,
+   * glass elevator towers, illuminated exit signage & totems, and clickable HUD records.
+   */
+  private buildAllDongtanStationEntrances(): void {
+    const rawEntrances = (tramAndStationSpec.stationExits?.entrances ?? []) as StationEntranceSpec[];
+    if (!rawEntrances.length) return;
+
+    const entrancesRoot = new THREE.Group();
+    entrancesRoot.name = 'DongtanStationAllEntrances';
+
+    const gtxAccentMat = new THREE.MeshStandardMaterial({
+      color: 0x7c3a7a,
+      emissive: 0x7c3a7a,
+      emissiveIntensity: 0.45,
+      roughness: 0.3,
+      metalness: 0.4,
+    });
+    const srtAccentMat = new THREE.MeshStandardMaterial({
+      color: 0x8b1e4e,
+      emissive: 0x8b1e4e,
+      emissiveIntensity: 0.42,
+      roughness: 0.3,
+      metalness: 0.4,
+    });
+    const indongAccentMat = new THREE.MeshStandardMaterial({
+      color: 0x2563eb,
+      emissive: 0x2563eb,
+      emissiveIntensity: 0.55,
+      roughness: 0.28,
+      metalness: 0.4,
+    });
+    const concourseGlowMat = new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0,
+      emissive: 0xfff3dc,
+      emissiveIntensity: 0.55,
+      roughness: 0.4,
+    });
+    const darkWellMat = new THREE.MeshStandardMaterial({
+      color: 0x111827,
+      roughness: 0.85,
+      metalness: 0.1,
+    });
+    const stainlessMat = new THREE.MeshStandardMaterial({
+      color: 0xcbd5e1,
+      roughness: 0.28,
+      metalness: 0.88,
+    });
+
+    this.nightEmissiveMats.push(
+      { mat: gtxAccentMat, dayIntensity: 0.28, nightIntensity: 1.55 },
+      { mat: srtAccentMat, dayIntensity: 0.26, nightIntensity: 1.45 },
+      { mat: indongAccentMat, dayIntensity: 0.35, nightIntensity: 1.75 },
+      { mat: concourseGlowMat, dayIntensity: 0.38, nightIntensity: 1.9 }
+    );
+
+    for (const raw of rawEntrances) {
+      // Shift Exit 4 cleanly 10m north of the South Reflecting Pool (z ∈ [96, 140]) to avoid water overlap
+      const z = raw.id === 'exit-4' ? 86.0 : raw.z;
+      const x = raw.x;
+      const baseY = this.terrain.getHeightAt(x, z) + 0.24;
+      const w = raw.widthM;
+      const d = raw.depthM;
+      const h = raw.canopyHeightM;
+      const isIndong = raw.id.startsWith('indong-');
+      const accentMat = isIndong ? indongAccentMat : gtxAccentMat;
+      const secondaryAccentMat = isIndong ? indongAccentMat : srtAccentMat;
+
+      const entGroup = new THREE.Group();
+      entGroup.name = `DongtanStation_${raw.id}`;
+      entGroup.position.set(x, baseY, z);
+      entGroup.rotation.y = raw.facingYaw;
+
+      // 1. Granite perimeter apron & recessed underground stairwell shaft (local +Z faces outward street entry)
+      const apron = new THREE.Mesh(
+        new THREE.BoxGeometry(w + 2.8, 0.38, d + 2.6),
+        this.granitePromenadeMat
+      );
+      apron.position.set(0, -0.08, 0);
+      apron.receiveShadow = true;
+      entGroup.add(apron);
+
+      // Dark stairwell opening floor & recessed glowing inner concourse wall
+      const wellW = w - 1.4;
+      const wellD = d - 2.6;
+      const wellFloor = new THREE.Mesh(
+        new THREE.BoxGeometry(wellW, 0.16, wellD),
+        darkWellMat
+      );
+      wellFloor.position.set(0, 0.12, -0.2);
+      entGroup.add(wellFloor);
+
+      // Glowing concourse portal light strip at back (-Z) representing the descending underground hall
+      const portalGlow = new THREE.Mesh(
+        new THREE.BoxGeometry(wellW - 0.6, 2.2, 0.28),
+        concourseGlowMat
+      );
+      portalGlow.position.set(0, 1.15, -wellD * 0.5 + 0.18);
+      entGroup.add(portalGlow);
+
+      // 2. Descending dual escalators + central stepped granite staircase
+      const stairSteps = 9;
+      for (let s = 0; s < stairSteps; s++) {
+        const t = s / (stairSteps - 1);
+        const tread = new THREE.Mesh(
+          new THREE.BoxGeometry(wellW * 0.42, 0.22, wellD * 0.085),
+          s % 2 === 0 ? this.graniteCurbMat : this.granitePromenadeMat
+        );
+        tread.position.set(
+          0,
+          0.32 - t * 0.22,
+          wellD * 0.42 - t * (wellD * 0.78)
+        );
+        tread.receiveShadow = true;
+        entGroup.add(tread);
+      }
+
+      if (raw.hasEscalator) {
+        const escLen = wellD * 0.8;
+        for (const side of [-1, 1]) {
+          // Brushed stainless escalator side balustrade
+          const rail = new THREE.Mesh(
+            new THREE.BoxGeometry(0.18, 0.92, escLen),
+            stainlessMat
+          );
+          rail.position.set(side * (wellW * 0.34), 0.58, -0.15);
+          rail.rotation.x = 0.08;
+          entGroup.add(rail);
+
+          // Escalator dark step deck
+          const escDeck = new THREE.Mesh(
+            new THREE.BoxGeometry(1.05, 0.28, escLen),
+            this.darkSteelMat
+          );
+          escDeck.position.set(side * (wellW * 0.41), 0.28, -0.15);
+          escDeck.rotation.x = 0.08;
+          entGroup.add(escDeck);
+        }
+      }
+
+      // 3. Frameless side glass enclosure walls + white/graphite portal ribs
+      const ribCount = 4;
+      for (let r = 0; r < ribCount; r++) {
+        const rz = -d * 0.45 + (r / (ribCount - 1)) * (d * 0.9);
+        for (const side of [-1, 1]) {
+          const col = new THREE.Mesh(
+            new THREE.BoxGeometry(0.36, h, 0.44),
+            this.darkSteelMat
+          );
+          col.position.set(side * (w * 0.48), h * 0.5, rz);
+          col.castShadow = true;
+          entGroup.add(col);
+        }
+        // Overhead steel cross-beam
+        const beam = new THREE.Mesh(
+          new THREE.BoxGeometry(w + 0.6, 0.32, 0.42),
+          this.darkSteelMat
+        );
+        beam.position.set(0, h - 0.16, rz);
+        beam.castShadow = true;
+        entGroup.add(beam);
+      }
+
+      // Side & back laminated safety glass panels
+      for (const side of [-1, 1]) {
+        const sideGlass = new THREE.Mesh(
+          new THREE.BoxGeometry(0.12, h - 0.35, d - 0.8),
+          this.glassRailingMat
+        );
+        sideGlass.position.set(side * (w * 0.48), (h - 0.25) * 0.5 + 0.15, 0);
+        entGroup.add(sideGlass);
+      }
+      const backGlass = new THREE.Mesh(
+        new THREE.BoxGeometry(w - 0.2, h - 0.35, 0.14),
+        this.glassRailingMat
+      );
+      backGlass.position.set(0, (h - 0.25) * 0.5 + 0.15, -d * 0.46);
+      entGroup.add(backGlass);
+
+      // 4. Sculptural Cantilevered Glass & Architectural Steel Canopy Roof
+      const roofOverhangW = w + 2.2;
+      const roofOverhangD = d + 3.4;
+      const roofFrame = new THREE.Mesh(
+        new THREE.BoxGeometry(roofOverhangW, 0.38, roofOverhangD),
+        this.darkSteelMat
+      );
+      roofFrame.position.set(0, h + 0.19, 1.0);
+      roofFrame.castShadow = true;
+      roofFrame.receiveShadow = true;
+      entGroup.add(roofFrame);
+
+      // Sunlit glass skylight strip crowning the canopy roof
+      const skylightGlass = new THREE.Mesh(
+        new THREE.BoxGeometry(roofOverhangW - 1.4, 0.14, roofOverhangD - 1.6),
+        this.glassCanopyMat
+      );
+      skylightGlass.position.set(0, h + 0.42, 1.0);
+      entGroup.add(skylightGlass);
+
+      // Warm underside linear LED soffit glow for inviting night entry
+      const soffitGlow = new THREE.Mesh(
+        new THREE.BoxGeometry(w - 1.2, 0.08, roofOverhangD - 2.2),
+        concourseGlowMat
+      );
+      soffitGlow.position.set(0, h - 0.02, 1.0);
+      entGroup.add(soffitGlow);
+
+      // Crisp line-identity LED accent bars wrapping the cantilevered roof fascia
+      const frontAccent = new THREE.Mesh(
+        new THREE.BoxGeometry(roofOverhangW * 0.5, 0.14, 0.12),
+        accentMat
+      );
+      frontAccent.position.set(-roofOverhangW * 0.25, h + 0.32, 1.0 + roofOverhangD * 0.5 + 0.05);
+      entGroup.add(frontAccent);
+
+      const frontAccent2 = new THREE.Mesh(
+        new THREE.BoxGeometry(roofOverhangW * 0.5, 0.14, 0.12),
+        secondaryAccentMat
+      );
+      frontAccent2.position.set(roofOverhangW * 0.25, h + 0.32, 1.0 + roofOverhangD * 0.5 + 0.05);
+      entGroup.add(frontAccent2);
+
+      // 5. High-res illuminated Korean Entrance Portal Signboard (front & rear readable)
+      const signTex = this.createStationEntranceSignTexture(raw);
+      const signMat = new THREE.MeshStandardMaterial({
+        map: signTex,
+        emissiveMap: signTex,
+        emissive: 0xffffff,
+        emissiveIntensity: 0.55,
+        roughness: 0.25,
+      });
+      this.nightEmissiveMats.push({
+        mat: signMat,
+        dayIntensity: 0.42,
+        nightIntensity: 1.75,
+      });
+      const signW = Math.min(roofOverhangW - 0.6, 10.6);
+      const signH = signW * 0.25;
+      const signZ = 1.0 + roofOverhangD * 0.5;
+      const signBox = new THREE.Mesh(
+        new THREE.BoxGeometry(signW + 0.2, signH + 0.2, 0.34),
+        this.darkSteelMat
+      );
+      signBox.position.set(0, h + 0.45 + signH * 0.45, signZ - 0.12);
+      signBox.castShadow = true;
+      entGroup.add(signBox);
+
+      const signFront = new THREE.Mesh(new THREE.PlaneGeometry(signW, signH), signMat);
+      signFront.position.set(0, h + 0.45 + signH * 0.45, signZ + 0.07);
+      entGroup.add(signFront);
+
+      const signBack = new THREE.Mesh(new THREE.PlaneGeometry(signW, signH), signMat);
+      signBack.position.set(0, h + 0.45 + signH * 0.45, signZ - 0.31);
+      signBack.rotation.y = Math.PI;
+      entGroup.add(signBack);
+
+      // 6. Glass Elevator Tower beside entrance
+      if (raw.hasElevator) {
+        const elW = 2.9;
+        const elH = h + 2.4;
+        const elX = w * 0.5 + 2.3;
+        const elZ = -d * 0.18;
+
+        const elGlass = new THREE.Mesh(
+          new THREE.BoxGeometry(elW, elH, elW),
+          this.glassRailingMat
+        );
+        elGlass.position.set(elX, elH * 0.5, elZ);
+        entGroup.add(elGlass);
+
+        // Corner steel mullions
+        for (const mx of [-1, 1]) {
+          for (const mz of [-1, 1]) {
+            const mullion = new THREE.Mesh(
+              new THREE.BoxGeometry(0.18, elH + 0.2, 0.18),
+              this.whiteSteelMat
+            );
+            mullion.position.set(elX + mx * (elW * 0.5), elH * 0.5, elZ + mz * (elW * 0.5));
+            mullion.castShadow = true;
+            entGroup.add(mullion);
+          }
+        }
+        // Elevator cap & lit interior cab hint
+        const elCap = new THREE.Mesh(
+          new THREE.BoxGeometry(elW + 0.5, 0.36, elW + 0.5),
+          accentMat
+        );
+        elCap.position.set(elX, elH + 0.18, elZ);
+        entGroup.add(elCap);
+
+        const elCab = new THREE.Mesh(
+          new THREE.BoxGeometry(elW - 0.7, 2.3, elW - 0.7),
+          concourseGlowMat
+        );
+        elCab.position.set(elX, 1.35, elZ);
+        entGroup.add(elCab);
+      }
+
+      // 7. Freestanding illuminated Exit Totem Pylon outside street threshold
+      const totemTex = this.createExitTotemTexture(raw);
+      const totemMat = new THREE.MeshStandardMaterial({
+        map: totemTex,
+        emissiveMap: totemTex,
+        emissive: 0xffffff,
+        emissiveIntensity: 0.5,
+        roughness: 0.25,
+      });
+      this.nightEmissiveMats.push({
+        mat: totemMat,
+        dayIntensity: 0.38,
+        nightIntensity: 1.65,
+      });
+      const totemX = -(w * 0.5 + 1.15);
+      const totemZ = d * 0.5 + 1.6;
+      const totemBody = new THREE.Mesh(
+        new THREE.BoxGeometry(1.15, 3.3, 0.34),
+        this.darkSteelMat
+      );
+      totemBody.position.set(totemX, 1.65, totemZ);
+      totemBody.castShadow = true;
+      entGroup.add(totemBody);
+
+      const totemFaceF = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 2.95), totemMat);
+      totemFaceF.position.set(totemX, 1.68, totemZ + 0.18);
+      entGroup.add(totemFaceF);
+
+      const totemFaceB = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 2.95), totemMat);
+      totemFaceB.position.set(totemX, 1.68, totemZ - 0.18);
+      totemFaceB.rotation.y = Math.PI;
+      entGroup.add(totemFaceB);
+
+      // Register clickable Building Inspector metadata
+      const statusLabel =
+        raw.status === 'operational'
+          ? `운영중 (${raw.opened} 개통)`
+          : raw.status === 'planned_construction'
+            ? `예정 (${raw.opened})`
+            : '마스터플랜 예정';
+      this.registerClickableLandmark(entGroup, {
+        id: 99000 + rawEntrances.indexOf(raw),
+        cx: x,
+        cz: z,
+        baseY,
+        height: h + 2.4,
+        floors: 1,
+        kind: 'public',
+        brandId: isIndong ? 'samsung' : 'lotte',
+        name: raw.labelKo,
+        dongLabel: `${raw.system} · ${statusLabel}`,
+        district: raw.destinationKo,
+        isHero: true,
+        footprint: [
+          [x - w * 0.5, z - d * 0.5],
+          [x + w * 0.5, z - d * 0.5],
+          [x + w * 0.5, z + d * 0.5],
+          [x - w * 0.5, z + d * 0.5],
+        ],
+      });
+
+      entrancesRoot.add(entGroup);
+    }
+
+    this.group.add(entrancesRoot);
   }
 
   /**

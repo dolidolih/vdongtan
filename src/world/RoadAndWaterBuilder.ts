@@ -371,6 +371,14 @@ export class RoadAndWaterBuilder {
   private static readonly LAYER_LIFT_M = 6.8;
   private static readonly RAMP_SLOPE = 6.8 / 150.0;
   private surfaceRoadLookup?: (x: number, z: number, maxDist?: number) => number | null;
+  private bridgeRoadLookup?: (x: number, z: number, maxDist?: number) => number | null;
+
+  /** Returns exact rendered road or bridge asphalt height (m) near (x, z) for tram rails & station platforms */
+  public getRoadElevationAt(x: number, z: number, maxDist = 10.0): number | null {
+    const brY = this.bridgeRoadLookup ? this.bridgeRoadLookup(x, z, maxDist) : null;
+    if (brY !== null) return brY;
+    return this.surfaceRoadLookup ? this.surfaceRoadLookup(x, z, maxDist) : null;
+  }
 
   private static readonly LAYER_Y: Record<RoadSegmentRecord['cls'], number> = {
     footway: 0.15,
@@ -699,7 +707,7 @@ export class RoadAndWaterBuilder {
       if (!r.isBridge || r.isTunnel || r.underBridge || r.pts.length < 2) continue;
       // Round 18+: authoritative pre-carve civil elevations (`ptYs`) already encode dead-straight rim-to-rim chords!
       if (r.ptYs && r.ptYs.length === r.pts.length) continue;
-      // Elevated multi-level viaducts (layer >= 1 / overRoad) use the road-graph S-curve ramp solver instead!
+      // Elevated multi-level viaducts & pedestrian overpasses (layer >= 1 / overRoad) lift cleanly above lower roads!
       if ((r.layer ?? 0) >= 1 || r.overRoad) continue;
       const isFoot = r.cls === 'footway';
       if (isFoot && this.footwayCrossesVehicleBridge(r.pts)) continue;
@@ -3674,37 +3682,42 @@ export class RoadAndWaterBuilder {
     for (const b of bridges) {
       if (!b.pts || b.pts.length < 2) continue;
       const isFoot = b.cls === 'footway';
-      // Never render wooden footbridge girders/railings slicing transversely through a highway/arterial vehicle bridge!
-      if (isFoot && this.footwayCrossesVehicleBridge(b.pts)) continue;
-      const halfW = Math.max(1.2, b.width * 0.5);
+      const rawStart = b.pts[0];
+      const rawEnd = b.pts[b.pts.length - 1];
+      const matchedRoad = this.matchBridgeRoadSpan(rawStart[0], rawStart[1], rawEnd[0], rawEnd[1]);
+      const isFootOverpass =
+        isFoot && (Boolean(b.overRoad) || (b.layer ?? 0) >= 1 || Boolean(matchedRoad?.overRoad));
+      // Never render low wooden footbridge girders slicing transversely through a highway bridge (elevated 보도육교 overpasses sit +5.6m above!)
+      if (isFoot && !isFootOverpass && this.footwayCrossesVehicleBridge(b.pts)) continue;
+      const halfW = Math.max(isFootOverpass ? 1.85 : 1.2, b.width * 0.5);
 
       const bkt = getBucket(b.x, b.z);
       const concreteBuilder = bkt.concrete;
       const steelBuilder = bkt.steel;
       const glassBuilder = bkt.glass;
 
-      // Match against exact stitched road bridge span from buildRoadsAndSoundBarriers (0.000m step!)
-      const rawStart = b.pts[0];
-      const rawEnd = b.pts[b.pts.length - 1];
-      const matchedRoad = this.matchBridgeRoadSpan(rawStart[0], rawStart[1], rawEnd[0], rawEnd[1]);
       // Skip dry-land BridgeRecords whose parent road was demoted to at-grade layer=0 (e.g. Dongbu-daero beside Yeongcheon Underpass!)
-      if (!b.overWater && !matchedRoad && ((b.layer ?? 0) >= 1 || b.overRoad)) continue;
+      if (!b.overWater && !isFootOverpass && !matchedRoad && ((b.layer ?? 0) >= 1 || b.overRoad)) continue;
       const effLayer = isFoot
-        ? 0
+        ? isFootOverpass
+          ? Math.max(1, b.layer ?? matchedRoad?.layer ?? 1)
+          : 0
         : matchedRoad
           ? matchedRoad.layer
           : Math.max(0, b.layer ?? 0);
       const isElevated = !isFoot && (effLayer >= 1 || (matchedRoad ? matchedRoad.overRoad && effLayer >= 1 : Boolean(b.overRoad)));
-      if (!b.overWater && !isElevated) continue;
-      let deckThick = isFoot
-        ? 0.50
-        : isElevated
-          ? b.cls === 'motorway' || b.cls === 'trunk'
-            ? 1.45
-            : 1.15
-          : b.cls === 'motorway' || b.cls === 'trunk'
-            ? 1.25
-            : 0.85;
+      if (!b.overWater && !isElevated && !isFootOverpass) continue;
+      let deckThick = isFootOverpass
+        ? 0.42
+        : isFoot
+          ? 0.50
+          : isElevated
+            ? b.cls === 'motorway' || b.cls === 'trunk'
+              ? 1.45
+              : 1.15
+            : b.cls === 'motorway' || b.cls === 'trunk'
+              ? 1.25
+              : 0.85;
 
       let pts: [number, number][];
       let deckYs: number[];
@@ -3826,6 +3839,141 @@ export class RoadAndWaterBuilder {
 
       const addViaductSoundBarrier =
         isElevated && (b.cls === 'motorway' || b.cls === 'trunk') && totalLen >= 22.0;
+
+      // Dedicated architectural Korean Pedestrian Overpass (보도육교): slender steel-truss arch + glass balustrades + curb-outside piers + stairs & ADA ramps!
+      if (isFootOverpass) {
+        const deckSilver = new THREE.Color('#c2cad4');
+        const archWhite = new THREE.Color('#e2e7ee');
+        const overGlass = new THREE.Color('#8db8cf');
+        const stairConc = new THREE.Color('#b8bdc4');
+        let overpassY = deckYs[0];
+        for (let i = 1; i < deckYs.length; i++) overpassY = Math.max(overpassY, deckYs[i]);
+        // Guarantee >= 5.6m clear vertical headroom above ALL ground terrain & crossed vehicle roads beneath!
+        for (let i = 0; i < pts.length; i++) {
+          const [px, pz] = pts[i];
+          const gY = this.terrain.getHeightAt(px, pz);
+          const roadY = this.surfaceRoadLookup ? this.surfaceRoadLookup(px, pz, 12.0) : null;
+          overpassY = Math.max(overpassY, gY + 5.6, (roadY ?? -1e9) + 5.6);
+        }
+        for (let i = 0; i < pts.length - 1; i++) {
+          const [x0, z0] = pts[i];
+          const [x1, z1] = pts[i + 1];
+          const [nx0, nz0] = vNorms[i];
+          const [nx1, nz1] = vNorms[i + 1];
+          const [tx0, tz0] = vTans[i];
+          const u0 = totalLen > 0.01 ? cum[i] / totalLen : 0;
+          const u1 = totalLen > 0.01 ? cum[i + 1] / totalLen : 1;
+          const yTop0 = overpassY - 0.04;
+          const yTop1 = overpassY - 0.04;
+          concreteBuilder.addMiteredBeamSegment(
+            x0, z0, yTop0 - deckThick, yTop0, nx0, nz0,
+            x1, z1, yTop1 - deckThick, yTop1, nx1, nz1,
+            halfW + 0.18, deckSilver, i === 0, i === pts.length - 2
+          );
+          const archRise0 = 1.45 * Math.sin(u0 * Math.PI);
+          const archRise1 = 1.45 * Math.sin(u1 * Math.PI);
+          for (const side of [-1, 1]) {
+            const eOff = side * (halfW + 0.10);
+            const gx0 = x0 + nx0 * eOff, gz0 = z0 + nz0 * eOff;
+            const gx1 = x1 + nx1 * eOff, gz1 = z1 + nz1 * eOff;
+            // Translucent tempered glass safety balustrade (1.25m)
+            glassBuilder.addQuad(
+              gx0, yTop0 + 0.04, gz0,
+              gx1, yTop1 + 0.04, gz1,
+              gx1, yTop1 + 1.25, gz1,
+              gx0, yTop0 + 1.25, gz0,
+              overGlass, side * nx0, 0, side * nz0, true
+            );
+            // Stainless steel handrail beam
+            steelBuilder.addMiteredBeamSegment(
+              gx0, gz0, yTop0 + 1.22, yTop0 + 1.32, nx0, nz0,
+              gx1, gz1, yTop1 + 1.22, yTop1 + 1.32, nx1, nz1,
+              0.06, archWhite, i === 0, i === pts.length - 2
+            );
+            // Curved architectural white-steel truss arch chord over the carriageway
+            if (totalLen >= 16.0) {
+              steelBuilder.addMiteredBeamSegment(
+                gx0, gz0, yTop0 + 1.32 + archRise0, yTop0 + 1.54 + archRise0, nx0, nz0,
+                gx1, gz1, yTop1 + 1.32 + archRise1, yTop1 + 1.54 + archRise1, nx1, nz1,
+                0.09, archWhite, false, false
+              );
+              // Vertical truss hanger post
+              steelBuilder.addYawBox(
+                gx0, yTop0 + 0.72 + archRise0 * 0.5, gz0,
+                0.09, 1.36 + archRise0, 0.09, tx0, tz0, archWhite
+              );
+            }
+          }
+          // Overhead arch cross-tie brace near midspan
+          if (totalLen >= 22.0 && u0 >= 0.25 && u0 <= 0.75 && i % 2 === 0) {
+            steelBuilder.addYawBox(
+              x0, yTop0 + 1.48 + archRise0, z0,
+              halfW * 2 + 0.28, 0.14, 0.14, tx0, tz0, archWhite
+            );
+          }
+        }
+        // Curb-outside steel piers + clean descending stairs & side ADA ramps at both ends!
+        for (const endIdx of [0, pts.length - 1]) {
+          const [ex, ez] = pts[endIdx];
+          const refIdx = endIdx === 0 ? 1 : pts.length - 2;
+          const outDx = ex - pts[refIdx][0], outDz = ez - pts[refIdx][1];
+          const outL = Math.hypot(outDx, outDz) || 1;
+          const otx = outDx / outL, otz = outDz / outL;
+          const onx = -otz, onz = otx;
+          const gY = this.terrain.getHeightAt(ex, ez) + 0.12;
+          const dropH = Math.max(2.0, overpassY - gY);
+
+          // Place twin steel columns slightly outside the end (only if off vehicle lanes!)
+          for (const side of [-1, 1]) {
+            const px = ex + onx * side * (halfW - 0.15);
+            const pz = ez + onz * side * (halfW - 0.15);
+            if (!this.isPointOnLowerVehicleRoad(px, pz, 1.6, 0)) {
+              const pBot = this.terrain.getHeightAt(px, pz) - 1.5;
+              const pH = Math.max(1.0, overpassY - deckThick - pBot);
+              steelBuilder.addYawBox(px, pBot + pH * 0.5, pz, 0.42, pH, 0.42, otx, otz, deckSilver);
+            }
+          }
+          // Landing deck platform extending 2.4m
+          const lx = ex + otx * 1.2, lz = ez + otz * 1.2;
+          concreteBuilder.addYawBox(lx, overpassY - deckThick * 0.5 - 0.04, lz, halfW * 2 + 0.36, deckThick, 2.4, otx, otz, deckSilver);
+
+          // Descending architectural concrete stair flight (10m run) + handrail side stringers
+          const stairRun = Math.min(11.5, Math.max(7.5, dropH * 1.65));
+          const sx0 = ex + otx * 2.2, sz0 = ez + otz * 2.2;
+          const sx1 = sx0 + otx * stairRun, sz1 = sz0 + otz * stairRun;
+          const endGroundY = this.terrain.getHeightAt(sx1, sz1) + 0.12;
+          const segSteps = 8;
+          for (let s = 0; s < segSteps; s++) {
+            const t0 = s / segSteps, t1 = (s + 1) / segSteps;
+            const ax = THREE.MathUtils.lerp(sx0, sx1, t0), az = THREE.MathUtils.lerp(sz0, sz1, t0);
+            const bx = THREE.MathUtils.lerp(sx0, sx1, t1), bz = THREE.MathUtils.lerp(sz0, sz1, t1);
+            const sy0 = THREE.MathUtils.lerp(overpassY - 0.04, endGroundY, t0);
+            const sy1 = THREE.MathUtils.lerp(overpassY - 0.04, endGroundY, t1);
+            concreteBuilder.addMiteredBeamSegment(
+              ax, az, sy0 - 0.32, sy0, onx, onz,
+              bx, bz, sy1 - 0.32, sy1, onx, onz,
+              1.15, stairConc, s === 0, s === segSteps - 1
+            );
+            for (const rs of [-1, 1]) {
+              steelBuilder.addMiteredBeamSegment(
+                ax + onx * rs * 1.12, az + onz * rs * 1.12, sy0 + 0.92, sy0 + 1.00, onx, onz,
+                bx + onx * rs * 1.12, bz + onz * rs * 1.12, sy1 + 0.92, sy1 + 1.00, onx, onz,
+                0.05, archWhite, false, false
+              );
+            }
+          }
+          // Compact side ADA elevator/ramp shaft tower on right edge of landing
+          const elevX = lx + onx * (halfW + 1.35), elevZ = lz + onz * (halfW + 1.35);
+          if (!this.isPointOnLowerVehicleRoad(elevX, elevZ, 1.5, 0)) {
+            const eBot = this.terrain.getHeightAt(elevX, elevZ) - 0.5;
+            const eH = overpassY + 2.8 - eBot;
+            steelBuilder.addYawBox(elevX, eBot + eH * 0.5, elevZ, 1.95, eH, 1.95, otx, otz, deckSilver);
+            concreteBuilder.addYawBox(elevX, overpassY + 2.95, elevZ, 2.2, 0.35, 2.2, otx, otz, archWhite);
+          }
+        }
+        bkt.box.expandByPoint(new THREE.Vector3(b.x, overpassY + 3.5, b.z));
+        continue;
+      }
 
       // Mitered polyline-following box-girder / footbridge deck + side crash parapets, guardrails & elevated noise barriers
       for (let i = 0; i < pts.length - 1; i++) {
@@ -4395,6 +4543,8 @@ export class RoadAndWaterBuilder {
     // Process ALL non-bridge surface roads & under-bridge riverside trails FIRST (Pass 1), then solve multi-segment bridge-to-bridge junction heights, then ALL true bridge roads SECOND (Pass 2)!
     const isEffectiveBridge = (r: RoadSegmentRecord): boolean => {
       if (!r.isBridge || r.underBridge) return false;
+      const isFootOverpass = r.cls === 'footway' && (Boolean(r.overRoad) || (r.layer ?? 0) >= 1);
+      if (isFootOverpass) return true;
       if (this.demotedLayer0Roads.has(r) && r.overRoad) return false;
       if (r.cls === 'footway' && this.footwayCrossesVehicleBridge(r.pts)) return false;
       return true;
@@ -4808,7 +4958,13 @@ export class RoadAndWaterBuilder {
         let liftVal = 0;
         if (effBridge) {
           const u = totalSegLen > 0.01 ? distAlong / totalSegLen : 0;
-          if (hasPtYs && effLayer === 0) {
+          if (isFoot && (Boolean(r.overRoad) || effLayer >= 1)) {
+            // Elevated Korean Pedestrian Overpass (보도육교): strictly >= 5.6m above all terrain & crossed vehicle roads!
+            const gH = this.terrain.getHeightAt(px, pz);
+            const baseO = hasPtYs ? Math.max(gH, samplePtYs[i]) : gH;
+            roadY = baseO + 5.6;
+            liftVal = 5.6;
+          } else if (hasPtYs && effLayer === 0) {
             // Authoritative pre-carve civil elevation (`ptYs`) — NEVER pulled down by carved riverbed DEM!
             const civilY = samplePtYs[i] + baseOffset;
             const wY = this.getNearbyWaterY(px, pz, 9.5);
@@ -5614,6 +5770,8 @@ export class RoadAndWaterBuilder {
           }
         }
 
+        // Elevated 보도육교 decks are rendered as unified architectural steel-truss overpasses in buildBridges()
+        if (isFoot && effBridge && (Boolean(r.overRoad) || effLayer >= 1)) continue;
         const a = startVert + i * 2;
         targetIdx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
       }
@@ -5871,9 +6029,29 @@ export class RoadAndWaterBuilder {
       this.group.add(roadMesh);
     }
 
-    // Expose exact rendered surface road elevation lookup so crosswalks & intersection pads align to 0.000m!
+    // Expose exact rendered surface road & flush bridge elevation lookups so crosswalks, intersection pads & Dongtan Tram rails align to 0.000m!
     this.surfaceRoadLookup = (x: number, z: number, maxDist = 8.0) =>
       lookupSurfaceNodeY(x, z, false, maxDist);
+    const bridgeSamplePts: Array<{ x: number; z: number; y: number }> = [];
+    for (const sp of this.bridgeRoadSpans) {
+      if (sp.isFoot || sp.layer >= 1 || !sp.pts || !sp.deckYs) continue;
+      for (let i = 0; i < sp.pts.length; i++) {
+        bridgeSamplePts.push({ x: sp.pts[i][0], z: sp.pts[i][1], y: sp.deckYs[i] });
+      }
+    }
+    this.bridgeRoadLookup = (x: number, z: number, maxDist = 8.0): number | null => {
+      let bestD = maxDist;
+      let bestY: number | null = null;
+      for (let i = 0; i < bridgeSamplePts.length; i++) {
+        const p = bridgeSamplePts[i];
+        const d = Math.hypot(p.x - x, p.z - z);
+        if (d < bestD) {
+          bestD = d;
+          bestY = p.y;
+        }
+      }
+      return bestY;
+    };
 
     // Clean Dark-Asphalt Intersection Junction Pads matched to exact linear asphalt albedo & rendered road height
     const junctions = [...junctionMap.values()].filter((j) => j.count >= 3 && j.maxW >= 6.0);

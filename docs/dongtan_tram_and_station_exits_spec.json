@@ -1,0 +1,5099 @@
+{
+  "meta": {
+    "version": "1.0",
+    "round": 19,
+    "worldSource": "public/world/dongtan2_world.json (v19)",
+    "originWgs84": [
+      37.2,
+      127.085
+    ],
+    "epsg": "EPSG:5179",
+    "note": "Official Dongtan Tram (동탄도시철도) alignments synced directly to world road centerlines, verified Dongtan Station exits (SRT/GTX-A 1~4 + connectors + planned Indong Line 117), and citywide pedestrian overpass (보도육교) audit."
+  },
+  "tram": {
+    "projectNameKo": "동탄도시철도 (동탄트램)",
+    "totalLengthKm": 34.4,
+    "totalStationsNetwork": 36,
+    "powerSystem": "catenary_free_hybrid_battery_supercap",
+    "trackGaugeM": 1.435,
+    "trackCenterSpacingM": 3.4,
+    "trackbedStyle": "grass_track_median_and_flush_intersection_paver",
+    "vehicleSpec": {
+      "manufacturer": "현대로템 (Hyundai Rotem)",
+      "model": "5모듈 무가선 저상트램 (국내 표준규격)",
+      "modules": 5,
+      "moduleLayout": [
+        "MC1",
+        "F1",
+        "TP",
+        "F2",
+        "MC2"
+      ],
+      "lengthM": 35.0,
+      "moduleLengthsM": [
+        8.2,
+        5.8,
+        7.0,
+        5.8,
+        8.2
+      ],
+      "articulationGapM": 0.65,
+      "widthM": 2.65,
+      "heightM": 3.55,
+      "floorHeightM": 0.35,
+      "maxCapacity": 260,
+      "designSpeedKmh": 70,
+      "cruiseSpeedMps": 11.5,
+      "stationDwellSec": 6.5,
+      "catenaryFree": true,
+      "livery": {
+        "note": "Hwaseong/Dongtan modern clean eco-transit concept livery (final pantone pending detailed design approval)",
+        "bodyWhite": "#F4F6F9",
+        "primaryBlue": "#0E5CA8",
+        "accentTeal": "#00A39A",
+        "darkWindowBand": "#16202C",
+        "roofShroud": "#D8DEE6",
+        "noseAccent": "#1E78C8",
+        "headlightLed": "#FFF8E1",
+        "taillightLed": "#FF2B2B"
+      }
+    },
+    "lines": [
+      {
+        "lineNumber": 1,
+        "nameKo": "동탄트램 1호선 (동탄대로 본선)",
+        "nameEn": "Dongtan Tram Line 1 (Dongtan-daero Spine)",
+        "colorHex": "#0E5CA8",
+        "accentHex": "#38BDF8",
+        "routeDescriptionKo": "망포역 ↔ 동탄테크노밸리 ↔ 동탄역(107) ↔ 동탄대로(청계·신리천) ↔ 동탄호수공원(112) ↔ 방교동 ↔ 오산역",
+        "worldLengthM": 6946.2,
+        "tramCountRecommended": 8,
+        "pts": [
+          [
+            1626.6,
+            -1720.0
+          ],
+          [
+            1558.7,
+            -1655.0
+          ],
+          [
+            1471.2,
+            -1590.0
+          ],
+          [
+            1387.1,
+            -1525.0
+          ],
+          [
+            1324.5,
+            -1460.0
+          ],
+          [
+            1282.8,
+            -1395.0
+          ],
+          [
+            1255.0,
+            -1330.0
+          ],
+          [
+            1238.7,
+            -1265.0
+          ],
+          [
+            1231.8,
+            -1200.0
+          ],
+          [
+            1230.4,
+            -1135.0
+          ],
+          [
+            1230.1,
+            -1070.0
+          ],
+          [
+            1230.2,
+            -1005.0
+          ],
+          [
+            1230.2,
+            -940.0
+          ],
+          [
+            1229.9,
+            -875.0
+          ],
+          [
+            1229.8,
+            -810.0
+          ],
+          [
+            1230.0,
+            -745.0
+          ],
+          [
+            1230.1,
+            -680.0
+          ],
+          [
+            1230.0,
+            -615.0
+          ],
+          [
+            1229.3,
+            -550.0
+          ],
+          [
+            1228.2,
+            -485.0
+          ],
+          [
+            1227.8,
+            -420.0
+          ],
+          [
+            1227.6,
+            -355.0
+          ],
+          [
+            1227.5,
+            -290.0
+          ],
+          [
+            1227.2,
+            -225.0
+          ],
+          [
+            1226.5,
+            -160.0
+          ],
+          [
+            1226.5,
+            -95.0
+          ],
+          [
+            1226.3,
+            -30.0
+          ],
+          [
+            1226.0,
+            35.0
+          ],
+          [
+            1225.6,
+            100.0
+          ],
+          [
+            1225.1,
+            165.0
+          ],
+          [
+            1224.0,
+            230.0
+          ],
+          [
+            1223.3,
+            295.0
+          ],
+          [
+            1222.8,
+            360.0
+          ],
+          [
+            1222.5,
+            425.0
+          ],
+          [
+            1222.3,
+            490.0
+          ],
+          [
+            1222.3,
+            555.0
+          ],
+          [
+            1222.0,
+            620.0
+          ],
+          [
+            1221.3,
+            685.0
+          ],
+          [
+            1221.1,
+            750.0
+          ],
+          [
+            1221.0,
+            815.0
+          ],
+          [
+            1220.9,
+            880.0
+          ],
+          [
+            1220.9,
+            945.0
+          ],
+          [
+            1221.2,
+            1010.0
+          ],
+          [
+            1224.8,
+            1075.0
+          ],
+          [
+            1235.5,
+            1140.0
+          ],
+          [
+            1252.5,
+            1205.0
+          ],
+          [
+            1276.3,
+            1270.0
+          ],
+          [
+            1302.1,
+            1335.0
+          ],
+          [
+            1327.8,
+            1400.0
+          ],
+          [
+            1353.2,
+            1465.0
+          ],
+          [
+            1377.4,
+            1530.0
+          ],
+          [
+            1401.4,
+            1595.0
+          ],
+          [
+            1424.6,
+            1660.0
+          ],
+          [
+            1447.9,
+            1725.0
+          ],
+          [
+            1470.9,
+            1790.0
+          ],
+          [
+            1495.1,
+            1855.0
+          ],
+          [
+            1519.1,
+            1920.0
+          ],
+          [
+            1543.2,
+            1985.0
+          ],
+          [
+            1567.2,
+            2050.0
+          ],
+          [
+            1593.6,
+            2115.0
+          ],
+          [
+            1617.4,
+            2180.0
+          ],
+          [
+            1641.5,
+            2245.0
+          ],
+          [
+            1666.5,
+            2310.0
+          ],
+          [
+            1691.5,
+            2375.0
+          ],
+          [
+            1716.5,
+            2440.0
+          ],
+          [
+            1741.1,
+            2505.0
+          ],
+          [
+            1765.1,
+            2570.0
+          ],
+          [
+            1789.2,
+            2635.0
+          ],
+          [
+            1813.4,
+            2700.0
+          ],
+          [
+            1838.7,
+            2765.0
+          ],
+          [
+            1863.4,
+            2830.0
+          ],
+          [
+            1886.4,
+            2895.0
+          ],
+          [
+            1903.7,
+            2960.0
+          ],
+          [
+            1913.1,
+            3025.0
+          ],
+          [
+            1916.2,
+            3090.0
+          ],
+          [
+            1915.8,
+            3155.0
+          ],
+          [
+            1914.4,
+            3220.0
+          ],
+          [
+            1911.6,
+            3285.0
+          ],
+          [
+            1904.4,
+            3350.0
+          ],
+          [
+            1901.6,
+            3415.0
+          ],
+          [
+            1903.4,
+            3480.0
+          ],
+          [
+            1910.3,
+            3545.0
+          ],
+          [
+            1912.6,
+            3610.0
+          ],
+          [
+            1912.7,
+            3675.0
+          ],
+          [
+            1912.8,
+            3740.0
+          ],
+          [
+            1913.3,
+            3805.0
+          ],
+          [
+            1914.2,
+            3870.0
+          ],
+          [
+            1914.0,
+            3935.0
+          ],
+          [
+            1909.1,
+            4000.0
+          ],
+          [
+            1894.2,
+            4065.0
+          ],
+          [
+            1870.5,
+            4130.0
+          ],
+          [
+            1840.9,
+            4195.0
+          ],
+          [
+            1806.4,
+            4260.0
+          ],
+          [
+            1769.2,
+            4325.0
+          ],
+          [
+            1733.9,
+            4390.0
+          ],
+          [
+            1698.9,
+            4455.0
+          ],
+          [
+            1662.6,
+            4520.0
+          ],
+          [
+            1627.8,
+            4585.0
+          ],
+          [
+            1594.7,
+            4650.0
+          ],
+          [
+            1559.9,
+            4715.0
+          ],
+          [
+            1526.7,
+            4780.0
+          ],
+          [
+            1494.6,
+            4845.0
+          ]
+        ]
+      },
+      {
+        "lineNumber": 2,
+        "nameKo": "동탄트램 2호선 (동탄역·동탄순환대로 순환선)",
+        "nameEn": "Dongtan Tram Line 2 (Station–Sunhwan Loop)",
+        "colorHex": "#00A39A",
+        "accentHex": "#2DD4BF",
+        "routeDescriptionKo": "병점역 ↔ 여울공원 ↔ 동탄역(201) ↔ 영천·11자상가(203) ↔ 청계중앙공원(204) ↔ 동탄숲생태터널 ↔ 목동(205·206) ↔ 산척(207·208) ↔ 동탄호수공원(209) ↔ 장지동 차량기지(210)",
+        "worldLengthM": 9738.9,
+        "tramCountRecommended": 8,
+        "pts": [
+          [
+            200.0,
+            -232.8
+          ],
+          [
+            280.0,
+            -187.8
+          ],
+          [
+            360.0,
+            -164.9
+          ],
+          [
+            440.0,
+            -159.8
+          ],
+          [
+            520.0,
+            -158.6
+          ],
+          [
+            600.0,
+            -157.4
+          ],
+          [
+            680.0,
+            -157.8
+          ],
+          [
+            706.0,
+            -155.8
+          ],
+          [
+            820.0,
+            -155.8
+          ],
+          [
+            940.0,
+            -155.8
+          ],
+          [
+            986.0,
+            -155.8
+          ],
+          [
+            992.5,
+            -240.0
+          ],
+          [
+            992.5,
+            -360.0
+          ],
+          [
+            992.5,
+            -508.0
+          ],
+          [
+            1002.0,
+            -520.0
+          ],
+          [
+            1110.0,
+            -520.0
+          ],
+          [
+            1220.0,
+            -520.0
+          ],
+          [
+            1227.0,
+            -690.0
+          ],
+          [
+            1227.0,
+            -860.0
+          ],
+          [
+            1227.0,
+            -1032.0
+          ],
+          [
+            1302.0,
+            -1032.0
+          ],
+          [
+            1377.0,
+            -1031.7
+          ],
+          [
+            1452.0,
+            -1031.3
+          ],
+          [
+            1527.0,
+            -1031.0
+          ],
+          [
+            1602.0,
+            -1030.7
+          ],
+          [
+            1677.0,
+            -1030.3
+          ],
+          [
+            1752.0,
+            -1030.0
+          ],
+          [
+            1827.0,
+            -1028.9
+          ],
+          [
+            1902.0,
+            -1023.7
+          ],
+          [
+            1977.0,
+            -1008.7
+          ],
+          [
+            2025.7,
+            -994.7
+          ],
+          [
+            2126.3,
+            -935.0
+          ],
+          [
+            2222.8,
+            -850.0
+          ],
+          [
+            2284.1,
+            -765.0
+          ],
+          [
+            2332.9,
+            -680.0
+          ],
+          [
+            2382.2,
+            -595.0
+          ],
+          [
+            2433.2,
+            -510.0
+          ],
+          [
+            2482.1,
+            -425.0
+          ],
+          [
+            2530.0,
+            -340.0
+          ],
+          [
+            2578.4,
+            -255.0
+          ],
+          [
+            2626.1,
+            -170.0
+          ],
+          [
+            2675.7,
+            -85.0
+          ],
+          [
+            2726.2,
+            0.0
+          ],
+          [
+            2775.6,
+            85.0
+          ],
+          [
+            2822.5,
+            170.0
+          ],
+          [
+            2870.5,
+            255.0
+          ],
+          [
+            2917.5,
+            340.0
+          ],
+          [
+            2966.4,
+            425.0
+          ],
+          [
+            3015.7,
+            510.0
+          ],
+          [
+            3063.4,
+            595.0
+          ],
+          [
+            3111.1,
+            680.0
+          ],
+          [
+            3159.9,
+            765.0
+          ],
+          [
+            3207.4,
+            850.0
+          ],
+          [
+            3256.7,
+            935.0
+          ],
+          [
+            3305.1,
+            1020.0
+          ],
+          [
+            3350.3,
+            1105.0
+          ],
+          [
+            3386.9,
+            1190.0
+          ],
+          [
+            3409.8,
+            1275.0
+          ],
+          [
+            3421.5,
+            1360.0
+          ],
+          [
+            3423.2,
+            1445.0
+          ],
+          [
+            3415.1,
+            1530.0
+          ],
+          [
+            3398.7,
+            1615.0
+          ],
+          [
+            3378.9,
+            1700.0
+          ],
+          [
+            3359.6,
+            1785.0
+          ],
+          [
+            3339.7,
+            1870.0
+          ],
+          [
+            3318.9,
+            1955.0
+          ],
+          [
+            3298.8,
+            2040.0
+          ],
+          [
+            3278.3,
+            2125.0
+          ],
+          [
+            3258.1,
+            2210.0
+          ],
+          [
+            3237.7,
+            2295.0
+          ],
+          [
+            3217.4,
+            2380.0
+          ],
+          [
+            3196.6,
+            2465.0
+          ],
+          [
+            3176.2,
+            2550.0
+          ],
+          [
+            3156.6,
+            2635.0
+          ],
+          [
+            3136.3,
+            2720.0
+          ],
+          [
+            3116.1,
+            2805.0
+          ],
+          [
+            3095.4,
+            2890.0
+          ],
+          [
+            3075.4,
+            2975.0
+          ],
+          [
+            3054.8,
+            3060.0
+          ],
+          [
+            3034.4,
+            3145.0
+          ],
+          [
+            3013.8,
+            3230.0
+          ],
+          [
+            2992.4,
+            3315.0
+          ],
+          [
+            2970.7,
+            3400.0
+          ],
+          [
+            2942.6,
+            3485.0
+          ],
+          [
+            2896.9,
+            3573.9
+          ],
+          [
+            2825.9,
+            3663.2
+          ],
+          [
+            2750.0,
+            3720.5
+          ],
+          [
+            2675.0,
+            3757.9
+          ],
+          [
+            2600.0,
+            3784.0
+          ],
+          [
+            2525.0,
+            3801.8
+          ],
+          [
+            2450.0,
+            3812.4
+          ],
+          [
+            2375.0,
+            3815.3
+          ],
+          [
+            2300.0,
+            3815.3
+          ],
+          [
+            2225.0,
+            3815.0
+          ],
+          [
+            2150.0,
+            3814.7
+          ],
+          [
+            2075.0,
+            3814.3
+          ],
+          [
+            2000.0,
+            3814.0
+          ],
+          [
+            1925,
+            3813.9
+          ],
+          [
+            1915.0,
+            3920.0
+          ],
+          [
+            1911.6,
+            3995.0
+          ],
+          [
+            1895.9,
+            4070.0
+          ],
+          [
+            1866.8,
+            4145.0
+          ],
+          [
+            1827.1,
+            4220.0
+          ],
+          [
+            1787.8,
+            4295.0
+          ],
+          [
+            1743.7,
+            4370.0
+          ],
+          [
+            1704.5,
+            4445.0
+          ],
+          [
+            1662.2,
+            4520.0
+          ],
+          [
+            1621.5,
+            4595.0
+          ],
+          [
+            1583.1,
+            4670.0
+          ]
+        ]
+      }
+    ],
+    "stationConnectorSpur": {
+      "nameKo": "동탄오산로 환승연결선 (시각 참조축)",
+      "pts": [
+        [
+          290.0,
+          173.0
+        ],
+        [
+          450.0,
+          173.0
+        ],
+        [
+          620.0,
+          173.0
+        ],
+        [
+          780.0,
+          173.0
+        ],
+        [
+          940.0,
+          173.0
+        ],
+        [
+          996.0,
+          173.0
+        ],
+        [
+          1100.0,
+          173.0
+        ],
+        [
+          1224.0,
+          173.0
+        ]
+      ],
+      "activeService": false
+    },
+    "stations": [
+      {
+        "code": "105",
+        "line": 1,
+        "nameKo": "동탄테크노밸리 북측",
+        "nameEn": "Dongtan Techno Valley North",
+        "x": 1542.8,
+        "z": -1643.2,
+        "yaw": -0.9319,
+        "chainageM": 113.8,
+        "platformType": "island",
+        "isTransfer": false,
+        "notes": "동탄대로 북측 테크노밸리 진입 정거장",
+        "snapDistM": 28.9
+      },
+      {
+        "code": "106",
+        "line": 1,
+        "nameKo": "영천·테크노밸리",
+        "nameEn": "Yeongcheon / Techno Valley",
+        "x": 1230.1,
+        "z": -1040.0,
+        "yaw": 0.0015,
+        "chainageM": 839.8,
+        "platformType": "island",
+        "isTransfer": true,
+        "notes": "동탄대로 × 동탄순환대로 북측 교차 (2호선 환승권)",
+        "snapDistM": 2.1
+      },
+      {
+        "code": "107",
+        "line": 1,
+        "nameKo": "동탄역(동측)",
+        "nameEn": "Dongtan Station (East)",
+        "x": 1226.3,
+        "z": -40.0,
+        "yaw": -0.0031,
+        "chainageM": 1839.9,
+        "platformType": "island",
+        "isTransfer": true,
+        "notes": "SRT · GTX-A · 인동선(예정) · 트램 2호선 환승 핵심 정거장 (롯데백화점 동탄점 전면)",
+        "snapDistM": 0.8
+      },
+      {
+        "code": "108",
+        "line": 1,
+        "nameKo": "청계·트레이더스",
+        "nameEn": "Cheonggye / Traders",
+        "x": 1222.0,
+        "z": 620.0,
+        "yaw": -0.0046,
+        "chainageM": 2499.9,
+        "platformType": "island",
+        "isTransfer": false,
+        "notes": "동탄대로 × 동탄청계로 (동탄구청 예정지·이마트 트레이더스 동탄점)",
+        "snapDistM": 0.0
+      },
+      {
+        "code": "109",
+        "line": 1,
+        "nameKo": "동탄경찰서",
+        "nameEn": "Dongtan Police Station",
+        "x": 1359.5,
+        "z": 1482.0,
+        "yaw": 0.3564,
+        "chainageM": 3385.1,
+        "platformType": "island",
+        "isTransfer": false,
+        "notes": "동탄대로 오산동·동탄경찰서 서측",
+        "snapDistM": 5.8
+      },
+      {
+        "code": "110",
+        "line": 1,
+        "nameKo": "신리천2교·나래학교",
+        "nameEn": "Sinricheon Bridge 2",
+        "x": 1557.2,
+        "z": 2022.9,
+        "yaw": 0.3537,
+        "chainageM": 3960.9,
+        "platformType": "island",
+        "isTransfer": false,
+        "notes": "신리천2교·화성나래학교 인근",
+        "snapDistM": 8.3
+      },
+      {
+        "code": "111",
+        "line": 1,
+        "nameKo": "동탄호수공원 북측",
+        "nameEn": "Dongtan Lake Park North",
+        "x": 1913.8,
+        "z": 3039.9,
+        "yaw": 0.0477,
+        "chainageM": 5041.0,
+        "platformType": "island",
+        "isTransfer": false,
+        "notes": "동탄대로 × 동탄산척로 교차",
+        "snapDistM": 1.8
+      },
+      {
+        "code": "112",
+        "line": 1,
+        "nameKo": "동탄호수공원 동측",
+        "nameEn": "Dongtan Lake Park East",
+        "x": 1914.0,
+        "z": 3854.9,
+        "yaw": 0.0138,
+        "chainageM": 5857.1,
+        "platformType": "island",
+        "isTransfer": true,
+        "notes": "동탄호수공원 동측 1·2호선 환승 정거장 (209정거장 공용/환승)",
+        "snapDistM": 5.0
+      },
+      {
+        "code": "113",
+        "line": 1,
+        "nameKo": "장지동·화남초",
+        "nameEn": "Jangji / Hwanam Elem.",
+        "x": 1756.3,
+        "z": 4348.8,
+        "yaw": -0.4975,
+        "chainageM": 6385.2,
+        "platformType": "island",
+        "isTransfer": false,
+        "notes": "화남초·장지동 주거지구",
+        "snapDistM": 18.5
+      },
+      {
+        "code": "114",
+        "line": 1,
+        "nameKo": "방교동·동탄산단",
+        "nameEn": "Banggyo / Industrial Complex",
+        "x": 1500.6,
+        "z": 4832.8,
+        "yaw": -0.4587,
+        "chainageM": 6932.6,
+        "platformType": "side",
+        "isTransfer": false,
+        "notes": "방교동·오산역 연장 방면",
+        "snapDistM": 6.3
+      },
+      {
+        "code": "307",
+        "line": 2,
+        "nameKo": "여울공원·반도7차",
+        "nameEn": "Yeoul Park",
+        "x": 378.0,
+        "z": -163.8,
+        "yaw": 1.5071,
+        "chainageM": 193.0,
+        "platformType": "side",
+        "isTransfer": true,
+        "notes": "동탄여울공원·동탄광역환승로 진입부",
+        "snapDistM": 31.3
+      },
+      {
+        "code": "201",
+        "line": 2,
+        "nameKo": "동탄역(서·북측)",
+        "nameEn": "Dongtan Station (North/West)",
+        "x": 992.3,
+        "z": -238.0,
+        "yaw": 3.0645,
+        "chainageM": 883.7,
+        "platformType": "side",
+        "isTransfer": true,
+        "notes": "SRT · GTX-A · 인동선(예정) · 트램 1호선 환승 정거장 (동탄역로)",
+        "snapDistM": 0.2
+      },
+      {
+        "code": "202",
+        "line": 2,
+        "nameKo": "영천·다원이음터",
+        "nameEn": "Yeongcheon / Dawon",
+        "x": 1227.0,
+        "z": -1032.0,
+        "yaw": 3.1416,
+        "chainageM": 1899.2,
+        "platformType": "island",
+        "isTransfer": false,
+        "notes": "동탄대로 × 동탄순환대로 북측 교차 (106정거장 연계)",
+        "snapDistM": 8.0
+      },
+      {
+        "code": "203",
+        "line": 2,
+        "nameKo": "치동천·11자상가",
+        "nameEn": "Chidongcheon / 11-za Arcade",
+        "x": 1974.2,
+        "z": -1009.2,
+        "yaw": 1.3734,
+        "chainageM": 2648.0,
+        "platformType": "island",
+        "isTransfer": false,
+        "notes": "영천동 11자상가·한백초·중·고교 인근",
+        "snapDistM": 29.3
+      },
+      {
+        "code": "204",
+        "line": 2,
+        "nameKo": "청계중앙공원·카림애비뉴",
+        "nameEn": "Cheonggye Central Park",
+        "x": 2626.7,
+        "z": -168.9,
+        "yaw": 0.5282,
+        "chainageM": 3739.5,
+        "platformType": "island",
+        "isTransfer": false,
+        "notes": "청계중앙공원·카림애비뉴 동탄1차·리베라CC 서측",
+        "snapDistM": 61.7
+      },
+      {
+        "code": "205",
+        "line": 2,
+        "nameKo": "목동 북측·이음터",
+        "nameEn": "Mok-dong North",
+        "x": 3407.7,
+        "z": 1267.2,
+        "yaw": 0.2632,
+        "chainageM": 5377.1,
+        "platformType": "island",
+        "isTransfer": false,
+        "notes": "동탄숲 생태터널 남측 출구·목동이음터·목동공원",
+        "snapDistM": 49.4
+      },
+      {
+        "code": "206",
+        "line": 2,
+        "nameKo": "목동 남측·신리천공원",
+        "nameEn": "Mok-dong South",
+        "x": 3271.4,
+        "z": 2154.2,
+        "yaw": -0.2333,
+        "chainageM": 6282.0,
+        "platformType": "island",
+        "isTransfer": false,
+        "notes": "신리천공원·창의고 인근",
+        "snapDistM": 111.7
+      },
+      {
+        "code": "207",
+        "line": 2,
+        "nameKo": "산척동 북측·신리IC",
+        "nameEn": "Sancheok North",
+        "x": 3060.7,
+        "z": 3035.6,
+        "yaw": -0.2378,
+        "chainageM": 7188.3,
+        "platformType": "island",
+        "isTransfer": false,
+        "notes": "산척동·동탄호수공원 북동측",
+        "snapDistM": 61.0
+      },
+      {
+        "code": "208",
+        "line": 2,
+        "nameKo": "산척동 남측·호수공원",
+        "nameEn": "Sancheok South",
+        "x": 2512.0,
+        "z": 3803.6,
+        "yaw": -1.4304,
+        "chainageM": 8215.7,
+        "platformType": "island",
+        "isTransfer": false,
+        "notes": "동탄호수공원 남동측 상권·주거지",
+        "snapDistM": 56.9
+      },
+      {
+        "code": "209",
+        "line": 2,
+        "nameKo": "동탄호수공원 환승",
+        "nameEn": "Dongtan Lake Park Transfer",
+        "x": 1921.1,
+        "z": 3855.6,
+        "yaw": -0.094,
+        "chainageM": 8845.2,
+        "platformType": "island",
+        "isTransfer": true,
+        "notes": "1호선 112정거장 환승 결절점",
+        "snapDistM": 6.1
+      },
+      {
+        "code": "210",
+        "line": 2,
+        "nameKo": "장지동·차량기지",
+        "nameEn": "Jangji / Tram Depot",
+        "x": 1606.9,
+        "z": 4623.5,
+        "yaw": -0.4732,
+        "chainageM": 9686.7,
+        "platformType": "side",
+        "isTransfer": false,
+        "notes": "동탄도시철도 차량기지 인근 종점",
+        "snapDistM": 7.7
+      }
+    ]
+  },
+  "stationExits": {
+    "stationNameKo": "동탄역",
+    "stationNameEn": "Dongtan Station",
+    "addressKo": "경기도 화성시 동탄역로 지하 151",
+    "operationalLines": [
+      "SRT",
+      "GTX-A"
+    ],
+    "plannedLines": [
+      "인동선 (인덕원~동탄 복선전철, 117정거장)",
+      "동탄트램 1호선 (107정거장)",
+      "동탄트램 2호선 (201정거장)"
+    ],
+    "indongNote": "SRT/GTX-A 공식 운영 출입구는 현재 1~4번(동측 1·2번 2016-12 개통, 서측 3·4번 2024-12-28 개통)이며, 롯데백화점 B2 직결통로 및 상부공원 중앙 출입구와 인동선 117정거장(서측 5·6번 출입구 요구 구간 + 북측 환승출입구)을 모두 반영함.",
+    "indongAlignment": {
+      "stationCode": "117",
+      "roadAxis": "동탄광역환승로 / 동탄역로 지하",
+      "depthM": 32.0,
+      "pts": [
+        [
+          420.0,
+          -156.0
+        ],
+        [
+          720.0,
+          -156.0
+        ],
+        [
+          993.5,
+          -156.0
+        ],
+        [
+          1160.0,
+          -156.0
+        ],
+        [
+          1260.0,
+          -156.0
+        ]
+      ]
+    },
+    "entrances": [
+      {
+        "id": "exit-1",
+        "exitNumber": "1",
+        "labelKo": "동탄역 1번 출구",
+        "labelEn": "Dongtan Station Exit 1",
+        "system": "SRT · GTX-A",
+        "status": "operational",
+        "opened": "2016-12",
+        "side": "east_north",
+        "x": 1009.5,
+        "z": -42.0,
+        "facingYaw": -1.5708,
+        "widthM": 9.0,
+        "depthM": 16.0,
+        "canopyHeightM": 5.2,
+        "hasEscalator": true,
+        "hasElevator": true,
+        "destinationKo": "롯데백화점 동탄점 · 라스플로레스 · 동탄역로 북측 · 동탄대로"
+      },
+      {
+        "id": "exit-2",
+        "exitNumber": "2",
+        "labelKo": "동탄역 2번 출구",
+        "labelEn": "Dongtan Station Exit 2",
+        "system": "SRT · GTX-A",
+        "status": "operational",
+        "opened": "2016-12",
+        "side": "east_south",
+        "x": 1009.5,
+        "z": 86.0,
+        "facingYaw": -1.5708,
+        "widthM": 9.0,
+        "depthM": 16.0,
+        "canopyHeightM": 5.2,
+        "hasEscalator": true,
+        "hasElevator": true,
+        "destinationKo": "동탄역 롯데캐슬 · 프런트캐슬 · 시범단지 · 동탄오산로 동측"
+      },
+      {
+        "id": "exit-3",
+        "exitNumber": "3",
+        "labelKo": "동탄역 3번 출구",
+        "labelEn": "Dongtan Station Exit 3",
+        "system": "SRT · GTX-A",
+        "status": "operational",
+        "opened": "2024-12-28",
+        "side": "west_north",
+        "x": 918.0,
+        "z": -56.0,
+        "facingYaw": 1.5708,
+        "widthM": 10.0,
+        "depthM": 17.5,
+        "canopyHeightM": 5.5,
+        "hasEscalator": true,
+        "hasElevator": true,
+        "destinationKo": "경부 상부연결공원 북측 · 동탄여울공원 · 반도유보라 7·8차 · Future AI Center"
+      },
+      {
+        "id": "exit-4",
+        "exitNumber": "4",
+        "labelKo": "동탄역 4번 출구",
+        "labelEn": "Dongtan Station Exit 4",
+        "system": "SRT · GTX-A",
+        "status": "operational",
+        "opened": "2024-12-28",
+        "side": "west_south",
+        "x": 918.0,
+        "z": 96.0,
+        "facingYaw": 1.5708,
+        "widthM": 10.0,
+        "depthM": 17.5,
+        "canopyHeightM": 5.5,
+        "hasEscalator": true,
+        "hasElevator": true,
+        "destinationKo": "경부 상부연결공원 남측 · 힐스테이트 동탄역 센트릭 · 디에트르 · SK hynix R&D"
+      },
+      {
+        "id": "conn-lotte-b2",
+        "exitNumber": "B2",
+        "labelKo": "롯데백화점 동탄점 직결 출입구",
+        "labelEn": "Lotte Dept. Store Underground Link",
+        "system": "SRT · GTX-A",
+        "status": "operational",
+        "opened": "2021-08",
+        "side": "east_center",
+        "x": 1018.5,
+        "z": 12.0,
+        "facingYaw": -1.5708,
+        "widthM": 12.0,
+        "depthM": 11.0,
+        "canopyHeightM": 4.8,
+        "hasEscalator": true,
+        "hasElevator": true,
+        "destinationKo": "롯데백화점 동탄점 B2 연결통로 · 동탄역 대합실 직결"
+      },
+      {
+        "id": "conn-upper-park",
+        "exitNumber": "P",
+        "labelKo": "동탄역 상부공원 중앙 환승출입구",
+        "labelEn": "Upper Park Central Transfer Gate",
+        "system": "SRT · GTX-A · 환승광장",
+        "status": "masterplan",
+        "opened": "planned",
+        "side": "center_plaza",
+        "x": 964.0,
+        "z": -38.0,
+        "facingYaw": 0.0,
+        "widthM": 14.0,
+        "depthM": 12.0,
+        "canopyHeightM": 6.0,
+        "hasEscalator": true,
+        "hasElevator": true,
+        "destinationKo": "경부고속도로 상부공원 중앙광장 · 중앙여객통로 · GTX-A/SRT 대합실"
+      },
+      {
+        "id": "indong-exit-5",
+        "exitNumber": "5(예정)",
+        "labelKo": "인동선 동탄역 5번 출입구 (예정)",
+        "labelEn": "Indong Line Dongtan Exit 5 (Planned)",
+        "system": "인동선 (117정거장)",
+        "status": "planned_construction",
+        "opened": "2029 (est.)",
+        "side": "west_indong_north",
+        "x": 886.0,
+        "z": -136.0,
+        "facingYaw": 0.0,
+        "widthM": 10.5,
+        "depthM": 16.5,
+        "canopyHeightM": 5.4,
+        "hasEscalator": true,
+        "hasElevator": true,
+        "destinationKo": "인덕원~동탄 복선전철 서측 환승 · NVIDIA Endeavor · 상부공원 북광장"
+      },
+      {
+        "id": "indong-exit-6",
+        "exitNumber": "6(예정)",
+        "labelKo": "인동선 동탄역 6번 출입구 (예정)",
+        "labelEn": "Indong Line Dongtan Exit 6 (Planned)",
+        "system": "인동선 (117정거장)",
+        "status": "planned_construction",
+        "opened": "2029 (est.)",
+        "side": "west_indong_far",
+        "x": 798.0,
+        "z": -176.0,
+        "facingYaw": 3.1416,
+        "widthM": 10.5,
+        "depthM": 16.5,
+        "canopyHeightM": 5.4,
+        "hasEscalator": true,
+        "hasElevator": true,
+        "destinationKo": "인덕원~동탄 복선전철 서북측 출입구 (서측 5·6번 출입구 요구 구간) · 동탄광역환승센터"
+      },
+      {
+        "id": "indong-north-hub",
+        "exitNumber": "I-1(예정)",
+        "labelKo": "인동선 동탄역 북측 환승출입구 (예정)",
+        "labelEn": "Indong Line North Transfer Pavilion",
+        "system": "인동선 · 트램 2호선 환승",
+        "status": "planned_construction",
+        "opened": "2029 (est.)",
+        "side": "north_transfer_hub",
+        "x": 1018.0,
+        "z": -176.0,
+        "facingYaw": 3.1416,
+        "widthM": 12.0,
+        "depthM": 15.0,
+        "canopyHeightM": 5.6,
+        "hasEscalator": true,
+        "hasElevator": true,
+        "destinationKo": "인동선(117정거장) · 트램 2호선(201정거장) · 라스플로레스 · 롯데백화점 북측"
+      }
+    ]
+  },
+  "pedestrianOverpassesAudit": {
+    "summaryCounts": {
+      "DONE:ALREADY_ELEVATED_V19": 29,
+      "OK:KEEP_AT_GRADE_CROSSWALK": 20,
+      "P0:ELEVATE_OVERPASS": 40,
+      "P1:ELEVATE_OVERPASS": 13,
+      "P2:SPLIT_OR_VERIFY_GRADE": 81
+    },
+    "totalFlaggedCrossings": 134,
+    "p0Count": 40,
+    "p1Count": 13,
+    "p2Count": 81,
+    "existingFootBridgesOverWater": 127,
+    "existingFootBridgesOverRoad": 29,
+    "recommendedClearanceM": 5.6,
+    "note": "Re-audited against v19: 29 footway overpasses are now elevated (isBridge=True, overRoad=True, layer>=1) and 426 flat strips trimmed; remaining flagged crossings below are exact v19 indices. P0 crossings span motorway/trunk roads or carry '육교' in their name (incl. foot[4243] on 동부대로). P1 crossings are mid-length footways crossing primary/secondary boulevards far from any crosswalk.",
+    "crossings": [
+      {
+        "footIdx": 3789,
+        "name": "장지천 자전거길",
+        "cx": -104.8,
+        "cz": 4317.8,
+        "lenM": 39.6,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "동부대로[trunk]"
+        ],
+        "intersections": [
+          {
+            "x": -103.5,
+            "z": 4318.0,
+            "veh": "동부대로",
+            "cls": "trunk"
+          },
+          {
+            "x": -111.8,
+            "z": 4316.7,
+            "veh": "동부대로",
+            "cls": "trunk"
+          }
+        ]
+      },
+      {
+        "footIdx": 4442,
+        "name": "장지천 자전거길",
+        "cx": -102.2,
+        "cz": 4298.6,
+        "lenM": 45.4,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "동부대로[trunk]"
+        ],
+        "intersections": [
+          {
+            "x": -98.1,
+            "z": 4299.3,
+            "veh": "동부대로",
+            "cls": "trunk"
+          },
+          {
+            "x": -106.3,
+            "z": 4298.0,
+            "veh": "동부대로",
+            "cls": "trunk"
+          }
+        ]
+      },
+      {
+        "footIdx": 4375,
+        "name": "",
+        "cx": 11.3,
+        "cz": 2396.1,
+        "lenM": 31.1,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "수도권제2순환고속도로[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 10.7,
+            "z": 2401.6,
+            "veh": "수도권제2순환고속도로",
+            "cls": "motorway"
+          },
+          {
+            "x": 11.9,
+            "z": 2390.8,
+            "veh": "수도권제2순환고속도로",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 4429,
+        "name": "송방천 자전거길",
+        "cx": 55.4,
+        "cz": 3522.6,
+        "lenM": 50.4,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "동부대로[trunk]"
+        ],
+        "intersections": [
+          {
+            "x": 60.2,
+            "z": 3523.0,
+            "veh": "동부대로",
+            "cls": "trunk"
+          },
+          {
+            "x": 50.4,
+            "z": 3522.2,
+            "veh": "동부대로",
+            "cls": "trunk"
+          }
+        ]
+      },
+      {
+        "footIdx": 4698,
+        "name": "치동천 자전거길",
+        "cx": 288.8,
+        "cz": -726.3,
+        "lenM": 32.0,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "(unnamed)[trunk]",
+          "동부대로[trunk]"
+        ],
+        "intersections": [
+          {
+            "x": 282.5,
+            "z": -726.8,
+            "veh": "동부대로",
+            "cls": "trunk"
+          },
+          {
+            "x": 289.8,
+            "z": -726.2,
+            "veh": "동부대로",
+            "cls": "trunk"
+          },
+          {
+            "x": 274.9,
+            "z": -727.5,
+            "veh": "",
+            "cls": "trunk"
+          },
+          {
+            "x": 296.8,
+            "z": -725.6,
+            "veh": "",
+            "cls": "trunk"
+          }
+        ]
+      },
+      {
+        "footIdx": 4065,
+        "name": "",
+        "cx": 291.3,
+        "cz": -775.9,
+        "lenM": 36.5,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "(unnamed)[trunk]",
+          "동부대로[trunk]"
+        ],
+        "intersections": [
+          {
+            "x": 283.0,
+            "z": -776.6,
+            "veh": "동부대로",
+            "cls": "trunk"
+          },
+          {
+            "x": 289.6,
+            "z": -776.2,
+            "veh": "동부대로",
+            "cls": "trunk"
+          },
+          {
+            "x": 276.0,
+            "z": -777.1,
+            "veh": "",
+            "cls": "trunk"
+          },
+          {
+            "x": 296.5,
+            "z": -775.7,
+            "veh": "",
+            "cls": "trunk"
+          }
+        ]
+      },
+      {
+        "footIdx": 4464,
+        "name": "",
+        "cx": 316.1,
+        "cz": 4389.6,
+        "lenM": 32.6,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "경부고속도로[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 310.2,
+            "z": 4387.8,
+            "veh": "경부고속도로",
+            "cls": "motorway"
+          },
+          {
+            "x": 322.0,
+            "z": 4391.3,
+            "veh": "경부고속도로",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 4517,
+        "name": "장지천 자전거길",
+        "cx": 320.7,
+        "cz": 4363.0,
+        "lenM": 33.1,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "경부고속도로[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 319.6,
+            "z": 4362.6,
+            "veh": "경부고속도로",
+            "cls": "motorway"
+          },
+          {
+            "x": 331.7,
+            "z": 4366.7,
+            "veh": "경부고속도로",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 4030,
+        "name": "",
+        "cx": 383.3,
+        "cz": -1890.6,
+        "lenM": 36.6,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "(unnamed)[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 381.3,
+            "z": -1895.1,
+            "veh": "",
+            "cls": "motorway"
+          },
+          {
+            "x": 379.0,
+            "z": -1879.7,
+            "veh": "",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 4501,
+        "name": "",
+        "cx": 601.0,
+        "cz": 3613.6,
+        "lenM": 16.9,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "경부고속도로[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 599.4,
+            "z": 3613.3,
+            "veh": "경부고속도로",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 4485,
+        "name": "송방천 자전거길",
+        "cx": 615.2,
+        "cz": 3592.2,
+        "lenM": 35.7,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "경부고속도로[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 607.7,
+            "z": 3590.7,
+            "veh": "경부고속도로",
+            "cls": "motorway"
+          },
+          {
+            "x": 622.7,
+            "z": 3593.7,
+            "veh": "경부고속도로",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 4488,
+        "name": "",
+        "cx": 615.2,
+        "cz": 3592.2,
+        "lenM": 35.7,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "경부고속도로[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 607.7,
+            "z": 3590.7,
+            "veh": "경부고속도로",
+            "cls": "motorway"
+          },
+          {
+            "x": 622.7,
+            "z": 3593.7,
+            "veh": "경부고속도로",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 4837,
+        "name": "",
+        "cx": 831.7,
+        "cz": -1830.2,
+        "lenM": 29.2,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "(unnamed)[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 831.2,
+            "z": -1824.0,
+            "veh": "",
+            "cls": "motorway"
+          },
+          {
+            "x": 832.0,
+            "z": -1836.3,
+            "veh": "",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 4822,
+        "name": "",
+        "cx": 853.4,
+        "cz": -1827.2,
+        "lenM": 28.6,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "(unnamed)[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 852.9,
+            "z": -1821.3,
+            "veh": "",
+            "cls": "motorway"
+          },
+          {
+            "x": 853.9,
+            "z": -1833.0,
+            "veh": "",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 5576,
+        "name": "",
+        "cx": 931.0,
+        "cz": 1823.4,
+        "lenM": 20.2,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "경부고속도로[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 931.1,
+            "z": 1823.4,
+            "veh": "경부고속도로",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 4802,
+        "name": "",
+        "cx": 941.5,
+        "cz": -646.5,
+        "lenM": 28.8,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "경부고속도로[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 927.9,
+            "z": -645.7,
+            "veh": "경부고속도로",
+            "cls": "motorway"
+          },
+          {
+            "x": 945.8,
+            "z": -646.8,
+            "veh": "경부고속도로",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 5575,
+        "name": "",
+        "cx": 954.0,
+        "cz": 1821.0,
+        "lenM": 20.2,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "경부고속도로[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 954.0,
+            "z": 1821.1,
+            "veh": "경부고속도로",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 4996,
+        "name": "",
+        "cx": 1448.2,
+        "cz": 2484.6,
+        "lenM": 23.7,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "(unnamed)[motorway]",
+          "수도권제2순환고속도로[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 1447.7,
+            "z": 2483.5,
+            "veh": "수도권제2순환고속도로",
+            "cls": "motorway"
+          },
+          {
+            "x": 1449.3,
+            "z": 2487.7,
+            "veh": "",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 5213,
+        "name": "",
+        "cx": 1464.0,
+        "cz": 2483.0,
+        "lenM": 21.4,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "(unnamed)[motorway]",
+          "수도권제2순환고속도로[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 1464.1,
+            "z": 2483.0,
+            "veh": "수도권제2순환고속도로",
+            "cls": "motorway"
+          },
+          {
+            "x": 1464.8,
+            "z": 2485.0,
+            "veh": "",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 5776,
+        "name": "",
+        "cx": 2343.8,
+        "cz": 2212.8,
+        "lenM": 35.5,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "수도권제2순환고속도로[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 2349.2,
+            "z": 2217.3,
+            "veh": "수도권제2순환고속도로",
+            "cls": "motorway"
+          },
+          {
+            "x": 2338.5,
+            "z": 2208.4,
+            "veh": "수도권제2순환고속도로",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 5804,
+        "name": "",
+        "cx": 2358.2,
+        "cz": 2204.6,
+        "lenM": 35.3,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "수도권제2순환고속도로[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 2363.5,
+            "z": 2209.0,
+            "veh": "수도권제2순환고속도로",
+            "cls": "motorway"
+          },
+          {
+            "x": 2352.9,
+            "z": 2200.1,
+            "veh": "수도권제2순환고속도로",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 5805,
+        "name": "",
+        "cx": 2586.9,
+        "cz": 2052.2,
+        "lenM": 39.5,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "수도권제2순환고속도로[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 2586.9,
+            "z": 2059.2,
+            "veh": "수도권제2순환고속도로",
+            "cls": "motorway"
+          },
+          {
+            "x": 2587.0,
+            "z": 2045.1,
+            "veh": "수도권제2순환고속도로",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 5937,
+        "name": "",
+        "cx": 2603.6,
+        "cz": 2039.7,
+        "lenM": 39.2,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "수도권제2순환고속도로[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 2603.5,
+            "z": 2046.5,
+            "veh": "수도권제2순환고속도로",
+            "cls": "motorway"
+          },
+          {
+            "x": 2603.7,
+            "z": 2032.8,
+            "veh": "수도권제2순환고속도로",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 5569,
+        "name": "",
+        "cx": 2683.1,
+        "cz": 1973.3,
+        "lenM": 45.7,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "수도권제2순환고속도로[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 2690.8,
+            "z": 1973.4,
+            "veh": "수도권제2순환고속도로",
+            "cls": "motorway"
+          },
+          {
+            "x": 2675.5,
+            "z": 1973.2,
+            "veh": "수도권제2순환고속도로",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 5745,
+        "name": "",
+        "cx": 2728.0,
+        "cz": 1932.0,
+        "lenM": 44.4,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "수도권제2순환고속도로[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 2735.6,
+            "z": 1932.1,
+            "veh": "수도권제2순환고속도로",
+            "cls": "motorway"
+          },
+          {
+            "x": 2720.1,
+            "z": 1932.0,
+            "veh": "수도권제2순환고속도로",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 5738,
+        "name": "신리천 자전거길",
+        "cx": 2740.9,
+        "cz": 1917.0,
+        "lenM": 44.8,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "수도권제2순환고속도로[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 2753.2,
+            "z": 1915.6,
+            "veh": "수도권제2순환고속도로",
+            "cls": "motorway"
+          },
+          {
+            "x": 2738.2,
+            "z": 1914.5,
+            "veh": "수도권제2순환고속도로",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 6109,
+        "name": "",
+        "cx": 2808.3,
+        "cz": 1854.2,
+        "lenM": 44.7,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "수도권제2순환고속도로[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 2816.8,
+            "z": 1854.2,
+            "veh": "수도권제2순환고속도로",
+            "cls": "motorway"
+          },
+          {
+            "x": 2800.0,
+            "z": 1854.2,
+            "veh": "수도권제2순환고속도로",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 5724,
+        "name": "",
+        "cx": 2833.6,
+        "cz": 1827.9,
+        "lenM": 44.1,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "수도권제2순환고속도로[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 2841.9,
+            "z": 1827.9,
+            "veh": "수도권제2순환고속도로",
+            "cls": "motorway"
+          },
+          {
+            "x": 2825.5,
+            "z": 1827.9,
+            "veh": "수도권제2순환고속도로",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 6241,
+        "name": "",
+        "cx": 3180.5,
+        "cz": 5206.9,
+        "lenM": 28.9,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "(unnamed)[primary]",
+          "용구대로[trunk]"
+        ],
+        "intersections": [
+          {
+            "x": 3193.0,
+            "z": 5211.4,
+            "veh": "",
+            "cls": "primary"
+          },
+          {
+            "x": 3176.3,
+            "z": 5205.3,
+            "veh": "용구대로",
+            "cls": "trunk"
+          },
+          {
+            "x": 3184.8,
+            "z": 5208.4,
+            "veh": "용구대로",
+            "cls": "trunk"
+          }
+        ]
+      },
+      {
+        "footIdx": 6238,
+        "name": "",
+        "cx": 3188.2,
+        "cz": 5136.9,
+        "lenM": 29.9,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "용구대로[trunk]"
+        ],
+        "intersections": [
+          {
+            "x": 3183.2,
+            "z": 5135.4,
+            "veh": "용구대로",
+            "cls": "trunk"
+          },
+          {
+            "x": 3193.0,
+            "z": 5138.3,
+            "veh": "용구대로",
+            "cls": "trunk"
+          }
+        ]
+      },
+      {
+        "footIdx": 6491,
+        "name": "",
+        "cx": 3469.5,
+        "cz": 2917.9,
+        "lenM": 37.9,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "(unnamed)[trunk]",
+          "용구대로[trunk]"
+        ],
+        "intersections": [
+          {
+            "x": 3468.8,
+            "z": 2918.0,
+            "veh": "용구대로",
+            "cls": "trunk"
+          },
+          {
+            "x": 3477.5,
+            "z": 2917.3,
+            "veh": "용구대로",
+            "cls": "trunk"
+          },
+          {
+            "x": 3483.8,
+            "z": 2916.8,
+            "veh": "",
+            "cls": "trunk"
+          },
+          {
+            "x": 3456.2,
+            "z": 2919.0,
+            "veh": "",
+            "cls": "trunk"
+          }
+        ]
+      },
+      {
+        "footIdx": 6447,
+        "name": "",
+        "cx": 3476.1,
+        "cz": 2883.7,
+        "lenM": 41.9,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "(unnamed)[trunk]",
+          "용구대로[trunk]"
+        ],
+        "intersections": [
+          {
+            "x": 3474.7,
+            "z": 2883.7,
+            "veh": "용구대로",
+            "cls": "trunk"
+          },
+          {
+            "x": 3483.1,
+            "z": 2883.2,
+            "veh": "용구대로",
+            "cls": "trunk"
+          },
+          {
+            "x": 3488.9,
+            "z": 2882.8,
+            "veh": "",
+            "cls": "trunk"
+          },
+          {
+            "x": 3463.4,
+            "z": 2884.5,
+            "veh": "",
+            "cls": "trunk"
+          }
+        ]
+      },
+      {
+        "footIdx": 6468,
+        "name": "",
+        "cx": 3597.4,
+        "cz": 2430.1,
+        "lenM": 30.1,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "용구대로[trunk]"
+        ],
+        "intersections": [
+          {
+            "x": 3592.3,
+            "z": 2429.5,
+            "veh": "용구대로",
+            "cls": "trunk"
+          },
+          {
+            "x": 3602.5,
+            "z": 2430.7,
+            "veh": "용구대로",
+            "cls": "trunk"
+          }
+        ]
+      },
+      {
+        "footIdx": 6655,
+        "name": "",
+        "cx": 3608.1,
+        "cz": 2396.8,
+        "lenM": 30.1,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "용구대로[trunk]"
+        ],
+        "intersections": [
+          {
+            "x": 3603.0,
+            "z": 2396.1,
+            "veh": "용구대로",
+            "cls": "trunk"
+          },
+          {
+            "x": 3613.2,
+            "z": 2397.5,
+            "veh": "용구대로",
+            "cls": "trunk"
+          }
+        ]
+      },
+      {
+        "footIdx": 6512,
+        "name": "",
+        "cx": 3720.3,
+        "cz": 2047.7,
+        "lenM": 29.0,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "용구대로[trunk]"
+        ],
+        "intersections": [
+          {
+            "x": 3715.7,
+            "z": 2046.6,
+            "veh": "용구대로",
+            "cls": "trunk"
+          },
+          {
+            "x": 3725.0,
+            "z": 2048.8,
+            "veh": "용구대로",
+            "cls": "trunk"
+          }
+        ]
+      },
+      {
+        "footIdx": 6022,
+        "name": "",
+        "cx": 3961.1,
+        "cz": -340.6,
+        "lenM": 19.6,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "용구대로[trunk]"
+        ],
+        "intersections": [
+          {
+            "x": 3956.0,
+            "z": -340.8,
+            "veh": "용구대로",
+            "cls": "trunk"
+          }
+        ]
+      },
+      {
+        "footIdx": 6694,
+        "name": "",
+        "cx": 3981.8,
+        "cz": -340.6,
+        "lenM": 21.7,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "용구대로[trunk]"
+        ],
+        "intersections": [
+          {
+            "x": 3983.4,
+            "z": -340.6,
+            "veh": "용구대로",
+            "cls": "trunk"
+          }
+        ]
+      },
+      {
+        "footIdx": 6686,
+        "name": "",
+        "cx": 4163.0,
+        "cz": -350.4,
+        "lenM": 22.6,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "(unnamed)[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 4163.1,
+            "z": -350.4,
+            "veh": "",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 6687,
+        "name": "",
+        "cx": 4225.7,
+        "cz": -355.4,
+        "lenM": 55.4,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "수도권제2순환고속도로[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 4239.3,
+            "z": -354.5,
+            "veh": "수도권제2순환고속도로",
+            "cls": "motorway"
+          },
+          {
+            "x": 4212.7,
+            "z": -356.5,
+            "veh": "수도권제2순환고속도로",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 6688,
+        "name": "",
+        "cx": 4290.8,
+        "cz": -356.8,
+        "lenM": 24.4,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P0",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "(unnamed)[motorway]"
+        ],
+        "intersections": [
+          {
+            "x": 4290.7,
+            "z": -356.7,
+            "veh": "",
+            "cls": "motorway"
+          }
+        ]
+      },
+      {
+        "footIdx": 3814,
+        "name": "",
+        "cx": -114.9,
+        "cz": 2985.9,
+        "lenM": 106.4,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P1",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "동탄세교로[secondary]"
+        ],
+        "intersections": [
+          {
+            "x": -128.9,
+            "z": 3037.3,
+            "veh": "동탄세교로",
+            "cls": "secondary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4459,
+        "name": "",
+        "cx": 215.2,
+        "cz": 3508.3,
+        "lenM": 256.9,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P1",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "동부대로[primary]"
+        ],
+        "intersections": [
+          {
+            "x": 75.2,
+            "z": 3484.3,
+            "veh": "동부대로",
+            "cls": "primary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4803,
+        "name": "",
+        "cx": 1285.9,
+        "cz": -652.5,
+        "lenM": 94.7,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P1",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "동탄대로[primary]"
+        ],
+        "intersections": [
+          {
+            "x": 1241.2,
+            "z": -646.6,
+            "veh": "동탄대로",
+            "cls": "primary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5739,
+        "name": "신리천 자전거길",
+        "cx": 1368.6,
+        "cz": 1744.2,
+        "lenM": 157.6,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P1",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "동탄대로[primary]"
+        ],
+        "intersections": [
+          {
+            "x": 1446.4,
+            "z": 1758.0,
+            "veh": "동탄대로",
+            "cls": "primary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5317,
+        "name": "장지천 자전거길",
+        "cx": 1705.2,
+        "cz": 4630.7,
+        "lenM": 192.6,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P1",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "동탄대로[primary]"
+        ],
+        "intersections": [
+          {
+            "x": 1634.6,
+            "z": 4596.4,
+            "veh": "동탄대로",
+            "cls": "primary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5639,
+        "name": "",
+        "cx": 1929.8,
+        "cz": -410.1,
+        "lenM": 46.1,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P1",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "동탄치동천로[primary]"
+        ],
+        "intersections": [
+          {
+            "x": 1930.6,
+            "z": -412.9,
+            "veh": "동탄치동천로",
+            "cls": "primary"
+          },
+          {
+            "x": 1927.4,
+            "z": -401.4,
+            "veh": "동탄치동천로",
+            "cls": "primary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5553,
+        "name": "",
+        "cx": 1969.3,
+        "cz": 3440.6,
+        "lenM": 163.8,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P1",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "동탄대로[primary]",
+          "산척교[secondary]"
+        ],
+        "intersections": [
+          {
+            "x": 1901.1,
+            "z": 3459.1,
+            "veh": "동탄대로",
+            "cls": "primary"
+          },
+          {
+            "x": 1924.6,
+            "z": 3453.1,
+            "veh": "산척교",
+            "cls": "secondary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5826,
+        "name": "",
+        "cx": 2400.8,
+        "cz": 3065.2,
+        "lenM": 50.1,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P1",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "동탄산척로[secondary]"
+        ],
+        "intersections": [
+          {
+            "x": 2400.9,
+            "z": 3054.5,
+            "veh": "동탄산척로",
+            "cls": "secondary"
+          },
+          {
+            "x": 2400.8,
+            "z": 3067.2,
+            "veh": "동탄산척로",
+            "cls": "secondary"
+          }
+        ]
+      },
+      {
+        "footIdx": 6183,
+        "name": "",
+        "cx": 2610.8,
+        "cz": 3770.2,
+        "lenM": 36.1,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P1",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "동탄순환대로[secondary]"
+        ],
+        "intersections": [
+          {
+            "x": 2610.7,
+            "z": 3769.9,
+            "veh": "동탄순환대로",
+            "cls": "secondary"
+          }
+        ]
+      },
+      {
+        "footIdx": 6239,
+        "name": "",
+        "cx": 3150.9,
+        "cz": 5122.7,
+        "lenM": 55.9,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P1",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "(unnamed)[primary]"
+        ],
+        "intersections": [
+          {
+            "x": 3161.6,
+            "z": 5129.0,
+            "veh": "",
+            "cls": "primary"
+          },
+          {
+            "x": 3171.2,
+            "z": 5131.8,
+            "veh": "",
+            "cls": "primary"
+          }
+        ]
+      },
+      {
+        "footIdx": 6245,
+        "name": "",
+        "cx": 3151.5,
+        "cz": 5154.2,
+        "lenM": 48.6,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P1",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "(unnamed)[primary]"
+        ],
+        "intersections": [
+          {
+            "x": 3141.7,
+            "z": 5170.7,
+            "veh": "",
+            "cls": "primary"
+          },
+          {
+            "x": 3155.7,
+            "z": 5146.2,
+            "veh": "",
+            "cls": "primary"
+          }
+        ]
+      },
+      {
+        "footIdx": 6247,
+        "name": "",
+        "cx": 3238.8,
+        "cz": 5226.2,
+        "lenM": 119.2,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P1",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "(unnamed)[primary]"
+        ],
+        "intersections": [
+          {
+            "x": 3207.0,
+            "z": 5204.7,
+            "veh": "",
+            "cls": "primary"
+          },
+          {
+            "x": 3280.5,
+            "z": 5248.2,
+            "veh": "",
+            "cls": "primary"
+          },
+          {
+            "x": 3208.9,
+            "z": 5218.4,
+            "veh": "",
+            "cls": "primary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5577,
+        "name": "",
+        "cx": 3313.1,
+        "cz": 2249.6,
+        "lenM": 130.5,
+        "isBridge": false,
+        "layer": 0,
+        "action": "ELEVATE_OVERPASS",
+        "priority": "P1",
+        "targetClearanceM": 5.6,
+        "crossedRoads": [
+          "동탄순환대로[secondary]"
+        ],
+        "intersections": [
+          {
+            "x": 3269.1,
+            "z": 2205.4,
+            "veh": "동탄순환대로",
+            "cls": "secondary"
+          }
+        ]
+      },
+      {
+        "footIdx": 3742,
+        "name": "",
+        "cx": -1268.5,
+        "cz": 3582.6,
+        "lenM": 11.1,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "삼미로[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": -1263.1,
+            "z": 3582.1,
+            "veh": "삼미로",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 3748,
+        "name": "",
+        "cx": -1184.9,
+        "cz": 2825.7,
+        "lenM": 1881.6,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄세교로[secondary]"
+        ],
+        "intersections": [
+          {
+            "x": -1276.4,
+            "z": 3136.0,
+            "veh": "동탄세교로",
+            "cls": "secondary"
+          },
+          {
+            "x": -1275.0,
+            "z": 3152.7,
+            "veh": "동탄세교로",
+            "cls": "secondary"
+          }
+        ]
+      },
+      {
+        "footIdx": 3753,
+        "name": "오산천 자전거길",
+        "cx": -744.5,
+        "cz": 4183.1,
+        "lenM": 198.6,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "Geumo Bridge[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": -817.4,
+            "z": 4267.3,
+            "veh": "Geumo Bridge",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 3739,
+        "name": "",
+        "cx": -594.9,
+        "cz": 3038.7,
+        "lenM": 244.5,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "금곡로[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": -516.3,
+            "z": 3023.4,
+            "veh": "금곡로",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 3782,
+        "name": "",
+        "cx": -397.0,
+        "cz": 4118.8,
+        "lenM": 210.0,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": -404.2,
+            "z": 4225.5,
+            "veh": "",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 3799,
+        "name": "",
+        "cx": -337.2,
+        "cz": 3888.1,
+        "lenM": 148.2,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": -335.7,
+            "z": 3900.4,
+            "veh": "",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 3824,
+        "name": "",
+        "cx": -326.7,
+        "cz": 3270.0,
+        "lenM": 987.4,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄세교로[secondary]"
+        ],
+        "intersections": [
+          {
+            "x": -243.9,
+            "z": 3037.5,
+            "veh": "동탄세교로",
+            "cls": "secondary"
+          },
+          {
+            "x": -241.1,
+            "z": 3023.7,
+            "veh": "동탄세교로",
+            "cls": "secondary"
+          }
+        ]
+      },
+      {
+        "footIdx": 3868,
+        "name": "",
+        "cx": -252.3,
+        "cz": 718.8,
+        "lenM": 210.7,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "노작로[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": -239.0,
+            "z": 607.2,
+            "veh": "노작로",
+            "cls": "tertiary"
+          },
+          {
+            "x": -238.0,
+            "z": 618.7,
+            "veh": "노작로",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 3829,
+        "name": "",
+        "cx": -189.1,
+        "cz": 1623.4,
+        "lenM": 116.3,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "10용사로[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": -213.0,
+            "z": 1581.5,
+            "veh": "10용사로",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 3784,
+        "name": "장지천 자전거길",
+        "cx": -161.0,
+        "cz": 4266.6,
+        "lenM": 107.2,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": -189.6,
+            "z": 4240.8,
+            "veh": "",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 3853,
+        "name": "",
+        "cx": -132.1,
+        "cz": 1404.3,
+        "lenM": 273.8,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄신리천로[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": -122.7,
+            "z": 1341.2,
+            "veh": "동탄신리천로",
+            "cls": "tertiary"
+          },
+          {
+            "x": -121.3,
+            "z": 1356.3,
+            "veh": "동탄신리천로",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4332,
+        "name": "",
+        "cx": -39.4,
+        "cz": 1337.7,
+        "lenM": 87.2,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄신리천로[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": -43.4,
+            "z": 1375.4,
+            "veh": "동탄신리천로",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4457,
+        "name": "",
+        "cx": 87.0,
+        "cz": 3922.9,
+        "lenM": 285.2,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]",
+          "동부대로[primary]",
+          "동탄기흥로[primary]"
+        ],
+        "intersections": [
+          {
+            "x": 7.7,
+            "z": 3923.6,
+            "veh": "동부대로",
+            "cls": "primary"
+          },
+          {
+            "x": -19.0,
+            "z": 3924.4,
+            "veh": "동부대로",
+            "cls": "primary"
+          },
+          {
+            "x": 98.3,
+            "z": 3929.1,
+            "veh": "",
+            "cls": "tertiary"
+          },
+          {
+            "x": 207.2,
+            "z": 3930.1,
+            "veh": "동탄기흥로",
+            "cls": "primary"
+          },
+          {
+            "x": 221.3,
+            "z": 3930.2,
+            "veh": "동탄기흥로",
+            "cls": "primary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4069,
+        "name": "",
+        "cx": 143.3,
+        "cz": -937.8,
+        "lenM": 790.4,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄순환대로[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 59.6,
+            "z": -1046.8,
+            "veh": "동탄순환대로",
+            "cls": "tertiary"
+          },
+          {
+            "x": 64.3,
+            "z": -1032.2,
+            "veh": "동탄순환대로",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 3962,
+        "name": "",
+        "cx": 150.7,
+        "cz": -315.2,
+        "lenM": 90.6,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄광역환승로[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 146.2,
+            "z": -277.3,
+            "veh": "동탄광역환승로",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4462,
+        "name": "",
+        "cx": 203.2,
+        "cz": 4060.9,
+        "lenM": 504.6,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[secondary]",
+          "동탄기흥로[primary]"
+        ],
+        "intersections": [
+          {
+            "x": 222.0,
+            "z": 3873.3,
+            "veh": "동탄기흥로",
+            "cls": "primary"
+          },
+          {
+            "x": 235.5,
+            "z": 3873.5,
+            "veh": "동탄기흥로",
+            "cls": "primary"
+          },
+          {
+            "x": 246.1,
+            "z": 3903.3,
+            "veh": "",
+            "cls": "secondary"
+          }
+        ]
+      },
+      {
+        "footIdx": 3937,
+        "name": "",
+        "cx": 264.8,
+        "cz": 467.9,
+        "lenM": 248.0,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 277.7,
+            "z": 470.0,
+            "veh": "",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4477,
+        "name": "",
+        "cx": 319.4,
+        "cz": 3079.7,
+        "lenM": 454.6,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동부대로[primary]",
+          "동탄산단6길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 153.6,
+            "z": 3070.0,
+            "veh": "동부대로",
+            "cls": "primary"
+          },
+          {
+            "x": 128.1,
+            "z": 3069.7,
+            "veh": "동부대로",
+            "cls": "primary"
+          },
+          {
+            "x": 318.7,
+            "z": 3078.8,
+            "veh": "동탄산단6길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4404,
+        "name": "",
+        "cx": 337.7,
+        "cz": 3193.1,
+        "lenM": 1269.6,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]",
+          "동부대로[primary]",
+          "동탄기흥로[primary]",
+          "동탄산단6길[tertiary]",
+          "동탄산단7길[tertiary]",
+          "동탄산단8길[secondary]"
+        ],
+        "intersections": [
+          {
+            "x": -73.7,
+            "z": 3022.6,
+            "veh": "동탄산단7길",
+            "cls": "tertiary"
+          },
+          {
+            "x": 137.6,
+            "z": 3028.5,
+            "veh": "동부대로",
+            "cls": "primary"
+          },
+          {
+            "x": 163.1,
+            "z": 3028.2,
+            "veh": "동부대로",
+            "cls": "primary"
+          },
+          {
+            "x": 330.6,
+            "z": 3020.7,
+            "veh": "",
+            "cls": "tertiary"
+          },
+          {
+            "x": 376.4,
+            "z": 3499.8,
+            "veh": "동탄산단6길",
+            "cls": "tertiary"
+          },
+          {
+            "x": 486.4,
+            "z": 3022.1,
+            "veh": "동탄기흥로",
+            "cls": "primary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4031,
+        "name": "",
+        "cx": 363.8,
+        "cz": -1762.5,
+        "lenM": 270.8,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄중앙로[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 370.5,
+            "z": -1821.4,
+            "veh": "동탄중앙로",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4482,
+        "name": "",
+        "cx": 367.3,
+        "cz": 3384.5,
+        "lenM": 344.6,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄산단6길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 323.4,
+            "z": 3492.8,
+            "veh": "동탄산단6길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4250,
+        "name": "",
+        "cx": 431.0,
+        "cz": 1041.6,
+        "lenM": 257.4,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 401.0,
+            "z": 921.3,
+            "veh": "",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4101,
+        "name": "",
+        "cx": 474.4,
+        "cz": 319.4,
+        "lenM": 428.5,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄오산로[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 278.5,
+            "z": 321.2,
+            "veh": "동탄오산로",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4073,
+        "name": "",
+        "cx": 480.2,
+        "cz": -1056.7,
+        "lenM": 350.8,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 527.9,
+            "z": -1060.3,
+            "veh": "",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4057,
+        "name": "",
+        "cx": 526.9,
+        "cz": -496.7,
+        "lenM": 405.3,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄기흥로[primary]"
+        ],
+        "intersections": [
+          {
+            "x": 682.5,
+            "z": -495.9,
+            "veh": "동탄기흥로",
+            "cls": "primary"
+          },
+          {
+            "x": 704.5,
+            "z": -496.2,
+            "veh": "동탄기흥로",
+            "cls": "primary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4156,
+        "name": "",
+        "cx": 664.2,
+        "cz": 954.0,
+        "lenM": 275.0,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 662.0,
+            "z": 895.3,
+            "veh": "",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4613,
+        "name": "",
+        "cx": 701.0,
+        "cz": 1666.3,
+        "lenM": 144.3,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄대로13길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 707.6,
+            "z": 1642.9,
+            "veh": "동탄대로13길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4633,
+        "name": "",
+        "cx": 706.3,
+        "cz": 1392.3,
+        "lenM": 286.1,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄신리천로[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 712.3,
+            "z": 1489.0,
+            "veh": "동탄신리천로",
+            "cls": "tertiary"
+          },
+          {
+            "x": 712.2,
+            "z": 1475.9,
+            "veh": "동탄신리천로",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4711,
+        "name": "",
+        "cx": 758.9,
+        "cz": -1437.9,
+        "lenM": 709.1,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 814.4,
+            "z": -1602.2,
+            "veh": "",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4710,
+        "name": "",
+        "cx": 768.0,
+        "cz": -1369.1,
+        "lenM": 488.4,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 858.7,
+            "z": -1601.4,
+            "veh": "",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4576,
+        "name": "",
+        "cx": 816.4,
+        "cz": 4317.2,
+        "lenM": 276.4,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄순환대로4길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 914.7,
+            "z": 4316.1,
+            "veh": "동탄순환대로4길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4574,
+        "name": "",
+        "cx": 925.2,
+        "cz": 4474.3,
+        "lenM": 105.7,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄순환대로4길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 913.0,
+            "z": 4485.3,
+            "veh": "동탄순환대로4길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4964,
+        "name": "",
+        "cx": 978.4,
+        "cz": 582.5,
+        "lenM": 138.5,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄역로[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 989.9,
+            "z": 505.6,
+            "veh": "동탄역로",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4829,
+        "name": "",
+        "cx": 1125.8,
+        "cz": -1758.1,
+        "lenM": 14.0,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄대로 23길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 1132.3,
+            "z": -1756.3,
+            "veh": "동탄대로 23길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4949,
+        "name": "",
+        "cx": 1127.1,
+        "cz": 1721.6,
+        "lenM": 366.5,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄대로13길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 1125.5,
+            "z": 1675.0,
+            "veh": "동탄대로13길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4535,
+        "name": "",
+        "cx": 1144.9,
+        "cz": 3870.4,
+        "lenM": 928.5,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[secondary]",
+          "동탄순환대로[secondary]"
+        ],
+        "intersections": [
+          {
+            "x": 749.5,
+            "z": 3895.5,
+            "veh": "동탄순환대로",
+            "cls": "secondary"
+          },
+          {
+            "x": 749.2,
+            "z": 3914.9,
+            "veh": "동탄순환대로",
+            "cls": "secondary"
+          },
+          {
+            "x": 1418.5,
+            "z": 3855.1,
+            "veh": "",
+            "cls": "secondary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4879,
+        "name": "",
+        "cx": 1253.3,
+        "cz": -780.6,
+        "lenM": 158.7,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄대로22길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 1256.4,
+            "z": -815.0,
+            "veh": "동탄대로22길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5036,
+        "name": "",
+        "cx": 1284.3,
+        "cz": 1359.8,
+        "lenM": 377.0,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[secondary]"
+        ],
+        "intersections": [
+          {
+            "x": 1333.4,
+            "z": 1509.6,
+            "veh": "",
+            "cls": "secondary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5073,
+        "name": "",
+        "cx": 1295.0,
+        "cz": -1480.5,
+        "lenM": 931.2,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]",
+          "동탄대로 23길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 1113.0,
+            "z": -1702.6,
+            "veh": "동탄대로 23길",
+            "cls": "tertiary"
+          },
+          {
+            "x": 1204.4,
+            "z": -1159.9,
+            "veh": "동탄대로 23길",
+            "cls": "tertiary"
+          },
+          {
+            "x": 1319.2,
+            "z": -1683.7,
+            "veh": "",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4999,
+        "name": "",
+        "cx": 1393.3,
+        "cz": 2202.3,
+        "lenM": 406.8,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄대로11길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 1394.1,
+            "z": 2079.9,
+            "veh": "동탄대로11길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5072,
+        "name": "",
+        "cx": 1394.2,
+        "cz": -791.5,
+        "lenM": 98.8,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄대로22길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 1386.6,
+            "z": -815.4,
+            "veh": "동탄대로22길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5102,
+        "name": "",
+        "cx": 1415.8,
+        "cz": -525.4,
+        "lenM": 447.2,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄영천로[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 1638.4,
+            "z": -497.7,
+            "veh": "동탄영천로",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 4982,
+        "name": "",
+        "cx": 1438.3,
+        "cz": 2904.9,
+        "lenM": 177.3,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 1519.1,
+            "z": 2905.7,
+            "veh": "",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5110,
+        "name": "",
+        "cx": 1441.7,
+        "cz": 28.8,
+        "lenM": 385.8,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄대로시범길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 1528.0,
+            "z": 192.7,
+            "veh": "동탄대로시범길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5318,
+        "name": "장지천 자전거길",
+        "cx": 1460.8,
+        "cz": 4461.1,
+        "lenM": 497.4,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄대로[primary]"
+        ],
+        "intersections": [
+          {
+            "x": 1612.4,
+            "z": 4587.9,
+            "veh": "동탄대로",
+            "cls": "primary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5173,
+        "name": "",
+        "cx": 1710.8,
+        "cz": -1050.3,
+        "lenM": 651.0,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]",
+          "동탄영천로[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 1414.4,
+            "z": -1051.5,
+            "veh": "",
+            "cls": "tertiary"
+          },
+          {
+            "x": 1426.9,
+            "z": -1051.4,
+            "veh": "",
+            "cls": "tertiary"
+          },
+          {
+            "x": 1642.2,
+            "z": -1057.7,
+            "veh": "동탄영천로",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5676,
+        "name": "",
+        "cx": 1721.8,
+        "cz": -1007.7,
+        "lenM": 203.0,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄영천로[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 1641.9,
+            "z": -1001.1,
+            "veh": "동탄영천로",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5268,
+        "name": "",
+        "cx": 1733.0,
+        "cz": 3794.9,
+        "lenM": 248.5,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 1633.9,
+            "z": 3792.9,
+            "veh": "",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5484,
+        "name": "",
+        "cx": 1780.2,
+        "cz": 4739.3,
+        "lenM": 411.5,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 1889.7,
+            "z": 4806.1,
+            "veh": "",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5188,
+        "name": "",
+        "cx": 1805.7,
+        "cz": -666.8,
+        "lenM": 332.2,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄영천로[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 1639.6,
+            "z": -668.1,
+            "veh": "동탄영천로",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5187,
+        "name": "",
+        "cx": 1851.1,
+        "cz": -251.0,
+        "lenM": 638.3,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄대로시범길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 1898.1,
+            "z": -132.8,
+            "veh": "동탄대로시범길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5603,
+        "name": "",
+        "cx": 1857.1,
+        "cz": 204.2,
+        "lenM": 220.0,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄대로시범길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 1864.0,
+            "z": 187.5,
+            "veh": "동탄대로시범길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5487,
+        "name": "",
+        "cx": 1880.2,
+        "cz": 4670.7,
+        "lenM": 153.7,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 1950.6,
+            "z": 4688.6,
+            "veh": "",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5490,
+        "name": "장지천 자전거길",
+        "cx": 1880.7,
+        "cz": 4681.7,
+        "lenM": 156.9,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 1940.5,
+            "z": 4708.5,
+            "veh": "",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5544,
+        "name": "",
+        "cx": 1935.6,
+        "cz": 3555.7,
+        "lenM": 324.4,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄대로6길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 1937.7,
+            "z": 3502.8,
+            "veh": "동탄대로6길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5562,
+        "name": "",
+        "cx": 2078.6,
+        "cz": 3455.8,
+        "lenM": 332.5,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "산척교[secondary]"
+        ],
+        "intersections": [
+          {
+            "x": 1924.5,
+            "z": 3456.2,
+            "veh": "산척교",
+            "cls": "secondary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5677,
+        "name": "",
+        "cx": 2146.3,
+        "cz": -843.7,
+        "lenM": 833.8,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄순환대로25길[tertiary]",
+          "동탄순환대로27길[tertiary]",
+          "동탄순환대로29길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 1995.4,
+            "z": -980.7,
+            "veh": "동탄순환대로29길",
+            "cls": "tertiary"
+          },
+          {
+            "x": 2181.0,
+            "z": -863.6,
+            "veh": "동탄순환대로27길",
+            "cls": "tertiary"
+          },
+          {
+            "x": 2326.4,
+            "z": -635.1,
+            "veh": "동탄순환대로25길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5409,
+        "name": "",
+        "cx": 2156.1,
+        "cz": 4450.2,
+        "lenM": 250.7,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄순환대로8길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 2099.2,
+            "z": 4408.8,
+            "veh": "동탄순환대로8길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5172,
+        "name": "",
+        "cx": 2185.8,
+        "cz": -875.6,
+        "lenM": 644.9,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]",
+          "동탄순환대로26길[tertiary]",
+          "동탄순환대로28길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 1999.8,
+            "z": -1033.7,
+            "veh": "",
+            "cls": "tertiary"
+          },
+          {
+            "x": 2228.8,
+            "z": -887.1,
+            "veh": "동탄순환대로28길",
+            "cls": "tertiary"
+          },
+          {
+            "x": 2374.5,
+            "z": -661.3,
+            "veh": "동탄순환대로26길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5716,
+        "name": "",
+        "cx": 2287.7,
+        "cz": -395.0,
+        "lenM": 341.0,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄순환대로25길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 2195.5,
+            "z": -380.9,
+            "veh": "동탄순환대로25길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5695,
+        "name": "",
+        "cx": 2370.1,
+        "cz": -288.0,
+        "lenM": 1127.1,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 2192.8,
+            "z": -344.3,
+            "veh": "",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5967,
+        "name": "",
+        "cx": 2422.9,
+        "cz": -566.8,
+        "lenM": 193.5,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 2462.4,
+            "z": -498.0,
+            "veh": "",
+            "cls": "tertiary"
+          },
+          {
+            "x": 2462.5,
+            "z": -498.0,
+            "veh": "",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5960,
+        "name": "",
+        "cx": 2427.1,
+        "cz": 308.1,
+        "lenM": 602.2,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 2530.4,
+            "z": 277.5,
+            "veh": "",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5989,
+        "name": "",
+        "cx": 2438.1,
+        "cz": -1820.0,
+        "lenM": 182.6,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 2372.3,
+            "z": -1779.5,
+            "veh": "",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5992,
+        "name": "",
+        "cx": 2585.8,
+        "cz": -43.6,
+        "lenM": 96.6,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄대로시범길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 2561.5,
+            "z": -88.8,
+            "veh": "동탄대로시범길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5927,
+        "name": "",
+        "cx": 2649.6,
+        "cz": 3335.6,
+        "lenM": 246.7,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄대로8길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 2764.8,
+            "z": 3365.2,
+            "veh": "동탄대로8길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 6176,
+        "name": "",
+        "cx": 2679.8,
+        "cz": 4553.0,
+        "lenM": 664.3,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄대로4가길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 2547.6,
+            "z": 4641.3,
+            "veh": "동탄대로4가길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 6000,
+        "name": "",
+        "cx": 2685.6,
+        "cz": -164.8,
+        "lenM": 736.5,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 2763.2,
+            "z": -386.6,
+            "veh": "",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 6027,
+        "name": "",
+        "cx": 2699.8,
+        "cz": 12.8,
+        "lenM": 303.9,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄청계로[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 2755.4,
+            "z": 126.0,
+            "veh": "동탄청계로",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 6026,
+        "name": "",
+        "cx": 2700.5,
+        "cz": -425.7,
+        "lenM": 341.5,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄순환대로24길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 2763.0,
+            "z": -416.3,
+            "veh": "동탄순환대로24길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 6040,
+        "name": "",
+        "cx": 2847.4,
+        "cz": -249.5,
+        "lenM": 408.7,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 2816.6,
+            "z": -225.0,
+            "veh": "",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 6044,
+        "name": "",
+        "cx": 2924.5,
+        "cz": -469.2,
+        "lenM": 99.9,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄순환대로24길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 2973.4,
+            "z": -473.8,
+            "veh": "동탄순환대로24길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 6369,
+        "name": "",
+        "cx": 2941.3,
+        "cz": 429.3,
+        "lenM": 705.2,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 2993.7,
+            "z": 532.8,
+            "veh": "",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 5726,
+        "name": "",
+        "cx": 3014.5,
+        "cz": 1851.0,
+        "lenM": 452.4,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄순환대로19길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 2973.0,
+            "z": 1834.5,
+            "veh": "동탄순환대로19길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 6383,
+        "name": "",
+        "cx": 3195.5,
+        "cz": -469.1,
+        "lenM": 85.6,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄순환대로24길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 3215.0,
+            "z": -499.9,
+            "veh": "동탄순환대로24길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 6387,
+        "name": "",
+        "cx": 3345.3,
+        "cz": -584.0,
+        "lenM": 102.9,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄순환대로24길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 3371.3,
+            "z": -629.6,
+            "veh": "동탄순환대로24길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 6371,
+        "name": "",
+        "cx": 3357.6,
+        "cz": 1465.8,
+        "lenM": 1187.4,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]",
+          "동탄순환대로19길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 3353.0,
+            "z": 1176.0,
+            "veh": "동탄순환대로19길",
+            "cls": "tertiary"
+          },
+          {
+            "x": 3374.2,
+            "z": 1596.6,
+            "veh": "",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 6513,
+        "name": "",
+        "cx": 3581.9,
+        "cz": 2017.3,
+        "lenM": 173.3,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 3686.2,
+            "z": 2039.9,
+            "veh": "",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 6501,
+        "name": "",
+        "cx": 3779.7,
+        "cz": 2295.8,
+        "lenM": 543.3,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "(unnamed)[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 3670.3,
+            "z": 2290.1,
+            "veh": "",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 6727,
+        "name": "",
+        "cx": 4338.5,
+        "cz": 2511.1,
+        "lenM": 37.2,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄신리천로4길[tertiary]"
+        ],
+        "intersections": [
+          {
+            "x": 4343.2,
+            "z": 2511.1,
+            "veh": "동탄신리천로4길",
+            "cls": "tertiary"
+          }
+        ]
+      },
+      {
+        "footIdx": 6917,
+        "name": "동탄 둘레길",
+        "cx": 6407.7,
+        "cz": 506.6,
+        "lenM": 3488.3,
+        "isBridge": false,
+        "layer": 0,
+        "action": "SPLIT_OR_VERIFY_GRADE",
+        "priority": "P2",
+        "targetClearanceM": null,
+        "crossedRoads": [
+          "동탄-천리 지방도[primary]"
+        ],
+        "intersections": [
+          {
+            "x": 6142.7,
+            "z": -172.4,
+            "veh": "동탄-천리 지방도",
+            "cls": "primary"
+          },
+          {
+            "x": 6183.1,
+            "z": -195.9,
+            "veh": "동탄-천리 지방도",
+            "cls": "primary"
+          }
+        ]
+      }
+    ]
+  }
+}
