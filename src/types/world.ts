@@ -91,6 +91,8 @@ export interface RoadSegmentRecord {
   /** Pre-carve bank elevation at start/end of bridge segments so decks span cleanly above carved rivers */
   startY?: number;
   endY?: number;
+  /** Pre-carve civil-engineered world Y per polyline vertex (length === pts.length). Authoritative road surface base height unaffected by carved stream canyons or local pre-construction hills. */
+  ptYs?: number[];
   /** Unified dual-carriageway real Korean median type when paired with an opposite sibling */
   medianType?: RoadMedianType;
   /** Side of this carriageway (+1 = +n=(-tz, tx), -1 = -n=(tz, -tx) in [x, z] coords) facing its paired opposite sibling */

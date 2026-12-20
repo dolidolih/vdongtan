@@ -697,6 +697,8 @@ export class RoadAndWaterBuilder {
   private prepareBridgeApproachRamps(roads: RoadSegmentRecord[]): void {
     for (const r of roads) {
       if (!r.isBridge || r.isTunnel || r.underBridge || r.pts.length < 2) continue;
+      // Round 18+: authoritative pre-carve civil elevations (`ptYs`) already encode dead-straight rim-to-rim chords!
+      if (r.ptYs && r.ptYs.length === r.pts.length) continue;
       // Elevated multi-level viaducts (layer >= 1 / overRoad) use the road-graph S-curve ramp solver instead!
       if ((r.layer ?? 0) >= 1 || r.overRoad) continue;
       const isFoot = r.cls === 'footway';
@@ -4476,6 +4478,8 @@ export class RoadAndWaterBuilder {
 
       for (const br of pass2Roads) {
         const isFoot = br.cls === 'footway';
+        // Bridges with authoritative pre-carve `ptYs` skip Laplace re-solving completely!
+        if (br.ptYs && br.ptYs.length === br.pts.length) continue;
         const brLift = isFoot ? undefined : this.roadLiftProfiles.get(br);
         const effLayer =
           isFoot || this.demotedLayer0Roads.has(br)
@@ -4645,10 +4649,12 @@ export class RoadAndWaterBuilder {
         }
       }
 
+      const hasPtYs = Boolean(r.ptYs && r.ptYs.length === r.pts.length);
       const rawInnerExp =
         hasUnifiedPair && r.innerExpand && r.innerExpand.length === r.pts.length ? r.innerExpand : undefined;
       const fallbackInnerExp = hasUnifiedPair ? Math.max(0, r.innerFlushM ?? 0) : 0;
       const resampled: [number, number][] = [r.pts[0]];
+      const samplePtYs: number[] = [hasPtYs ? r.ptYs![0] : 0];
       const sampleInnerExp: number[] = [rawInnerExp ? Math.max(0, rawInnerExp[0]) : fallbackInnerExp];
       let totalSegLen = 0;
       const nearPortal =
@@ -4683,10 +4689,13 @@ export class RoadAndWaterBuilder {
         const steps = Math.max(1, Math.ceil(segLen / stepSize));
         const e0 = rawInnerExp ? Math.max(0, rawInnerExp[i - 1]) : fallbackInnerExp;
         const e1 = rawInnerExp ? Math.max(0, rawInnerExp[i]) : fallbackInnerExp;
+        const y0Pt = hasPtYs ? r.ptYs![i - 1] : 0;
+        const y1Pt = hasPtYs ? r.ptYs![i] : 0;
         for (let s = 1; s <= steps; s++) {
           const t = s / steps;
           resampled.push([x0 + (x1 - x0) * t, z0 + (z1 - z0) * t]);
           sampleInnerExp.push(e0 + (e1 - e0) * t);
+          samplePtYs.push(y0Pt + (y1Pt - y0Pt) * t);
         }
       }
 
@@ -4725,7 +4734,10 @@ export class RoadAndWaterBuilder {
           return y;
         };
         const solvedEnds = effLayer === 0 ? solvedFlushBridgeEnds.get(r) : undefined;
-        if (solvedEnds) {
+        if (hasPtYs && effLayer === 0) {
+          bridgeStartY = samplePtYs[0] + baseOffset;
+          bridgeEndY = samplePtYs[samplePtYs.length - 1] + baseOffset;
+        } else if (solvedEnds) {
           bridgeStartY = solvedEnds[0];
           bridgeEndY = solvedEnds[1];
         } else {
@@ -4795,22 +4807,60 @@ export class RoadAndWaterBuilder {
         let roadY: number;
         let liftVal = 0;
         if (effBridge) {
-          // Strict linear bank-to-bank bridge grade from bridgeStartY -> bridgeEndY (ZERO V-shape dip & ZERO camel-back hump!)
           const u = totalSegLen > 0.01 ? distAlong / totalSegLen : 0;
-          const linY = THREE.MathUtils.lerp(bridgeStartY, bridgeEndY, u);
-          if (effLayer === 0) {
+          if (hasPtYs && effLayer === 0) {
+            // Authoritative pre-carve civil elevation (`ptYs`) — NEVER pulled down by carved riverbed DEM!
+            const civilY = samplePtYs[i] + baseOffset;
             const wY = this.getNearbyWaterY(px, pz, 9.5);
-            const minWaterY = wY !== null ? wY + 0.78 : -1e9;
-            roadY = Math.max(linY, minWaterY);
+            roadY = wY !== null ? Math.max(civilY, wY + 0.78) : civilY;
           } else {
-            const startL = liftProf?.startLift ?? bridgeSegLift;
-            const endL = liftProf?.endLift ?? bridgeSegLift;
-            const minEndL = Math.min(startL, endL);
-            const interiorW = Math.sin(u * Math.PI);
-            const clearLift = minEndL < 0.5 ? Math.max(0.4, THREE.MathUtils.lerp(startL, endL, u) - 0.8) : Math.max(4.8, bridgeSegLift - 1.2);
-            const terrY = this.terrain.getHeightAt(px, pz) + baseOffset + clearLift;
-            roadY = linY + Math.max(0, terrY - linY) * interiorW;
-            liftVal = Math.max(0, roadY - (this.terrain.getHeightAt(px, pz) + baseOffset));
+            // Strict linear bank-to-bank bridge grade from bridgeStartY -> bridgeEndY (ZERO V-shape dip & ZERO camel-back hump!)
+            const linY = THREE.MathUtils.lerp(bridgeStartY, bridgeEndY, u);
+            if (effLayer === 0) {
+              const wY = this.getNearbyWaterY(px, pz, 9.5);
+              const minWaterY = wY !== null ? wY + 0.78 : -1e9;
+              roadY = Math.max(linY, minWaterY);
+            } else {
+              const startL = liftProf?.startLift ?? bridgeSegLift;
+              const endL = liftProf?.endLift ?? bridgeSegLift;
+              const minEndL = Math.min(startL, endL);
+              const interiorW = Math.sin(u * Math.PI);
+              const baseGroundY = hasPtYs ? samplePtYs[i] + baseOffset : this.terrain.getHeightAt(px, pz) + baseOffset;
+              const clearLift = minEndL < 0.5 ? Math.max(0.4, THREE.MathUtils.lerp(startL, endL, u) - 0.8) : Math.max(4.8, bridgeSegLift - 1.2);
+              const terrY = baseGroundY + clearLift;
+              roadY = hasPtYs ? baseGroundY + Math.max(THREE.MathUtils.lerp(startL, endL, u), bridgeSegLift * interiorW) : linY + Math.max(0, terrY - linY) * interiorW;
+              liftVal = Math.max(0, roadY - baseGroundY);
+            }
+          }
+        } else if (hasPtYs) {
+          // Authoritative Round 18 pre-carve civil plateau elevation (erases 100% of pre-2013 hills & river-approach dips!)
+          const centerH = this.terrain.getHeightAt(px, pz);
+          const underVehBridge = isFoot && (Boolean(r.underBridge) || this.isPointUnderVehicleBridge(px, pz, 3.5));
+          const civilY = samplePtYs[i] + (underVehBridge ? 0.14 : baseOffset);
+          if (underVehBridge) {
+            roadY = Math.max(civilY, centerH + 0.12);
+          } else {
+            if (liftProf) {
+              liftVal = computeRampLift(distAlong, totalSegLen, liftProf);
+            }
+            if (liftVal > 0.05) {
+              roadY = civilY + liftVal;
+            } else {
+              const portalY = isFoot
+                ? civilY
+                : this.sampleRoadHeightWithPortalRamp(px, pz, civilY, Boolean(r.isLink));
+              let finalSurfaceY = portalY;
+              if (!isFoot) {
+                const ovY = this.sampleDongbuSunhwanOverpassY(px, pz, finalSurfaceY, Boolean(r.isLink));
+                if (ovY > finalSurfaceY + 0.05) {
+                  finalSurfaceY = ovY;
+                  liftVal = Math.max(liftVal, finalSurfaceY - civilY);
+                }
+              }
+              // Only guard tiny positive DEM micro-bulges above flat surface roads (never inside tunnel portal cuts)
+              const inPortal = !isFoot && portalY < civilY - 0.05;
+              roadY = inPortal ? finalSurfaceY : Math.max(finalSurfaceY, centerH + 0.08);
+            }
           }
         } else {
           // Sample 5 points across road width using exact barycentric terrain height -> ZERO terrain poking through road!
@@ -4866,8 +4916,8 @@ export class RoadAndWaterBuilder {
         }
       }
 
-      // 2-pass midpoint DEM-diagonal clearance check on ground surface vehicle roads so convex triangle ridges NEVER pierce road chords!
-      if (!isFoot && !effBridge) {
+      // 2-pass midpoint DEM-diagonal clearance check on non-ptYs ground surface vehicle roads so convex triangle ridges NEVER pierce road chords!
+      if (!isFoot && !effBridge && !hasPtYs) {
         for (let pass = 0; pass < 2; pass++) {
           for (let i = 0; i < resampled.length - 1; i++) {
             if (sampleLifts[i] > 0.4 || sampleLifts[i + 1] > 0.4) continue;
@@ -4921,7 +4971,7 @@ export class RoadAndWaterBuilder {
       // Record ALL final rendered non-bridge road vertices (including climbing ramp tops!) so Pass 2 bridges & viaducts stitch at 0.000m step!
       if (!effBridge) {
         // Snap surface road endpoints within 2.5m horizontally & <=1.2m vertically and feather smoothly over up to 24m (zero intersection kink!)
-        if (!isFoot && resampled.length >= 2) {
+        if (!isFoot && !hasPtYs && resampled.length >= 2) {
           for (const endIdx of [0, resampled.length - 1]) {
             const ep = resampled[endIdx];
             const prevY = lookupSurfaceNodeY(ep[0], ep[1], false, 2.5, sampleYs[endIdx], 1.2);
@@ -5002,9 +5052,11 @@ export class RoadAndWaterBuilder {
         const exp = pr.sampleInnerExp[i];
         const mx = pr.resampled[i][0] + pr.sampleNorm[i][0] * pr.innerSide * (pr.halfW + exp);
         const mz = pr.resampled[i][1] + pr.sampleNorm[i][1] * pr.innerSide * (pr.halfW + exp);
+        const hasPtYsNow = Boolean(pr.r.ptYs && pr.r.ptYs.length === pr.r.pts.length);
         const snap = lookupOppositeMedianY(mx, mz, pr.sampleOrigYs[i], pr.effLayer, pr.r);
         pr.sampleHasMedian[i] = exp > 0.02 || snap.matched;
-        if (snap.y > pr.sampleYs[i]) {
+        const maxAllowedJump = hasPtYsNow ? 0.85 : 4.5;
+        if (snap.y > pr.sampleYs[i] && snap.y - pr.sampleOrigYs[i] <= maxAllowedJump) {
           pr.sampleYs[i] = snap.y;
           changed = true;
         }
@@ -5235,16 +5287,19 @@ export class RoadAndWaterBuilder {
           const y1 = sampleYs[i + 1];
           const avgLift = (sampleLifts[i] + sampleLifts[i + 1]) * 0.5;
           const isOverYeongcheonBox = mx >= 274 && mx <= 303 && mz >= -1056 && mz <= -1020;
-          const canyonGap = nearBridgeApproach
-            ? Math.max(
-                y0 - Math.min(sampleLeftEdgeH[i], sampleRightEdgeH[i]),
-                y1 - Math.min(sampleLeftEdgeH[i + 1], sampleRightEdgeH[i + 1])
-              )
-            : 0;
+          const hasRoadPtYs = Boolean(r.ptYs && r.ptYs.length === r.pts.length);
+          const canyonGap =
+            nearBridgeApproach || hasRoadPtYs
+              ? Math.max(
+                  y0 - Math.min(sampleLeftEdgeH[i], sampleRightEdgeH[i]),
+                  y1 - Math.min(sampleLeftEdgeH[i + 1], sampleRightEdgeH[i + 1])
+                )
+              : 0;
           const segInnerExp = Math.max(0, (sampleInnerExp[i] + sampleInnerExp[i + 1]) * 0.5);
           const segHasUnifiedInner = hasUnifiedPair && segInnerExp > 0.02;
+          const needsGirderBridge = avgLift <= 0.35 && (hasRoadPtYs ? canyonGap > 0.45 : canyonGap > 0.75);
 
-          if (avgLift > 0.35 || canyonGap > 0.75) {
+          if (avgLift > 0.35 || needsGirderBridge) {
             // Solid 3D concrete interchange sloped embankment OR open bridge-girder extension across deepened stream canyon rims / 영천지하차도 deck!
             const x0 = resampled[i][0], z0 = resampled[i][1];
             const x1 = resampled[i + 1][0], z1 = resampled[i + 1][1];
@@ -5263,14 +5318,35 @@ export class RoadAndWaterBuilder {
                 gx1, gz1, gTop1 - 0.55, gTop1, nx1, nz1,
                 gHalfW, rampGirderCol, false, false
               );
-            } else if (canyonGap > 0.75 && avgLift <= 0.35) {
-              // Open prestressed box-girder bridge extension across the 22.5m DEM canyon rim slope into deepened -5m..-7m stream bridges!
+            } else if (needsGirderBridge) {
+              // Open prestressed box-girder bridge extension across carved -5m..-7m stream canyon slopes (+ grounded piers when > 2.2m tall!)
               const gThick = r.cls === 'motorway' || r.cls === 'trunk' ? 1.25 : 0.85;
               rampConcreteBuilder.addMiteredBeamSegment(
                 gx0, gz0, gTop0 - gThick, gTop0, nx0, nz0,
                 gx1, gz1, gTop1 - gThick, gTop1, nx1, nz1,
                 gHalfW, rampGirderCol, false, false
               );
+              if (canyonGap > 2.2) {
+                rampPierAccum += dl;
+                if (rampPierAccum >= 22.0) {
+                  rampPierAccum = 0;
+                  const girderBot = (gTop0 + gTop1) * 0.5 - gThick;
+                  const capH = 0.85;
+                  rampConcreteBuilder.addYawBox(
+                    mx + nx0 * gShift, girderBot - capH * 0.5, mz + nz0 * gShift,
+                    gHalfW * 1.85, capH, 1.75,
+                    ntx, ntz, rampCapCol
+                  );
+                  const colOffsets = r.width >= 9.0 ? [-r.width * 0.26, r.width * 0.26] : [0];
+                  for (const off of colOffsets) {
+                    const cx = mx + nx0 * off;
+                    const cz = mz + nz0 * off;
+                    const cBot = this.terrain.getHeightAt(cx, cz) - 3.2;
+                    const cH = Math.max(0.6, girderBot - capH - cBot);
+                    rampConcreteBuilder.addYawBox(cx, cBot + cH * 0.5, cz, 1.25, cH, 1.45, ntx, ntz, rampWallCol);
+                  }
+                }
+              }
             } else if (avgLift < 4.0) {
               const base0 = Math.min(sampleLeftEdgeH[i], sampleRightEdgeH[i]) - 1.5;
               const base1 = Math.min(sampleLeftEdgeH[i + 1], sampleRightEdgeH[i + 1]) - 1.5;
@@ -5326,23 +5402,25 @@ export class RoadAndWaterBuilder {
             }
 
             // Concrete crash parapets & steel handrail on outer ramp / canyon-rim bridge extension edges (skip unified inner edge!)
-            const parapetH = canyonGap > 0.75 && avgLift <= 0.35 ? 0.52 : 0.85;
-            const railY = canyonGap > 0.75 && avgLift <= 0.35 ? 1.02 : 1.10;
-            for (const side of [-1, 1]) {
-              if (segHasUnifiedInner && side === innerSide) continue;
-              const eOff = side * (halfW + 0.20);
-              const px0 = x0 + nx0 * eOff, pz0 = z0 + nz0 * eOff;
-              const px1 = x1 + nx1 * eOff, pz1 = z1 + nz1 * eOff;
-              rampConcreteBuilder.addMiteredBeamSegment(
-                px0, pz0, gTop0 - 0.12, gTop0 + parapetH, nx0, nz0,
-                px1, pz1, gTop1 - 0.12, gTop1 + parapetH, nx1, nz1,
-                0.22, rampParapetCol, false, false
-              );
-              rampSteelBuilder.addMiteredBeamSegment(
-                px0, pz0, gTop0 + railY - 0.05, gTop0 + railY + 0.05, nx0, nz0,
-                px1, pz1, gTop1 + railY - 0.05, gTop1 + railY + 0.05, nx1, nz1,
-                0.06, postSteel, false, false
-              );
+            if (avgLift > 0.35 || canyonGap > 0.65) {
+              const parapetH = needsGirderBridge ? 0.52 : 0.85;
+              const railY = needsGirderBridge ? 1.02 : 1.10;
+              for (const side of [-1, 1]) {
+                if (segHasUnifiedInner && side === innerSide) continue;
+                const eOff = side * (halfW + 0.20);
+                const px0 = x0 + nx0 * eOff, pz0 = z0 + nz0 * eOff;
+                const px1 = x1 + nx1 * eOff, pz1 = z1 + nz1 * eOff;
+                rampConcreteBuilder.addMiteredBeamSegment(
+                  px0, pz0, gTop0 - 0.12, gTop0 + parapetH, nx0, nz0,
+                  px1, pz1, gTop1 - 0.12, gTop1 + parapetH, nx1, nz1,
+                  0.22, rampParapetCol, false, false
+                );
+                rampSteelBuilder.addMiteredBeamSegment(
+                  px0, pz0, gTop0 + railY - 0.05, gTop0 + railY + 0.05, nx0, nz0,
+                  px1, pz1, gTop1 + railY - 0.05, gTop1 + railY + 0.05, nx1, nz1,
+                  0.06, postSteel, false, false
+                );
+              }
             }
           } else {
             // Crisp 0.45m granite curb at outer ground road edge transitioning into green grass embankment (skip unified inner edge!)
@@ -5395,7 +5473,7 @@ export class RoadAndWaterBuilder {
               }
             }
           }
-        } else if (isFoot && !effBridge && nearBridgeApproach) {
+        } else if (isFoot && !effBridge && !r.underBridge && (nearBridgeApproach || Boolean(r.ptYs && r.ptYs.length === r.pts.length))) {
           // Timber footbridge deck + steel handrail extension across the 22.5m DEM canyon rim slope into deepened stream footbridges!
           const y0 = sampleYs[i];
           const y1 = sampleYs[i + 1];
@@ -5403,7 +5481,7 @@ export class RoadAndWaterBuilder {
             y0 - Math.min(sampleLeftEdgeH[i], sampleRightEdgeH[i]),
             y1 - Math.min(sampleLeftEdgeH[i + 1], sampleRightEdgeH[i + 1])
           );
-          if (fGap > 0.65) {
+          if (fGap > 0.55) {
             const x0 = resampled[i][0], z0 = resampled[i][1];
             const x1 = resampled[i + 1][0], z1 = resampled[i + 1][1];
             const [nx0, nz0] = sampleNorm[i];
