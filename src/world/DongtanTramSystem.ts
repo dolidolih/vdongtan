@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import tramSpecJson from '../../docs/dongtan_tram_and_station_exits_spec.json';
-import r20NorthJson from '../../docs/r20_tram_north_and_sunhwan_junction.json';
-import basicDesignJson from '../../docs/r20_tram_station_basic_design.json';
+import r22FixJson from '../../docs/r22_official_tram_route_fix.json';
 import type { BuildingRecord, TunnelRecord } from '../types/world';
 import type { TerrainSystem } from './TerrainSampler';
 import type { RoadAndWaterBuilder } from './RoadAndWaterBuilder';
@@ -275,40 +274,47 @@ export class DongtanTramSystem {
     const rawLinesBase = ((spec?.lines ?? []) as RawTramLine[]).map((l) => ({ ...l, pts: [...l.pts] }));
     const rawStationsBase = [...((spec?.stations ?? []) as RawTramStation[])];
 
-    // Official 화성시 동탄도시철도(동탄트램) 기본설계 station layout lookup (island / side / staggered_side)
-    const bdEntries = ((basicDesignJson as any)?.stations ?? []) as BasicDesignStationEntry[];
-    const bdMap = new Map<string, BasicDesignStationEntry>();
-    for (const e of bdEntries) bdMap.set(e.code, e);
-
-    // Round 20 Task A: Extend Line 1 North through 동탄역 푸르지오 / 영천동 / 테크노밸리 -> 동탄역!
-    const northSpec = (r20NorthJson as any).tramLine1North;
-    const combinedLine1Pts = northSpec?.fullCombinedLine1Pts as [number, number][] | undefined;
-    const stationsNorth = (northSpec?.stationsNorth ?? []) as RawTramStation[];
-
-    const line1 = rawLinesBase.find((l) => l.lineNumber === 1);
-    if (line1 && combinedLine1Pts && combinedLine1Pts.length >= 2) {
-      line1.pts = combinedLine1Pts;
-      line1.worldLengthM = northSpec.fullCombinedLine1LengthM ?? line1.worldLengthM;
-      line1.routeDescriptionKo = northSpec.routeDescriptionKo ?? line1.routeDescriptionKo;
-      line1.tramCountRecommended = 10;
+    // Round 22 Official Route Fix: 동탄순환대로 → 치동중·한미약품 사거리 우회전 → 동탄기흥로 → 동탄역로(상부공원) → 동탄대로(107 동탄역)!
+    const r22Lines = ((r22FixJson as any)?.lines ?? []) as Array<{
+      lineNumber: number;
+      nameKo?: string;
+      colorHex?: string;
+      accentHex?: string;
+      worldLengthM?: number;
+      pts: [number, number][];
+    }>;
+    for (const r22Line of r22Lines) {
+      const target = rawLinesBase.find((l) => l.lineNumber === r22Line.lineNumber);
+      if (target && r22Line.pts && r22Line.pts.length >= 2) {
+        target.pts = r22Line.pts.map((p) => [p[0], p[1]]);
+        if (r22Line.nameKo) target.nameKo = r22Line.nameKo;
+        if (r22Line.colorHex) target.colorHex = r22Line.colorHex;
+        if (r22Line.accentHex) target.accentHex = r22Line.accentHex;
+        if (r22Line.worldLengthM) target.worldLengthM = r22Line.worldLengthM;
+        target.tramCountRecommended = r22Line.lineNumber === 1 ? 10 : 8;
+      }
     }
 
-    // Apply suggested shifts (e.g. Station 106 moved off 경부고속도로 to X=830.0, Z=-1039.5!)
-    const northCodes = new Set(stationsNorth.map((s) => s.code));
-    const mergedStations: RawTramStation[] = [
-      ...stationsNorth,
-      ...rawStationsBase.filter((s) => !(s.line === 1 && northCodes.has(s.code))),
-    ].map((s) => {
-      const bd = bdMap.get(s.code);
-      if (!bd) return s;
-      return {
-        ...s,
-        nameKo: bd.nameKo || s.nameKo,
-        platformType: bd.layout,
-        x: bd.suggestedShift ? bd.suggestedShift.x : s.x,
-        z: bd.suggestedShift ? bd.suggestedShift.z : s.z,
-      };
-    });
+    const r22Stations = ((r22FixJson as any)?.stations ?? []) as Array<
+      RawTramStation & { layout?: StationLayoutKind }
+    >;
+    const bdMap = new Map<string, BasicDesignStationEntry>();
+    for (const st of r22Stations) {
+      bdMap.set(st.code, {
+        code: st.code,
+        line: st.line,
+        nameKo: st.nameKo,
+        layout: (st.layout ?? st.platformType ?? 'staggered_side') as StationLayoutKind,
+      });
+    }
+
+    const mergedStations: RawTramStation[] =
+      r22Stations.length > 0
+        ? r22Stations.map((s) => ({
+            ...s,
+            platformType: (s.layout ?? s.platformType ?? 'staggered_side') as StationLayoutKind,
+          }))
+        : rawStationsBase;
 
     const vSpec = spec?.vehicleSpec;
     this.cruiseSpeed = vSpec?.cruiseSpeedMps ?? 11.5;
@@ -470,28 +476,11 @@ export class DongtanTramSystem {
       }
     }
 
-    // Non-tunnel surface guard + clean +6.2m elevated tram skybridge over 경부고속도로 (X=885..1010, Z≈-1030)!
+    // Non-tunnel surface guard (Round 22: fake z=-1030 경부고속도로 skybridge removed!)
     for (let i = 0; i < n; i++) {
       if (inTunnel[i]) continue;
-      const px = pts[i].x, pz = pts[i].z;
-      const tH = this.terrain.getHeightAt(px, pz);
+      const tH = this.terrain.getHeightAt(pts[i].x, pts[i].z);
       if (pts[i].y < tH + 0.36) pts[i].y = tH + 0.36;
-
-      if (pz >= -1065 && pz <= -995 && px >= 820 && px <= 1075) {
-        let w = 0;
-        if (px >= 900 && px <= 1000) {
-          w = 1.0;
-        } else if (px < 900) {
-          const t = THREE.MathUtils.clamp((px - 820) / (900 - 820), 0, 1);
-          w = t * t * (3 - 2 * t);
-        } else {
-          const t = THREE.MathUtils.clamp((1075 - px) / (1075 - 1000), 0, 1);
-          w = t * t * (3 - 2 * t);
-        }
-        const gY = Math.max(pts[i].y, this.roadsAndWater?.getRoadElevationAt(948, -1030, 32.0) ?? tH);
-        const targetDeckY = gY + 6.2;
-        pts[i].y = Math.max(pts[i].y, THREE.MathUtils.lerp(pts[i].y, targetDeckY, w));
-      }
     }
 
     return { line, pts, cum, totalLen: total, inTunnel, stationChainages: [], islandChainages: [] };
@@ -693,7 +682,7 @@ export class DongtanTramSystem {
           }
         }
 
-        // Dedicated Concrete Tram Bridge Deck + Low Parapets + Tall Grounded Piers across streams & 경부고속도로 skybridge
+        // Dedicated Concrete Tram Bridge Deck + Low Parapets + Tall Grounded Piers across streams
         const terr0 = this.terrain.getHeightAt(p0.x, p0.z);
         const terr1 = this.terrain.getHeightAt(p1.x, p1.z);
         const clearance = Math.max(p0.y - terr0, p1.y - terr1);
@@ -726,20 +715,16 @@ export class DongtanTramSystem {
               pierAccum = 0;
               const midX = (p0.x + p1.x) * 0.5;
               const midZ = (p0.z + p1.z) * 0.5;
-              // Skip piers inside 경부고속도로 lanes so the elevated tram skybridge spans cleanly clear across!
-              const overGyeongbu = midZ >= -1065 && midZ <= -995 && midX >= 912 && midX <= 982;
-              if (!overGyeongbu) {
-                const girderBot = (p0.y + p1.y) * 0.5 - 0.12 - deckThick;
-                const bedBot = this.terrain.getHeightAt(midX, midZ) - 3.5;
-                const capH = 0.85;
-                bridgeConcreteBuilder.addYawBox(midX, girderBot - capH * 0.5, midZ, bHalfW * 1.85, capH, 1.65, tx0, tz0, girderCol);
-                for (const off of [-1.8, 1.8]) {
-                  const cx = midX + nx0 * off;
-                  const cz = midZ + nz0 * off;
-                  const cBot = Math.min(bedBot, this.terrain.getHeightAt(cx, cz) - 3.5);
-                  const cH = Math.max(0.8, girderBot - capH - cBot);
-                  bridgeConcreteBuilder.addYawBox(cx, cBot + cH * 0.5, cz, 1.05, cH, 1.25, tx0, tz0, girderCol);
-                }
+              const girderBot = (p0.y + p1.y) * 0.5 - 0.12 - deckThick;
+              const bedBot = this.terrain.getHeightAt(midX, midZ) - 3.5;
+              const capH = 0.85;
+              bridgeConcreteBuilder.addYawBox(midX, girderBot - capH * 0.5, midZ, bHalfW * 1.85, capH, 1.65, tx0, tz0, girderCol);
+              for (const off of [-1.8, 1.8]) {
+                const cx = midX + nx0 * off;
+                const cz = midZ + nz0 * off;
+                const cBot = Math.min(bedBot, this.terrain.getHeightAt(cx, cz) - 3.5);
+                const cH = Math.max(0.8, girderBot - capH - cBot);
+                bridgeConcreteBuilder.addYawBox(cx, cBot + cH * 0.5, cz, 1.05, cH, 1.25, tx0, tz0, girderCol);
               }
             }
           }
