@@ -1,0 +1,2359 @@
+{
+  "zone": "north",
+  "zRange": "Z < -200",
+  "summary": {
+    "zone": "north (Z < -200)",
+    "streamApproachDips": {
+      "FLATTEN_CORRIDOR": 34
+    },
+    "viaductTunnelTransitions": {
+      "FLATTEN_CORRIDOR": 36,
+      "KEEP_REAL_SLOPE": 22
+    },
+    "danglingEndpoints": {
+      "STITCH_NODE": 29,
+      "KEEP_REAL_SLOPE": 4,
+      "REALIGN_INTERSECTION": 10
+    },
+    "syntheticItaekjiIssues": {
+      "DELETE_SYNTHETIC": 24,
+      "REALIGN_INTERSECTION": 25
+    },
+    "steepCorridorsFlagged": 25
+  },
+  "streamFixes": [
+    {
+      "roadIdx": 1406,
+      "name": "경부고속도로",
+      "cls": "motorway",
+      "cx": 945.4,
+      "cz": -615.9,
+      "dipM": 14.43,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 14.4m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 1225,
+      "name": "경부고속도로",
+      "cls": "motorway",
+      "cx": 927.9,
+      "cz": -618.7,
+      "dipM": 13.05,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 13.1m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 212,
+      "name": "",
+      "cls": "trunk",
+      "cx": 296.6,
+      "cz": -751.0,
+      "dipM": 12.8,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 12.8m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 202,
+      "name": "동부대로",
+      "cls": "trunk",
+      "cx": 289.7,
+      "cz": -752.2,
+      "dipM": 12.77,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 12.8m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 2244,
+      "name": "동탄순환대로",
+      "cls": "tertiary",
+      "cx": 2476.6,
+      "cz": -452.7,
+      "dipM": 12.71,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 12.7m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 192,
+      "name": "동부대로",
+      "cls": "trunk",
+      "cx": 282.8,
+      "cz": -752.5,
+      "dipM": 12.42,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 12.4m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 2890,
+      "name": "동탄치동천로1길",
+      "cls": "tertiary",
+      "cx": 3474.6,
+      "cz": -507.7,
+      "dipM": 12.1,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 12.1m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 2241,
+      "name": "",
+      "cls": "tertiary",
+      "cx": 2460.6,
+      "cz": -441.6,
+      "dipM": 11.97,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 12.0m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 2309,
+      "name": "동탄순환대로24길",
+      "cls": "tertiary",
+      "cx": 2763.2,
+      "cz": -469.1,
+      "dipM": 11.56,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 11.6m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 1176,
+      "name": "동탄기흥로",
+      "cls": "primary",
+      "cx": 704.2,
+      "cz": -604.8,
+      "dipM": 11.47,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 11.5m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 1313,
+      "name": "동탄대로",
+      "cls": "secondary",
+      "cx": 1218.7,
+      "cz": -615.7,
+      "dipM": 11.31,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 11.3m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 207,
+      "name": "",
+      "cls": "trunk",
+      "cx": 275.4,
+      "cz": -752.8,
+      "dipM": 11.3,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 11.3m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 290,
+      "name": "동탄기흥로",
+      "cls": "primary",
+      "cx": 683.0,
+      "cz": -600.4,
+      "dipM": 11.28,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 11.3m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 1323,
+      "name": "동탄대로",
+      "cls": "secondary",
+      "cx": 1241.2,
+      "cz": -613.4,
+      "dipM": 11.2,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 11.2m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 1597,
+      "name": "동탄영천로",
+      "cls": "tertiary",
+      "cx": 1638.7,
+      "cz": -532.5,
+      "dipM": 11.13,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 11.1m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 2077,
+      "name": "동탄순환대로",
+      "cls": "tertiary",
+      "cx": 2454.6,
+      "cz": -450.0,
+      "dipM": 10.37,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 10.4m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 230,
+      "name": "동탄원천로",
+      "cls": "primary",
+      "cx": 137.7,
+      "cz": -515.5,
+      "dipM": 9.79,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 9.8m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 1602,
+      "name": "동탄영천로",
+      "cls": "tertiary",
+      "cx": 1641.2,
+      "cz": -914.9,
+      "dipM": 9.27,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 9.3m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 260,
+      "name": "동탄중앙로",
+      "cls": "tertiary",
+      "cx": 336.0,
+      "cz": -1829.2,
+      "dipM": 9.25,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 9.2m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 225,
+      "name": "동탄원천로",
+      "cls": "primary",
+      "cx": 141.9,
+      "cz": -531.6,
+      "dipM": 9.24,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 9.2m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 3165,
+      "name": "",
+      "cls": "residential",
+      "cx": 3774.2,
+      "cz": -378.4,
+      "dipM": 9.21,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 9.2m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 3312,
+      "name": "풀무골로",
+      "cls": "residential",
+      "cx": 4385.6,
+      "cz": -351.6,
+      "dipM": 9.14,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 9.1m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 174,
+      "name": "동탄광역환승로",
+      "cls": "tertiary",
+      "cx": 70.0,
+      "cz": -355.3,
+      "dipM": 8.7,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 8.7m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 179,
+      "name": "동탄광역환승로",
+      "cls": "tertiary",
+      "cx": 64.2,
+      "cz": -348.0,
+      "dipM": 8.6,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 8.6m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 2278,
+      "name": "동탄대로26길",
+      "cls": "residential",
+      "cx": 2528.7,
+      "cz": -2124.1,
+      "dipM": 7.97,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 8.0m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 2011,
+      "name": "동탄순환대로25길",
+      "cls": "tertiary",
+      "cx": 2199.6,
+      "cz": -426.6,
+      "dipM": 7.77,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 7.8m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 1583,
+      "name": "동탄대로22길",
+      "cls": "tertiary",
+      "cx": 1416.9,
+      "cz": -815.1,
+      "dipM": 6.65,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 6.7m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 1649,
+      "name": "동탄순환대로",
+      "cls": "tertiary",
+      "cx": 1860.2,
+      "cz": -1017.8,
+      "dipM": 6.01,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 6.0m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 1652,
+      "name": "동탄순환대로",
+      "cls": "tertiary",
+      "cx": 1902.8,
+      "cz": -1036.4,
+      "dipM": 5.83,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 5.8m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 237,
+      "name": "동탄순환대로",
+      "cls": "tertiary",
+      "cx": -15.0,
+      "cz": -1046.7,
+      "dipM": 5.36,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 5.4m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 242,
+      "name": "동탄순환대로",
+      "cls": "tertiary",
+      "cx": -87.1,
+      "cz": -1033.2,
+      "dipM": 4.96,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 5.0m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 3187,
+      "name": "",
+      "cls": "residential",
+      "cx": 3975.7,
+      "cz": -331.6,
+      "dipM": 4.53,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 4.5m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 243,
+      "name": "동탄순환대로",
+      "cls": "tertiary",
+      "cx": -11.2,
+      "cz": -1032.7,
+      "dipM": 4.45,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 4.5m below rim-to-rim chord — linearize straight across valley."
+    },
+    {
+      "roadIdx": 238,
+      "name": "동탄순환대로",
+      "cls": "tertiary",
+      "cx": -93.4,
+      "cz": -1046.6,
+      "dipM": 4.16,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Chidongcheon deepened valley pulls approach 4.2m below rim-to-rim chord — linearize straight across valley."
+    }
+  ],
+  "viaductFixes": [
+    {
+      "x": 4528.7,
+      "z": -699.3,
+      "type": "tunnel_surface",
+      "maxGradePct": 104.63,
+      "roadIdxs": [
+        3293,
+        3294
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "tunnel_surface grade spike (104.6%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 4271.7,
+      "z": -556.8,
+      "type": "tunnel_surface",
+      "maxGradePct": 55.17,
+      "roadIdxs": [
+        3294,
+        3295
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "tunnel_surface grade spike (55.2%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 4257.4,
+      "z": -320.3,
+      "type": "viaduct_surface",
+      "maxGradePct": 35.59,
+      "roadIdxs": [
+        3296,
+        3297
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "viaduct_surface grade spike (35.6%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 5705.8,
+      "z": -2208.2,
+      "type": "tunnel_surface",
+      "maxGradePct": 34.91,
+      "roadIdxs": [
+        3489,
+        3490
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "tunnel_surface grade spike (34.9%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 4299.3,
+      "z": -366.1,
+      "type": "viaduct_surface",
+      "maxGradePct": 34.75,
+      "roadIdxs": [
+        3297,
+        3298
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "viaduct_surface grade spike (34.8%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 299.6,
+      "z": -1895.3,
+      "type": "viaduct_surface",
+      "maxGradePct": 31.56,
+      "roadIdxs": [
+        267,
+        268
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "viaduct_surface grade spike (31.6%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 4191.7,
+      "z": -395.4,
+      "type": "viaduct_surface",
+      "maxGradePct": 29.56,
+      "roadIdxs": [
+        3193,
+        3194
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "viaduct_surface grade spike (29.6%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 5754.1,
+      "z": -2247.8,
+      "type": "tunnel_surface",
+      "maxGradePct": 28.62,
+      "roadIdxs": [
+        3487,
+        3488
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "tunnel_surface grade spike (28.6%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 4254.1,
+      "z": -539.4,
+      "type": "tunnel_surface",
+      "maxGradePct": 27.84,
+      "roadIdxs": [
+        3307,
+        3308
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "tunnel_surface grade spike (27.8%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 4130.4,
+      "z": -305.0,
+      "type": "viaduct_surface",
+      "maxGradePct": 24.61,
+      "roadIdxs": [
+        3194,
+        3195
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "viaduct_surface grade spike (24.6%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 4487.0,
+      "z": -572.8,
+      "type": "tunnel_surface",
+      "maxGradePct": 24.13,
+      "roadIdxs": [
+        3301,
+        3302
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "tunnel_surface grade spike (24.1%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 946.1,
+      "z": -551.4,
+      "type": "tunnel_surface",
+      "maxGradePct": 23.58,
+      "roadIdxs": [
+        1404,
+        1405
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "tunnel_surface grade spike (23.6%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 4646.0,
+      "z": -814.5,
+      "type": "tunnel_surface",
+      "maxGradePct": 19.04,
+      "roadIdxs": [
+        3306,
+        3307
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "tunnel_surface grade spike (19.0%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 2974.5,
+      "z": -2034.2,
+      "type": "tunnel_surface",
+      "maxGradePct": 18.97,
+      "roadIdxs": [
+        2833,
+        2834
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "tunnel_surface grade spike (19.0%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 5672.0,
+      "z": -2007.4,
+      "type": "tunnel_surface",
+      "maxGradePct": 17.12,
+      "roadIdxs": [
+        3486,
+        3487
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "tunnel_surface grade spike (17.1%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 417.0,
+      "z": -1889.7,
+      "type": "viaduct_surface",
+      "maxGradePct": 16.61,
+      "roadIdxs": [
+        276,
+        277
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "viaduct_surface grade spike (16.6%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 304.2,
+      "z": -1910.5,
+      "type": "viaduct_surface",
+      "maxGradePct": 16.42,
+      "roadIdxs": [
+        250,
+        254,
+        277
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "viaduct_surface grade spike (16.4%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 927.2,
+      "z": -543.8,
+      "type": "tunnel_surface",
+      "maxGradePct": 15.65,
+      "roadIdxs": [
+        1228,
+        1229
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "tunnel_surface grade spike (15.7%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 2940.5,
+      "z": -2079.8,
+      "type": "tunnel_surface",
+      "maxGradePct": 15.5,
+      "roadIdxs": [
+        2839,
+        2840
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "tunnel_surface grade spike (15.5%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 418.3,
+      "z": -1873.1,
+      "type": "viaduct_surface",
+      "maxGradePct": 14.46,
+      "roadIdxs": [
+        268,
+        269
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "viaduct_surface grade spike (14.5%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 4918.7,
+      "z": -1056.2,
+      "type": "tunnel_surface",
+      "maxGradePct": 12.72,
+      "roadIdxs": [
+        3494,
+        3495
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "tunnel_surface grade spike (12.7%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 5580.6,
+      "z": -1808.4,
+      "type": "tunnel_surface",
+      "maxGradePct": 12.24,
+      "roadIdxs": [
+        3483,
+        3484
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "tunnel_surface grade spike (12.2%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 4469.3,
+      "z": -606.9,
+      "type": "tunnel_surface",
+      "maxGradePct": 12.19,
+      "roadIdxs": [
+        3302,
+        3303
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "tunnel_surface grade spike (12.2%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 4249.4,
+      "z": -393.1,
+      "type": "viaduct_surface",
+      "maxGradePct": 12.0,
+      "roadIdxs": [
+        2374,
+        2375
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "viaduct_surface grade spike (12.0%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 4146.6,
+      "z": -290.7,
+      "type": "viaduct_surface",
+      "maxGradePct": 12.0,
+      "roadIdxs": [
+        2375,
+        2376
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "viaduct_surface grade spike (12.0%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 4409.2,
+      "z": -620.2,
+      "type": "tunnel_surface",
+      "maxGradePct": 11.96,
+      "roadIdxs": [
+        3303,
+        3304
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "tunnel_surface grade spike (12.0%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 4172.5,
+      "z": -289.0,
+      "type": "viaduct_surface",
+      "maxGradePct": 11.44,
+      "roadIdxs": [
+        2368,
+        2369
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "viaduct_surface grade spike (11.4%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 4272.0,
+      "z": -386.7,
+      "type": "viaduct_surface",
+      "maxGradePct": 11.44,
+      "roadIdxs": [
+        2369,
+        2370
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "viaduct_surface grade spike (11.4%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 3821.2,
+      "z": -585.1,
+      "type": "viaduct_surface",
+      "maxGradePct": 10.52,
+      "roadIdxs": [
+        3117,
+        3118
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "viaduct_surface grade spike (10.5%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 3824.8,
+      "z": -598.9,
+      "type": "viaduct_surface",
+      "maxGradePct": 9.95,
+      "roadIdxs": [
+        3129,
+        3130
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "viaduct_surface grade spike (9.9%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 3054.1,
+      "z": -1735.3,
+      "type": "tunnel_surface",
+      "maxGradePct": 8.94,
+      "roadIdxs": [
+        2840,
+        2841
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "tunnel_surface grade spike (8.9%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 988.1,
+      "z": -1033.3,
+      "type": "tunnel_surface",
+      "maxGradePct": 8.85,
+      "roadIdxs": [
+        1216,
+        1217
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "tunnel_surface grade spike (8.8%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 892.1,
+      "z": -1034.8,
+      "type": "tunnel_surface",
+      "maxGradePct": 8.85,
+      "roadIdxs": [
+        1217,
+        1218
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "tunnel_surface grade spike (8.8%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 890.6,
+      "z": -1024.4,
+      "type": "tunnel_surface",
+      "maxGradePct": 8.38,
+      "roadIdxs": [
+        1213,
+        1214
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "tunnel_surface grade spike (8.4%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 988.9,
+      "z": -1023.3,
+      "type": "tunnel_surface",
+      "maxGradePct": 8.38,
+      "roadIdxs": [
+        1214,
+        1215
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "tunnel_surface grade spike (8.4%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 2936.8,
+      "z": -2219.1,
+      "type": "viaduct_surface",
+      "maxGradePct": 8.2,
+      "roadIdxs": [
+        2837,
+        2838
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "viaduct_surface grade spike (8.2%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 5543.4,
+      "z": -1801.3,
+      "type": "tunnel_surface",
+      "maxGradePct": 7.47,
+      "roadIdxs": [
+        3493,
+        3494
+      ],
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "tunnel_surface grade spike (7.5%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 280.2,
+      "z": -216.3,
+      "type": "tunnel_surface",
+      "maxGradePct": 7.14,
+      "roadIdxs": [
+        161,
+        162
+      ],
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "tunnel_surface grade spike (7.1%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 859.8,
+      "z": -1832.1,
+      "type": "viaduct_surface",
+      "maxGradePct": 6.86,
+      "roadIdxs": [
+        273,
+        1263,
+        1271
+      ],
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "viaduct_surface grade spike (6.9%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 817.7,
+      "z": -1838.4,
+      "type": "viaduct_surface",
+      "maxGradePct": 6.86,
+      "roadIdxs": [
+        273,
+        274
+      ],
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "viaduct_surface grade spike (6.9%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 813.3,
+      "z": -1826.3,
+      "type": "viaduct_surface",
+      "maxGradePct": 6.59,
+      "roadIdxs": [
+        271,
+        272
+      ],
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "viaduct_surface grade spike (6.6%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 858.2,
+      "z": -1820.6,
+      "type": "viaduct_surface",
+      "maxGradePct": 6.59,
+      "roadIdxs": [
+        272,
+        1210,
+        1266
+      ],
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "viaduct_surface grade spike (6.6%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 280.2,
+      "z": -559.0,
+      "type": "tunnel_surface",
+      "maxGradePct": 5.75,
+      "roadIdxs": [
+        195,
+        196
+      ],
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "tunnel_surface grade spike (5.8%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 1198.5,
+      "z": -1722.3,
+      "type": "tunnel_surface",
+      "maxGradePct": 5.65,
+      "roadIdxs": [
+        1274,
+        1275
+      ],
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "tunnel_surface grade spike (5.7%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 1006.1,
+      "z": -1819.2,
+      "type": "viaduct_surface",
+      "maxGradePct": 5.38,
+      "roadIdxs": [
+        1270,
+        1271
+      ],
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "viaduct_surface grade spike (5.4%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 3433.5,
+      "z": -621.1,
+      "type": "viaduct_surface",
+      "maxGradePct": 5.13,
+      "roadIdxs": [
+        2876,
+        2877
+      ],
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "viaduct_surface grade spike (5.1%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 3441.5,
+      "z": -617.9,
+      "type": "viaduct_surface",
+      "maxGradePct": 4.53,
+      "roadIdxs": [
+        2874,
+        2875
+      ],
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "viaduct_surface grade spike (4.5%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 3349.5,
+      "z": -516.4,
+      "type": "viaduct_surface",
+      "maxGradePct": 4.5,
+      "roadIdxs": [
+        2877,
+        2878
+      ],
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "viaduct_surface grade spike (4.5%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 3093.7,
+      "z": -1693.7,
+      "type": "tunnel_surface",
+      "maxGradePct": 4.17,
+      "roadIdxs": [
+        2832,
+        2833
+      ],
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "tunnel_surface grade spike (4.2%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 3355.6,
+      "z": -510.3,
+      "type": "viaduct_surface",
+      "maxGradePct": 3.94,
+      "roadIdxs": [
+        2873,
+        2874
+      ],
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "viaduct_surface grade spike (3.9%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 1000.7,
+      "z": -1812.4,
+      "type": "viaduct_surface",
+      "maxGradePct": 3.82,
+      "roadIdxs": [
+        1266,
+        1267
+      ],
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "viaduct_surface grade spike (3.8%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 961.5,
+      "z": -1747.8,
+      "type": "tunnel_surface",
+      "maxGradePct": 3.67,
+      "roadIdxs": [
+        1275,
+        1276
+      ],
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "tunnel_surface grade spike (3.7%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 4167.8,
+      "z": -226.1,
+      "type": "viaduct_surface",
+      "maxGradePct": 3.41,
+      "roadIdxs": [
+        3191,
+        3192
+      ],
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "viaduct_surface grade spike (3.4%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 4105.0,
+      "z": -220.4,
+      "type": "viaduct_surface",
+      "maxGradePct": 2.75,
+      "roadIdxs": [
+        2367,
+        2368
+      ],
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "viaduct_surface grade spike (2.8%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 1149.9,
+      "z": -1830.6,
+      "type": "viaduct_surface",
+      "maxGradePct": 2.38,
+      "roadIdxs": [
+        1269,
+        1270
+      ],
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "viaduct_surface grade spike (2.4%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 1116.1,
+      "z": -1819.3,
+      "type": "viaduct_surface",
+      "maxGradePct": 2.27,
+      "roadIdxs": [
+        1267,
+        1268
+      ],
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "viaduct_surface grade spike (2.3%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 2938.8,
+      "z": -2119.5,
+      "type": "viaduct_surface",
+      "maxGradePct": 2.2,
+      "roadIdxs": [
+        2838,
+        2839
+      ],
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "viaduct_surface grade spike (2.2%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    },
+    {
+      "x": 4089.8,
+      "z": -227.5,
+      "type": "viaduct_surface",
+      "maxGradePct": 1.95,
+      "roadIdxs": [
+        2376,
+        2377
+      ],
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "viaduct_surface grade spike (1.9%) — solve continuous <=4.5% parabolic BVC-tangent-EVC curve with 0.00m step."
+    }
+  ],
+  "danglingFixes": [
+    {
+      "roadIdx": 211,
+      "name": "",
+      "cls": "trunk",
+      "x": 297.4,
+      "z": -588.5,
+      "gapToNearestM": 2.9,
+      "nearestRoadIdx": 321,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (2.90m gap to roadIdx=321 '') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 321,
+      "name": "",
+      "cls": "trunk",
+      "x": 297.4,
+      "z": -585.6,
+      "gapToNearestM": 2.9,
+      "nearestRoadIdx": 211,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (2.90m gap to roadIdx=211 '') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 234,
+      "name": "동탄광역환승로",
+      "cls": "tertiary",
+      "x": -43.1,
+      "z": -480.9,
+      "gapToNearestM": 4.3,
+      "nearestRoadIdx": 233,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (4.30m gap to roadIdx=233 '') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 1629,
+      "name": "Ramp-A",
+      "cls": "motorway",
+      "x": 1662.2,
+      "z": -2263.1,
+      "gapToNearestM": 4.46,
+      "nearestRoadIdx": 1628,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (4.46m gap to roadIdx=1628 'Ramp-A') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 233,
+      "name": "",
+      "cls": "tertiary",
+      "x": -39.5,
+      "z": -484.6,
+      "gapToNearestM": 5.16,
+      "nearestRoadIdx": 234,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (5.16m gap to roadIdx=234 '동탄광역환승로') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 317,
+      "name": "동부대로",
+      "cls": "trunk",
+      "x": 284.1,
+      "z": -1052.0,
+      "gapToNearestM": 6.12,
+      "nearestRoadIdx": 219,
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "Genuine 영천지하차도 twin-bore tunnel portal passing beneath raised 동탄순환대로 deck (do NOT stitch to upper deck)."
+    },
+    {
+      "roadIdx": 313,
+      "name": "동부대로",
+      "cls": "trunk",
+      "x": 295.6,
+      "z": -1052.0,
+      "gapToNearestM": 6.36,
+      "nearestRoadIdx": 219,
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "Genuine 영천지하차도 twin-bore tunnel portal passing beneath raised 동탄순환대로 deck (do NOT stitch to upper deck)."
+    },
+    {
+      "roadIdx": 250,
+      "name": "",
+      "cls": "motorway",
+      "x": 256.6,
+      "z": -1929.7,
+      "gapToNearestM": 6.7,
+      "nearestRoadIdx": 254,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (6.70m gap to roadIdx=254 '') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 313,
+      "name": "동부대로",
+      "cls": "trunk",
+      "x": 294.5,
+      "z": -1024.0,
+      "gapToNearestM": 6.75,
+      "nearestRoadIdx": 218,
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "Genuine 영천지하차도 twin-bore tunnel portal passing beneath raised 동탄순환대로 deck (do NOT stitch to upper deck)."
+    },
+    {
+      "roadIdx": 317,
+      "name": "동부대로",
+      "cls": "trunk",
+      "x": 283.5,
+      "z": -1024.0,
+      "gapToNearestM": 6.83,
+      "nearestRoadIdx": 218,
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "Genuine 영천지하차도 twin-bore tunnel portal passing beneath raised 동탄순환대로 deck (do NOT stitch to upper deck)."
+    },
+    {
+      "roadIdx": 201,
+      "name": "동부대로",
+      "cls": "trunk",
+      "x": 290.2,
+      "z": -588.6,
+      "gapToNearestM": 7.2,
+      "nearestRoadIdx": 211,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (7.20m gap to roadIdx=211 '') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 322,
+      "name": "",
+      "cls": "trunk",
+      "x": 297.6,
+      "z": -556.5,
+      "gapToNearestM": 7.2,
+      "nearestRoadIdx": 321,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (7.20m gap to roadIdx=321 '') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 200,
+      "name": "동부대로",
+      "cls": "trunk",
+      "x": 290.3,
+      "z": -556.6,
+      "gapToNearestM": 7.3,
+      "nearestRoadIdx": 322,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (7.30m gap to roadIdx=322 '') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 315,
+      "name": "",
+      "cls": "trunk",
+      "x": 303.1,
+      "z": -1061.7,
+      "gapToNearestM": 7.89,
+      "nearestRoadIdx": 314,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (7.89m gap to roadIdx=314 '동부대로') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 314,
+      "name": "동부대로",
+      "cls": "trunk",
+      "x": 295.2,
+      "z": -1062.0,
+      "gapToNearestM": 7.91,
+      "nearestRoadIdx": 315,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (7.91m gap to roadIdx=315 '') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 1633,
+      "name": "원고매로2번길",
+      "cls": "secondary",
+      "x": 1631.0,
+      "z": -2250.0,
+      "gapToNearestM": 8.06,
+      "nearestRoadIdx": 1563,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (8.06m gap to roadIdx=1563 '') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 1555,
+      "name": "Ramp-B",
+      "cls": "motorway",
+      "x": 1654.7,
+      "z": -2259.5,
+      "gapToNearestM": 8.32,
+      "nearestRoadIdx": 1629,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (8.32m gap to roadIdx=1629 'Ramp-A') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 178,
+      "name": "동탄광역환승로",
+      "cls": "tertiary",
+      "x": -48.7,
+      "z": -474.0,
+      "gapToNearestM": 8.4,
+      "nearestRoadIdx": 234,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (8.40m gap to roadIdx=234 '동탄광역환승로') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 316,
+      "name": "동부대로",
+      "cls": "trunk",
+      "x": 283.5,
+      "z": -1062.3,
+      "gapToNearestM": 9.38,
+      "nearestRoadIdx": 220,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (9.38m gap to roadIdx=220 '') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 3305,
+      "name": "",
+      "cls": "motorway",
+      "x": 4318.1,
+      "z": -470.6,
+      "gapToNearestM": 9.53,
+      "nearestRoadIdx": 3317,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (9.53m gap to roadIdx=3317 '수도권제2순환고속도로') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 318,
+      "name": "동부대로",
+      "cls": "trunk",
+      "x": 283.2,
+      "z": -1014.4,
+      "gapToNearestM": 9.6,
+      "nearestRoadIdx": 317,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (9.60m gap to roadIdx=317 '동부대로') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 312,
+      "name": "동부대로",
+      "cls": "trunk",
+      "x": 294.1,
+      "z": -1014.4,
+      "gapToNearestM": 9.61,
+      "nearestRoadIdx": 313,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (9.61m gap to roadIdx=313 '동부대로') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 1279,
+      "name": "경부고속도로",
+      "cls": "motorway",
+      "x": 1273.7,
+      "z": -2171.1,
+      "gapToNearestM": 9.69,
+      "nearestRoadIdx": 1268,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (9.69m gap to roadIdx=1268 '') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 255,
+      "name": "",
+      "cls": "motorway",
+      "x": 233.0,
+      "z": -1917.8,
+      "gapToNearestM": 9.83,
+      "nearestRoadIdx": 252,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (9.83m gap to roadIdx=252 '') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 251,
+      "name": "동탄중앙로",
+      "cls": "tertiary",
+      "x": 204.3,
+      "z": -1873.1,
+      "gapToNearestM": 10.63,
+      "nearestRoadIdx": 249,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (10.63m gap to roadIdx=249 '동탄중앙로') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 249,
+      "name": "동탄중앙로",
+      "cls": "tertiary",
+      "x": 207.9,
+      "z": -1883.2,
+      "gapToNearestM": 10.72,
+      "nearestRoadIdx": 251,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (10.72m gap to roadIdx=251 '동탄중앙로') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 254,
+      "name": "",
+      "cls": "motorway",
+      "x": 246.0,
+      "z": -1926.0,
+      "gapToNearestM": 11.23,
+      "nearestRoadIdx": 250,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (11.23m gap to roadIdx=250 '') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 3488,
+      "name": "수도권제2순환고속도로",
+      "cls": "motorway",
+      "x": 5757.3,
+      "z": -2258.7,
+      "gapToNearestM": 11.36,
+      "nearestRoadIdx": 3487,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (11.36m gap to roadIdx=3487 '수도권제2순환고속도로') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 1268,
+      "name": "",
+      "cls": "motorway",
+      "x": 1285.1,
+      "z": -2173.7,
+      "gapToNearestM": 11.69,
+      "nearestRoadIdx": 1279,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (11.69m gap to roadIdx=1279 '경부고속도로') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 252,
+      "name": "",
+      "cls": "motorway",
+      "x": 224.4,
+      "z": -1909.7,
+      "gapToNearestM": 11.81,
+      "nearestRoadIdx": 255,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (11.81m gap to roadIdx=255 '') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 244,
+      "name": "동탄순환대로",
+      "cls": "tertiary",
+      "x": -124.7,
+      "z": -1033.5,
+      "gapToNearestM": 13.1,
+      "nearestRoadIdx": 241,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (13.10m gap to roadIdx=241 '동탄순환대로') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 241,
+      "name": "동탄순환대로",
+      "cls": "tertiary",
+      "x": -127.8,
+      "z": -1046.6,
+      "gapToNearestM": 13.46,
+      "nearestRoadIdx": 244,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (13.46m gap to roadIdx=244 '동탄순환대로') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 1265,
+      "name": "동탄기흥로",
+      "cls": "secondary",
+      "x": 962.4,
+      "z": -2124.8,
+      "gapToNearestM": 14.86,
+      "nearestRoadIdx": 1264,
+      "action": "STITCH_NODE",
+      "reason": "Real disconnected endpoint (14.86m gap to roadIdx=1264 '동탄기흥로') — snap/stitch flush."
+    },
+    {
+      "roadIdx": 228,
+      "name": "동탄원천로",
+      "cls": "primary",
+      "x": -1.1,
+      "z": -532.7,
+      "gapToNearestM": 16.14,
+      "nearestRoadIdx": 229,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Large gap (16.14m) near roadIdx=229 — verify ramp/IC alignment and stitch if collinear."
+    },
+    {
+      "roadIdx": 3509,
+      "name": "동부대로",
+      "cls": "trunk",
+      "x": 397.4,
+      "z": -1931.5,
+      "gapToNearestM": 16.62,
+      "nearestRoadIdx": 3508,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Large gap (16.62m) near roadIdx=3508 — verify ramp/IC alignment and stitch if collinear."
+    },
+    {
+      "roadIdx": 3508,
+      "name": "동부대로",
+      "cls": "trunk",
+      "x": 414.2,
+      "z": -1932.3,
+      "gapToNearestM": 16.82,
+      "nearestRoadIdx": 3509,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Large gap (16.82m) near roadIdx=3509 — verify ramp/IC alignment and stitch if collinear."
+    },
+    {
+      "roadIdx": 229,
+      "name": "동탄원천로",
+      "cls": "primary",
+      "x": -6.9,
+      "z": -516.6,
+      "gapToNearestM": 17.11,
+      "nearestRoadIdx": 228,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Large gap (17.11m) near roadIdx=228 — verify ramp/IC alignment and stitch if collinear."
+    },
+    {
+      "roadIdx": 3304,
+      "name": "",
+      "cls": "motorway",
+      "x": 4334.6,
+      "z": -496.0,
+      "gapToNearestM": 17.24,
+      "nearestRoadIdx": 3317,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Large gap (17.24m) near roadIdx=3317 — verify ramp/IC alignment and stitch if collinear."
+    },
+    {
+      "roadIdx": 1632,
+      "name": "원고매로2번길",
+      "cls": "secondary",
+      "x": 1682.6,
+      "z": -2270.0,
+      "gapToNearestM": 19.99,
+      "nearestRoadIdx": 1628,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Large gap (19.99m) near roadIdx=1628 — verify ramp/IC alignment and stitch if collinear."
+    },
+    {
+      "roadIdx": 1559,
+      "name": "경부고속도로",
+      "cls": "motorway",
+      "x": 1242.5,
+      "z": -2161.5,
+      "gapToNearestM": 21.94,
+      "nearestRoadIdx": 1279,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Large gap (21.94m) near roadIdx=1279 — verify ramp/IC alignment and stitch if collinear."
+    },
+    {
+      "roadIdx": 2836,
+      "name": "용구대로",
+      "cls": "trunk",
+      "x": 2963.1,
+      "z": -2291.7,
+      "gapToNearestM": 23.01,
+      "nearestRoadIdx": 2336,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Large gap (23.01m) near roadIdx=2336 — verify ramp/IC alignment and stitch if collinear."
+    },
+    {
+      "roadIdx": 257,
+      "name": "",
+      "cls": "motorway",
+      "x": 225.4,
+      "z": -1688.2,
+      "gapToNearestM": 25.39,
+      "nearestRoadIdx": 256,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Large gap (25.39m) near roadIdx=256 — verify ramp/IC alignment and stitch if collinear."
+    },
+    {
+      "roadIdx": 2837,
+      "name": "용구대로",
+      "cls": "trunk",
+      "x": 2936.2,
+      "z": -2295.9,
+      "gapToNearestM": 27.23,
+      "nearestRoadIdx": 2836,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Large gap (27.23m) near roadIdx=2836 — verify ramp/IC alignment and stitch if collinear."
+    }
+  ],
+  "syntheticFixes": [
+    {
+      "roadIdx": 3554,
+      "name": "영천·중동 이택지길",
+      "cx": 2640.0,
+      "cz": -1025.2,
+      "lenM": 49.5,
+      "nearBlds22m": 0,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "Empty/tiny floating synthetic 이택지 stub (len=49.5m, nearBlds22m=0, endsConnected=0)."
+    },
+    {
+      "roadIdx": 3563,
+      "name": "영천·중동 이택지길",
+      "cx": 3900.0,
+      "cz": -385.8,
+      "lenM": 59.7,
+      "nearBlds22m": 0,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "Empty/tiny floating synthetic 이택지 stub (len=59.7m, nearBlds22m=0, endsConnected=0)."
+    },
+    {
+      "roadIdx": 3565,
+      "name": "영천·중동 이택지길",
+      "cx": 3980.0,
+      "cz": -226.4,
+      "lenM": 22.9,
+      "nearBlds22m": 0,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "Empty/tiny floating synthetic 이택지 stub (len=22.9m, nearBlds22m=0, endsConnected=0)."
+    },
+    {
+      "roadIdx": 3567,
+      "name": "영천·중동 이택지길",
+      "cx": 4009.8,
+      "cz": -420.0,
+      "lenM": 100.4,
+      "nearBlds22m": 0,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "Empty/tiny floating synthetic 이택지 stub (len=100.4m, nearBlds22m=0, endsConnected=0)."
+    },
+    {
+      "roadIdx": 3568,
+      "name": "영천·중동 이택지길",
+      "cx": 3897.9,
+      "cz": -365.0,
+      "lenM": 55.0,
+      "nearBlds22m": 0,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "Empty/tiny floating synthetic 이택지 stub (len=55.0m, nearBlds22m=0, endsConnected=0)."
+    },
+    {
+      "roadIdx": 3520,
+      "name": "영천·중동 이택지길",
+      "cx": 705.0,
+      "cz": -830.0,
+      "lenM": 370.0,
+      "nearBlds22m": 0,
+      "endsConnected": 2,
+      "crossesArterial": 1,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "Empty/tiny floating synthetic 이택지 stub (len=370.0m, nearBlds22m=0, endsConnected=2)."
+    },
+    {
+      "roadIdx": 3519,
+      "name": "영천·중동 이택지길",
+      "cx": 555.0,
+      "cz": -656.2,
+      "lenM": 22.4,
+      "nearBlds22m": 1,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "Empty/tiny floating synthetic 이택지 stub (len=22.4m, nearBlds22m=1, endsConnected=0)."
+    },
+    {
+      "roadIdx": 3539,
+      "name": "영천·중동 이택지길",
+      "cx": 692.9,
+      "cz": -675.0,
+      "lenM": 63.8,
+      "nearBlds22m": 1,
+      "endsConnected": 0,
+      "crossesArterial": 2,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "Empty/tiny floating synthetic 이택지 stub (len=63.8m, nearBlds22m=1, endsConnected=0)."
+    },
+    {
+      "roadIdx": 3544,
+      "name": "영천·중동 이택지길",
+      "cx": 1255.0,
+      "cz": -740.3,
+      "lenM": 170.6,
+      "nearBlds22m": 1,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "Empty/tiny floating synthetic 이택지 stub (len=170.6m, nearBlds22m=1, endsConnected=0)."
+    },
+    {
+      "roadIdx": 3549,
+      "name": "영천·중동 이택지길",
+      "cx": 1243.0,
+      "cz": -670.0,
+      "lenM": 73.9,
+      "nearBlds22m": 1,
+      "endsConnected": 0,
+      "crossesArterial": 2,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "Empty/tiny floating synthetic 이택지 stub (len=73.9m, nearBlds22m=1, endsConnected=0)."
+    },
+    {
+      "roadIdx": 3550,
+      "name": "영천·중동 이택지길",
+      "cx": 2475.0,
+      "cz": -1018.8,
+      "lenM": 62.5,
+      "nearBlds22m": 1,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "Empty/tiny floating synthetic 이택지 stub (len=62.5m, nearBlds22m=1, endsConnected=0)."
+    },
+    {
+      "roadIdx": 3553,
+      "name": "영천·중동 이택지길",
+      "cx": 2585.0,
+      "cz": -995.6,
+      "lenM": 108.8,
+      "nearBlds22m": 1,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "Empty/tiny floating synthetic 이택지 stub (len=108.8m, nearBlds22m=1, endsConnected=0)."
+    },
+    {
+      "roadIdx": 3564,
+      "name": "영천·중동 이택지길",
+      "cx": 3980.0,
+      "cz": -425.6,
+      "lenM": 78.8,
+      "nearBlds22m": 1,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "Empty/tiny floating synthetic 이택지 stub (len=78.8m, nearBlds22m=1, endsConnected=0)."
+    },
+    {
+      "roadIdx": 3566,
+      "name": "영천·중동 이택지길",
+      "cx": 3879.9,
+      "cz": -420.0,
+      "lenM": 35.8,
+      "nearBlds22m": 1,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "Empty/tiny floating synthetic 이택지 stub (len=35.8m, nearBlds22m=1, endsConnected=0)."
+    },
+    {
+      "roadIdx": 3542,
+      "name": "영천·중동 이택지길",
+      "cx": 1205.0,
+      "cz": -828.7,
+      "lenM": 52.6,
+      "nearBlds22m": 2,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "Empty/tiny floating synthetic 이택지 stub (len=52.6m, nearBlds22m=2, endsConnected=0)."
+    },
+    {
+      "roadIdx": 3556,
+      "name": "영천·중동 이택지길",
+      "cx": 2600.2,
+      "cz": -1010.0,
+      "lenM": 111.4,
+      "nearBlds22m": 2,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "Empty/tiny floating synthetic 이택지 stub (len=111.4m, nearBlds22m=2, endsConnected=0)."
+    },
+    {
+      "roadIdx": 3557,
+      "name": "영천·중동 이택지길",
+      "cx": 2566.2,
+      "cz": -960.0,
+      "lenM": 107.8,
+      "nearBlds22m": 2,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "Empty/tiny floating synthetic 이택지 stub (len=107.8m, nearBlds22m=2, endsConnected=0)."
+    },
+    {
+      "roadIdx": 3569,
+      "name": "영천·중동 이택지길",
+      "cx": 4002.4,
+      "cz": -365.0,
+      "lenM": 22.2,
+      "nearBlds22m": 2,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "Empty/tiny floating synthetic 이택지 stub (len=22.2m, nearBlds22m=2, endsConnected=0)."
+    },
+    {
+      "roadIdx": 3570,
+      "name": "영천·중동 이택지길",
+      "cx": 4048.2,
+      "cz": -365.0,
+      "lenM": 23.7,
+      "nearBlds22m": 2,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "Empty/tiny floating synthetic 이택지 stub (len=23.7m, nearBlds22m=2, endsConnected=0)."
+    },
+    {
+      "roadIdx": 3523,
+      "name": "영천·중동 이택지길",
+      "cx": 755.0,
+      "cz": -658.8,
+      "lenM": 27.5,
+      "nearBlds22m": 3,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "Empty/tiny floating synthetic 이택지 stub (len=27.5m, nearBlds22m=3, endsConnected=0)."
+    },
+    {
+      "roadIdx": 3532,
+      "name": "영천·중동 이택지길",
+      "cx": 707.3,
+      "cz": -875.0,
+      "lenM": 88.9,
+      "nearBlds22m": 3,
+      "endsConnected": 0,
+      "crossesArterial": 2,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "Empty/tiny floating synthetic 이택지 stub (len=88.9m, nearBlds22m=3, endsConnected=0)."
+    },
+    {
+      "roadIdx": 3537,
+      "name": "영천·중동 이택지길",
+      "cx": 693.0,
+      "cz": -725.0,
+      "lenM": 64.7,
+      "nearBlds22m": 3,
+      "endsConnected": 0,
+      "crossesArterial": 2,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "Empty/tiny floating synthetic 이택지 stub (len=64.7m, nearBlds22m=3, endsConnected=0)."
+    },
+    {
+      "roadIdx": 3526,
+      "name": "영천·중동 이택지길",
+      "cx": 805.0,
+      "cz": -658.5,
+      "lenM": 27.1,
+      "nearBlds22m": 4,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "Empty/tiny floating synthetic 이택지 stub (len=27.1m, nearBlds22m=4, endsConnected=0)."
+    },
+    {
+      "roadIdx": 3534,
+      "name": "영천·중동 이택지길",
+      "cx": 707.6,
+      "cz": -825.0,
+      "lenM": 89.3,
+      "nearBlds22m": 4,
+      "endsConnected": 0,
+      "crossesArterial": 2,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Serves 4 real 이택지 buildings (endsConnected=0) — KEEP and stitch endpoints cleanly to grid/arterial instead of deleting!"
+    },
+    {
+      "roadIdx": 3540,
+      "name": "영천·중동 이택지길",
+      "cx": 877.0,
+      "cz": -675.0,
+      "lenM": 65.5,
+      "nearBlds22m": 4,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Serves 4 real 이택지 buildings (endsConnected=0) — KEEP and stitch endpoints cleanly to grid/arterial instead of deleting!"
+    },
+    {
+      "roadIdx": 3541,
+      "name": "영천·중동 이택지길",
+      "cx": 1055.0,
+      "cz": -833.8,
+      "lenM": 42.3,
+      "nearBlds22m": 4,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Serves 4 real 이택지 buildings (endsConnected=0) — KEEP and stitch endpoints cleanly to grid/arterial instead of deleting!"
+    },
+    {
+      "roadIdx": 3546,
+      "name": "영천·중동 이택지길",
+      "cx": 1243.9,
+      "cz": -765.0,
+      "lenM": 72.2,
+      "nearBlds22m": 4,
+      "endsConnected": 0,
+      "crossesArterial": 2,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Serves 4 real 이택지 buildings (endsConnected=0) — KEEP and stitch endpoints cleanly to grid/arterial instead of deleting!"
+    },
+    {
+      "roadIdx": 3552,
+      "name": "영천·중동 이택지길",
+      "cx": 2530.0,
+      "cz": -969.3,
+      "lenM": 63.9,
+      "nearBlds22m": 4,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Serves 4 real 이택지 buildings (endsConnected=0) — KEEP and stitch endpoints cleanly to grid/arterial instead of deleting!"
+    },
+    {
+      "roadIdx": 3558,
+      "name": "영천·중동 이택지길",
+      "cx": 3320.0,
+      "cz": -277.0,
+      "lenM": 124.0,
+      "nearBlds22m": 4,
+      "endsConnected": 0,
+      "crossesArterial": 4,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Serves 4 real 이택지 buildings (endsConnected=0) — KEEP and stitch endpoints cleanly to grid/arterial instead of deleting!"
+    },
+    {
+      "roadIdx": 3559,
+      "name": "영천·중동 이택지길",
+      "cx": 3380.0,
+      "cz": -274.8,
+      "lenM": 119.6,
+      "nearBlds22m": 4,
+      "endsConnected": 0,
+      "crossesArterial": 4,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Serves 4 real 이택지 buildings (endsConnected=0) — KEEP and stitch endpoints cleanly to grid/arterial instead of deleting!"
+    },
+    {
+      "roadIdx": 3561,
+      "name": "영천·중동 이택지길",
+      "cx": 3560.0,
+      "cz": -261.4,
+      "lenM": 92.9,
+      "nearBlds22m": 4,
+      "endsConnected": 0,
+      "crossesArterial": 1,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Serves 4 real 이택지 buildings (endsConnected=0) — KEEP and stitch endpoints cleanly to grid/arterial instead of deleting!"
+    },
+    {
+      "roadIdx": 3530,
+      "name": "영천·중동 이택지길",
+      "cx": 717.4,
+      "cz": -925.0,
+      "lenM": 108.6,
+      "nearBlds22m": 5,
+      "endsConnected": 0,
+      "crossesArterial": 2,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Serves 5 real 이택지 buildings (endsConnected=0) — KEEP and stitch endpoints cleanly to grid/arterial instead of deleting!"
+    },
+    {
+      "roadIdx": 3543,
+      "name": "영천·중동 이택지길",
+      "cx": 1205.0,
+      "cz": -728.0,
+      "lenM": 51.5,
+      "nearBlds22m": 5,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Serves 5 real 이택지 buildings (endsConnected=0) — KEEP and stitch endpoints cleanly to grid/arterial instead of deleting!"
+    },
+    {
+      "roadIdx": 3547,
+      "name": "영천·중동 이택지길",
+      "cx": 1025.5,
+      "cz": -715.0,
+      "lenM": 30.9,
+      "nearBlds22m": 5,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "Empty/tiny floating synthetic 이택지 stub (len=30.9m, nearBlds22m=5, endsConnected=0)."
+    },
+    {
+      "roadIdx": 3536,
+      "name": "영천·중동 이택지길",
+      "cx": 867.6,
+      "cz": -775.0,
+      "lenM": 80.8,
+      "nearBlds22m": 7,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Serves 7 real 이택지 buildings (endsConnected=0) — KEEP and stitch endpoints cleanly to grid/arterial instead of deleting!"
+    },
+    {
+      "roadIdx": 3525,
+      "name": "영천·중동 이택지길",
+      "cx": 805.0,
+      "cz": -725.5,
+      "lenM": 59.0,
+      "nearBlds22m": 8,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Serves 8 real 이택지 buildings (endsConnected=0) — KEEP and stitch endpoints cleanly to grid/arterial instead of deleting!"
+    },
+    {
+      "roadIdx": 3562,
+      "name": "영천·중동 이택지길",
+      "cx": 3620.0,
+      "cz": -261.9,
+      "lenM": 93.9,
+      "nearBlds22m": 8,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Serves 8 real 이택지 buildings (endsConnected=0) — KEEP and stitch endpoints cleanly to grid/arterial instead of deleting!"
+    },
+    {
+      "roadIdx": 3521,
+      "name": "영천·중동 이택지길",
+      "cx": 755.0,
+      "cz": -954.1,
+      "lenM": 72.2,
+      "nearBlds22m": 9,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Serves 9 real 이택지 buildings (endsConnected=0) — KEEP and stitch endpoints cleanly to grid/arterial instead of deleting!"
+    },
+    {
+      "roadIdx": 3529,
+      "name": "영천·중동 이택지길",
+      "cx": 786.6,
+      "cz": -975.0,
+      "lenM": 246.0,
+      "nearBlds22m": 9,
+      "endsConnected": 0,
+      "crossesArterial": 2,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Serves 9 real 이택지 buildings (endsConnected=0) — KEEP and stitch endpoints cleanly to grid/arterial instead of deleting!"
+    },
+    {
+      "roadIdx": 3538,
+      "name": "영천·중동 이택지길",
+      "cx": 827.4,
+      "cz": -725.0,
+      "lenM": 163.0,
+      "nearBlds22m": 9,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Serves 9 real 이택지 buildings (endsConnected=0) — KEEP and stitch endpoints cleanly to grid/arterial instead of deleting!"
+    },
+    {
+      "roadIdx": 3560,
+      "name": "영천·중동 이택지길",
+      "cx": 3440.0,
+      "cz": -340.0,
+      "lenM": 250.0,
+      "nearBlds22m": 9,
+      "endsConnected": 0,
+      "crossesArterial": 4,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Serves 9 real 이택지 buildings (endsConnected=0) — KEEP and stitch endpoints cleanly to grid/arterial instead of deleting!"
+    },
+    {
+      "roadIdx": 3522,
+      "name": "영천·중동 이택지길",
+      "cx": 755.0,
+      "cz": -726.8,
+      "lenM": 61.5,
+      "nearBlds22m": 10,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Serves 10 real 이택지 buildings (endsConnected=0) — KEEP and stitch endpoints cleanly to grid/arterial instead of deleting!"
+    },
+    {
+      "roadIdx": 3535,
+      "name": "영천·중동 이택지길",
+      "cx": 850.5,
+      "cz": -825.0,
+      "lenM": 115.3,
+      "nearBlds22m": 10,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Serves 10 real 이택지 buildings (endsConnected=0) — KEEP and stitch endpoints cleanly to grid/arterial instead of deleting!"
+    },
+    {
+      "roadIdx": 3531,
+      "name": "영천·중동 이택지길",
+      "cx": 851.5,
+      "cz": -925.0,
+      "lenM": 115.1,
+      "nearBlds22m": 11,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Serves 11 real 이택지 buildings (endsConnected=0) — KEEP and stitch endpoints cleanly to grid/arterial instead of deleting!"
+    },
+    {
+      "roadIdx": 3533,
+      "name": "영천·중동 이택지길",
+      "cx": 842.9,
+      "cz": -875.0,
+      "lenM": 131.5,
+      "nearBlds22m": 11,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Serves 11 real 이택지 buildings (endsConnected=0) — KEEP and stitch endpoints cleanly to grid/arterial instead of deleting!"
+    },
+    {
+      "roadIdx": 3528,
+      "name": "영천·중동 이택지길",
+      "cx": 900.0,
+      "cz": -830.0,
+      "lenM": 370.0,
+      "nearBlds22m": 12,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Serves 12 real 이택지 buildings (endsConnected=0) — KEEP and stitch endpoints cleanly to grid/arterial instead of deleting!"
+    },
+    {
+      "roadIdx": 3524,
+      "name": "영천·중동 이택지길",
+      "cx": 805.0,
+      "cz": -897.2,
+      "lenM": 179.3,
+      "nearBlds22m": 15,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Serves 15 real 이택지 buildings (endsConnected=0) — KEEP and stitch endpoints cleanly to grid/arterial instead of deleting!"
+    },
+    {
+      "roadIdx": 3527,
+      "name": "영천·중동 이택지길",
+      "cx": 855.0,
+      "cz": -830.0,
+      "lenM": 370.0,
+      "nearBlds22m": 19,
+      "endsConnected": 0,
+      "crossesArterial": 0,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Serves 19 real 이택지 buildings (endsConnected=0) — KEEP and stitch endpoints cleanly to grid/arterial instead of deleting!"
+    },
+    {
+      "roadIdx": 3572,
+      "name": "영천·중동 이택지길",
+      "cx": 3616.5,
+      "cz": -255.0,
+      "lenM": 713.0,
+      "nearBlds22m": 32,
+      "endsConnected": 0,
+      "crossesArterial": 4,
+      "action": "REALIGN_INTERSECTION",
+      "reason": "Serves 32 real 이택지 buildings (endsConnected=0) — KEEP and stitch endpoints cleanly to grid/arterial instead of deleting!"
+    }
+  ],
+  "corridorFlatten": [
+    {
+      "name": "(unnamed)",
+      "cls": "residential",
+      "steepCount": 40,
+      "kinkCount": 90,
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Pre-2013 hill undulations / vertical kinks — solve smooth constant-grade civil profile between intersections."
+    },
+    {
+      "name": "(unnamed)",
+      "cls": "trunk",
+      "steepCount": 24,
+      "kinkCount": 24,
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Pre-2013 hill undulations / vertical kinks — solve smooth constant-grade civil profile between intersections."
+    },
+    {
+      "name": "(unnamed)",
+      "cls": "tertiary",
+      "steepCount": 18,
+      "kinkCount": 40,
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Pre-2013 hill undulations / vertical kinks — solve smooth constant-grade civil profile between intersections."
+    },
+    {
+      "name": "동탄순환대로",
+      "cls": "tertiary",
+      "steepCount": 17,
+      "kinkCount": 12,
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Pre-2013 hill undulations / vertical kinks — solve smooth constant-grade civil profile between intersections."
+    },
+    {
+      "name": "동탄대로",
+      "cls": "secondary",
+      "steepCount": 14,
+      "kinkCount": 10,
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Pre-2013 hill undulations / vertical kinks — solve smooth constant-grade civil profile between intersections."
+    },
+    {
+      "name": "(unnamed)",
+      "cls": "motorway",
+      "steepCount": 10,
+      "kinkCount": 19,
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Pre-2013 hill undulations / vertical kinks — solve smooth constant-grade civil profile between intersections."
+    },
+    {
+      "name": "동부대로",
+      "cls": "trunk",
+      "steepCount": 9,
+      "kinkCount": 0,
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Pre-2013 hill undulations / vertical kinks — solve smooth constant-grade civil profile between intersections."
+    },
+    {
+      "name": "영천·중동 이택지길",
+      "cls": "residential",
+      "steepCount": 9,
+      "kinkCount": 0,
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Pre-2013 hill undulations / vertical kinks — solve smooth constant-grade civil profile between intersections."
+    },
+    {
+      "name": "동탄영천로",
+      "cls": "tertiary",
+      "steepCount": 8,
+      "kinkCount": 5,
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Pre-2013 hill undulations / vertical kinks — solve smooth constant-grade civil profile between intersections."
+    },
+    {
+      "name": "용구대로",
+      "cls": "trunk",
+      "steepCount": 8,
+      "kinkCount": 2,
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Pre-2013 hill undulations / vertical kinks — solve smooth constant-grade civil profile between intersections."
+    },
+    {
+      "name": "동탄기흥로",
+      "cls": "primary",
+      "steepCount": 7,
+      "kinkCount": 1,
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Pre-2013 hill undulations / vertical kinks — solve smooth constant-grade civil profile between intersections."
+    },
+    {
+      "name": "동탄치동천로1길",
+      "cls": "tertiary",
+      "steepCount": 7,
+      "kinkCount": 8,
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Pre-2013 hill undulations / vertical kinks — solve smooth constant-grade civil profile between intersections."
+    },
+    {
+      "name": "동탄원천로",
+      "cls": "primary",
+      "steepCount": 7,
+      "kinkCount": 0,
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Pre-2013 hill undulations / vertical kinks — solve smooth constant-grade civil profile between intersections."
+    },
+    {
+      "name": "수도권제2순환고속도로",
+      "cls": "motorway",
+      "steepCount": 6,
+      "kinkCount": 1,
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Pre-2013 hill undulations / vertical kinks — solve smooth constant-grade civil profile between intersections."
+    },
+    {
+      "name": "동탄순환대로24길",
+      "cls": "tertiary",
+      "steepCount": 5,
+      "kinkCount": 6,
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Pre-2013 hill undulations / vertical kinks — solve smooth constant-grade civil profile between intersections."
+    },
+    {
+      "name": "경부고속도로",
+      "cls": "motorway",
+      "steepCount": 5,
+      "kinkCount": 0,
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Pre-2013 hill undulations / vertical kinks — solve smooth constant-grade civil profile between intersections."
+    },
+    {
+      "name": "동탄광역환승로",
+      "cls": "tertiary",
+      "steepCount": 5,
+      "kinkCount": 1,
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Pre-2013 hill undulations / vertical kinks — solve smooth constant-grade civil profile between intersections."
+    },
+    {
+      "name": "동탄순환대로25길",
+      "cls": "tertiary",
+      "steepCount": 4,
+      "kinkCount": 0,
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Pre-2013 hill undulations / vertical kinks — solve smooth constant-grade civil profile between intersections."
+    },
+    {
+      "name": "동탄중앙로",
+      "cls": "tertiary",
+      "steepCount": 4,
+      "kinkCount": 2,
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Pre-2013 hill undulations / vertical kinks — solve smooth constant-grade civil profile between intersections."
+    },
+    {
+      "name": "원고매로2번길",
+      "cls": "residential",
+      "steepCount": 3,
+      "kinkCount": 9,
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Pre-2013 hill undulations / vertical kinks — solve smooth constant-grade civil profile between intersections."
+    },
+    {
+      "name": "동탄대로26길",
+      "cls": "residential",
+      "steepCount": 3,
+      "kinkCount": 9,
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Pre-2013 hill undulations / vertical kinks — solve smooth constant-grade civil profile between intersections."
+    },
+    {
+      "name": "원고매로",
+      "cls": "residential",
+      "steepCount": 3,
+      "kinkCount": 3,
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Pre-2013 hill undulations / vertical kinks — solve smooth constant-grade civil profile between intersections."
+    },
+    {
+      "name": "동탄치동천로3길",
+      "cls": "residential",
+      "steepCount": 3,
+      "kinkCount": 4,
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Pre-2013 hill undulations / vertical kinks — solve smooth constant-grade civil profile between intersections."
+    },
+    {
+      "name": "동탄치동천로4길",
+      "cls": "residential",
+      "steepCount": 3,
+      "kinkCount": 2,
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Pre-2013 hill undulations / vertical kinks — solve smooth constant-grade civil profile between intersections."
+    },
+    {
+      "name": "동탄대로24길",
+      "cls": "tertiary",
+      "steepCount": 2,
+      "kinkCount": 8,
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "Pre-2013 hill undulations / vertical kinks — solve smooth constant-grade civil profile between intersections."
+    }
+  ]
+}

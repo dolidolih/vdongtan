@@ -369,7 +369,8 @@ export class RoadAndWaterBuilder {
   private readonly portalSignTexCache = new Map<string, THREE.CanvasTexture>();
 
   private static readonly LAYER_LIFT_M = 6.8;
-  private static readonly RAMP_SLOPE = 6.8 / 120.0;
+  private static readonly RAMP_SLOPE = 6.8 / 150.0;
+  private surfaceRoadLookup?: (x: number, z: number, maxDist?: number) => number | null;
 
   private static readonly LAYER_Y: Record<RoadSegmentRecord['cls'], number> = {
     footway: 0.15,
@@ -706,7 +707,8 @@ export class RoadAndWaterBuilder {
         : r.cls === 'motorway' || r.cls === 'trunk'
           ? 1.55
           : 1.15;
-      const rampLen = isFoot ? 18.0 : 22.0;
+      const minRampLen = isFoot ? 18.0 : 24.0;
+      const maxRampLen = isFoot ? 36.0 : 58.0;
       const p0 = r.pts[0];
       const p1 = r.pts[1];
       const pLast = r.pts[r.pts.length - 1];
@@ -730,17 +732,40 @@ export class RoadAndWaterBuilder {
       const wY1 = this.getNearbyWaterY(pLast[0], pLast[1], 14.0);
       if (wY0 === null && wY1 === null) continue;
 
-      const rim0Y = this.terrain.getHeightAt(p0[0] + out0X * rampLen, p0[1] + out0Z * rampLen) + baseOff;
-      const rim1Y = this.terrain.getHeightAt(pLast[0] + out1X * rampLen, pLast[1] + out1Z * rampLen) + baseOff;
-      const totalSpan = Math.max(1.0, rampLen + bridgeLen + rampLen);
+      // Dynamically locate the true upper canyon rim (stopping once slope levels onto the flat plateau!)
+      const findUpperRim = (sx: number, sz: number, ox: number, oz: number, baseH: number): { dist: number; y: number } => {
+        let bestDist = minRampLen;
+        let bestY = this.terrain.getHeightAt(sx + ox * minRampLen, sz + oz * minRampLen) + baseOff;
+        let prevY = bestY;
+        const step = 6.0;
+        for (let d = minRampLen + step; d <= maxRampLen; d += step) {
+          const hy = this.terrain.getHeightAt(sx + ox * d, sz + oz * d) + baseOff;
+          // Stop once we climbed past the canyon wall and the slope flattened (< 2.5%) or turned down
+          if (hy - prevY < step * 0.025 && prevY > baseH + 1.0) {
+            break;
+          }
+          if (hy > bestY) {
+            bestY = hy;
+            bestDist = d;
+          }
+          prevY = hy;
+        }
+        return { dist: bestDist, y: bestY };
+      };
+
+      const rim0 = findUpperRim(p0[0], p0[1], out0X, out0Z, yTerr0);
+      const rim1 = findUpperRim(pLast[0], pLast[1], out1X, out1Z, yTerr1);
+      const rim0Y = rim0.y;
+      const rim1Y = rim1.y;
+      const totalSpan = Math.max(1.0, rim0.dist + bridgeLen + rim1.dist);
 
       // Collinear straight-line elevation at p0 & pLast along the rim0 -> rim1 chord!
-      const chord0Y = THREE.MathUtils.lerp(rim0Y, rim1Y, rampLen / totalSpan);
-      const chord1Y = THREE.MathUtils.lerp(rim0Y, rim1Y, (rampLen + bridgeLen) / totalSpan);
+      const chord0Y = THREE.MathUtils.lerp(rim0Y, rim1Y, rim0.dist / totalSpan);
+      const chord1Y = THREE.MathUtils.lerp(rim0Y, rim1Y, (rim0.dist + bridgeLen) / totalSpan);
 
       const endpoints = [
-        { ep: p0, outX: out0X, outZ: out0Z, yTerr: yTerr0, wY: wY0, rimY: rim0Y, chordY: chord0Y },
-        { ep: pLast, outX: out1X, outZ: out1Z, yTerr: yTerr1, wY: wY1, rimY: rim1Y, chordY: chord1Y },
+        { ep: p0, outX: out0X, outZ: out0Z, yTerr: yTerr0, wY: wY0, rimY: rim0Y, chordY: chord0Y, rampLen: rim0.dist },
+        { ep: pLast, outX: out1X, outZ: out1Z, yTerr: yTerr1, wY: wY1, rimY: rim1Y, chordY: chord1Y, rampLen: rim1.dist },
       ];
 
       for (const e of endpoints) {
@@ -761,7 +786,7 @@ export class RoadAndWaterBuilder {
             halfW: r.width * 0.5,
             targetY,
             rimY: Math.max(e.rimY, e.yTerr),
-            rampLen,
+            rampLen: e.rampLen,
             isFoot,
           });
         }
@@ -781,8 +806,13 @@ export class RoadAndWaterBuilder {
       const across = Math.abs(-dx * a.outZ + dz * a.outX);
       if (across > a.halfW + 3.8) continue;
       const u = THREE.MathUtils.clamp(along / a.rampLen, 0, 1);
-      // Exact linear rim-to-abutment chord collinear with the bridge deck!
-      const chordY = THREE.MathUtils.lerp(a.targetY, a.rimY, u);
+      // Straight rim-to-abutment chord with smooth parabolic exit fillet onto the upper flat plateau (zero kink!)
+      let chordY = THREE.MathUtils.lerp(a.targetY, a.rimY, u);
+      if (u > 0.78) {
+        const f = (u - 0.78) / 0.22;
+        const targetBlend = THREE.MathUtils.lerp(a.targetY, a.rimY, 1.0 - 0.22 * (1.0 - f * 0.5) * (1.0 - f));
+        chordY = THREE.MathUtils.lerp(chordY, targetBlend, f);
+      }
       if (chordY > bestY) bestY = chordY;
     }
     return bestY;
@@ -3804,12 +3834,13 @@ export class RoadAndWaterBuilder {
         const [tx0, tz0] = vTans[i];
         const isFirst = i === 0;
         const isLast = i === pts.length - 2;
-        // Keep structural girder strictly 0.05-0.08m BELOW road/footpath deck surface (flush, never poking through asphalt!)
-        const y0 = deckYs[i] - (isFoot ? 0.05 : 0.08);
-        const y1 = deckYs[i + 1] - (isFoot ? 0.05 : 0.08);
-
+        // Keep structural girder strictly BELOW road/footpath deck surface (buried -0.16m on unified decks so staggered abutments never show!)
         const innerSide = !isFoot ? matchedRoad?.pairedInnerSide : undefined;
         const isPairedUnified = innerSide !== undefined && matchedRoad?.medianType !== 'curbed_green';
+        const girderDrop = isFoot ? 0.05 : isPairedUnified ? 0.16 : 0.08;
+        const y0 = deckYs[i] - girderDrop;
+        const y1 = deckYs[i + 1] - girderDrop;
+
         const innerExpRaw =
           isPairedUnified &&
           matchedRoad?.innerExpand &&
@@ -4029,7 +4060,8 @@ export class RoadAndWaterBuilder {
         if ((isElevated && endClearH > 2.4) || (!isElevated && this.isInternalBridgeJoint(ex, ez, isFoot))) {
           emitViaductPier(ex, ez, ntx, ntz, deckYs[endIdx] - 0.08 - deckThick, true);
         } else {
-          const abutTop = deckYs[endIdx] - 0.16;
+          // Bury bank abutment caps safely beneath road asphalt (especially on staggered paired expressway decks!)
+          const abutTop = deckYs[endIdx] - (isFoot ? 0.16 : 0.42);
           const endW = b.overWater ? this.getNearbyWaterY(ex, ez, 16.0) : null;
           const abutBot = Math.min(terrEnd, b.bedY, endW !== null ? endW - 3.5 : 1e9) - 3.5;
           const abutH = Math.max(1.8, abutTop - abutBot);
@@ -4326,21 +4358,35 @@ export class RoadAndWaterBuilder {
       const sL = prof.startLift;
       const eL = prof.endLift;
       const slope = RoadAndWaterBuilder.RAMP_SLOPE;
-      const sCurve = (d: number, maxL: number): number => {
+      // Civil-engineering parabolic vertical curve (25% BVC quadratic ease -> 50% constant tangent grade -> 25% EVC quadratic ease!)
+      const parabolicCurve = (tRaw: number): number => {
+        const t = THREE.MathUtils.clamp(tRaw, 0, 1);
+        const k = 0.25;
+        const norm = 1.0 - k; // area factor so f(1) == 1.0 and f'(0) == f'(1) == 0.0
+        if (t <= k) {
+          return (t * t) / (2.0 * k * norm);
+        }
+        if (t >= 1.0 - k) {
+          const u = 1.0 - t;
+          return 1.0 - (u * u) / (2.0 * k * norm);
+        }
+        return (t - k * 0.5) / norm;
+      };
+      const vCurve = (d: number, maxL: number): number => {
         if (maxL <= 0.05) return 0;
         const rLen = Math.min(totalLen, maxL / slope);
         if (rLen <= 0.01 || d >= rLen) return 0;
-        const t = 1.0 - d / rLen;
-        return maxL * t * t * (3.0 - 2.0 * t);
+        return maxL * parabolicCurve(1.0 - d / rLen);
       };
       if (sL > 0.05 && eL > 0.05) {
         if (totalLen <= (sL + eL) / slope + 25.0) {
-          return THREE.MathUtils.lerp(sL, eL, totalLen > 0.01 ? distAlong / totalLen : 0);
+          const u = totalLen > 0.01 ? distAlong / totalLen : 0;
+          return THREE.MathUtils.lerp(sL, eL, parabolicCurve(u));
         }
-        return Math.max(sCurve(distAlong, sL), sCurve(totalLen - distAlong, eL));
+        return Math.max(vCurve(distAlong, sL), vCurve(totalLen - distAlong, eL));
       }
-      if (sL > 0.05) return sCurve(distAlong, sL);
-      if (eL > 0.05) return sCurve(totalLen - distAlong, eL);
+      if (sL > 0.05) return vCurve(distAlong, sL);
+      if (eL > 0.05) return vCurve(totalLen - distAlong, eL);
       return 0;
     };
 
@@ -4807,13 +4853,13 @@ export class RoadAndWaterBuilder {
         sampleLifts.push(liftVal);
       }
 
-      // Smooth elevated climbing ramp interiors slightly so minor terrain ripples underneath don't wave the elevated deck (keeping endpoints 100% pinned!)
+      // Smooth elevated climbing ramp interiors (5 passes, keeping endpoints 100% pinned!) so viaduct transitions have zero angular crease
       if (!isFoot && !effBridge && hasRampLift && sampleYs.length >= 3) {
-        for (let pass = 0; pass < 3; pass++) {
+        for (let pass = 0; pass < 5; pass++) {
           for (let i = 1; i < sampleYs.length - 1; i++) {
-            if (sampleLifts[i] > 0.6) {
+            if (sampleLifts[i] > 0.4) {
               const sm = sampleYs[i - 1] * 0.25 + sampleYs[i] * 0.5 + sampleYs[i + 1] * 0.25;
-              const minY = this.terrain.getHeightAt(resampled[i][0], resampled[i][1]) + baseOffset + 0.2;
+              const minY = this.terrain.getHeightAt(resampled[i][0], resampled[i][1]) + baseOffset + 0.15;
               sampleYs[i] = Math.max(minY, sm);
             }
           }
@@ -4874,18 +4920,20 @@ export class RoadAndWaterBuilder {
 
       // Record ALL final rendered non-bridge road vertices (including climbing ramp tops!) so Pass 2 bridges & viaducts stitch at 0.000m step!
       if (!effBridge) {
-        // Snap surface road endpoints within 2.5m horizontally & <=1.2m vertically to already-recorded surface road vertices (eliminates micro steps at frontage/interchange T-junctions!)
+        // Snap surface road endpoints within 2.5m horizontally & <=1.2m vertically and feather smoothly over up to 24m (zero intersection kink!)
         if (!isFoot && resampled.length >= 2) {
           for (const endIdx of [0, resampled.length - 1]) {
             const ep = resampled[endIdx];
             const prevY = lookupSurfaceNodeY(ep[0], ep[1], false, 2.5, sampleYs[endIdx], 1.2);
             if (prevY !== null && Math.abs(prevY - sampleYs[endIdx]) > 0.01) {
               const delta = prevY - sampleYs[endIdx];
-              sampleYs[endIdx] = prevY;
-              // Gently blend the immediate neighbor vertex so there is zero kink
-              const nb = endIdx === 0 ? 1 : resampled.length - 2;
-              if (nb !== endIdx && sampleYs.length > 2) {
-                sampleYs[nb] += delta * 0.45;
+              const blendDist = 24.0;
+              const endDist = sampleDist[endIdx];
+              for (let k = 0; k < resampled.length; k++) {
+                const d = Math.abs(sampleDist[k] - endDist);
+                if (d >= blendDist) continue;
+                const w = 1.0 - d / blendDist;
+                sampleYs[k] += delta * w * w * (3.0 - 2.0 * w);
               }
             }
           }
@@ -4985,6 +5033,114 @@ export class RoadAndWaterBuilder {
       if (changed && pr.bridgeSpanRef) {
         pr.bridgeSpanRef.startY = pr.sampleYs[0];
         pr.bridgeSpanRef.endY = pr.sampleYs[pr.sampleYs.length - 1];
+      }
+    }
+
+    // Stitch short unpaired connector stubs (e.g. 4–6m bridge-end stubs like 경부고속도로 idx=1217/1375)
+    // seamlessly onto snapped paired endpoints AND inherit innerSide/innerExpand/medianType so zero inner parapets,
+    // zero asphalt slits, and zero Jersey-barrier gaps appear at staggered paired abutments!
+    const PAIRED_END_CELL = 6.0;
+    interface SnappedPairedEnd {
+      x: number;
+      z: number;
+      y: number;
+      layer: number;
+      tx: number;
+      tz: number;
+      innerSide: 1 | -1;
+      innerExp: number;
+      medianType?: RoadMedianType;
+    }
+    const snappedPairedEnds = new Map<string, SnappedPairedEnd[]>();
+    for (const pr of preparedRoads) {
+      if (pr.isFoot || pr.innerSide === undefined || pr.isCurbedGreen) continue;
+      const last = pr.resampled.length - 1;
+      for (const ei of [0, last]) {
+        const [ex, ez] = pr.resampled[ei];
+        const key = `${pr.effLayer}_${Math.floor(ex / PAIRED_END_CELL)}_${Math.floor(ez / PAIRED_END_CELL)}`;
+        let arr = snappedPairedEnds.get(key);
+        if (!arr) {
+          arr = [];
+          snappedPairedEnds.set(key, arr);
+        }
+        arr.push({
+          x: ex,
+          z: ez,
+          y: pr.sampleYs[ei],
+          layer: pr.effLayer,
+          tx: pr.sampleTan[ei][0],
+          tz: pr.sampleTan[ei][1],
+          innerSide: pr.innerSide,
+          innerExp: pr.sampleInnerExp[ei],
+          medianType: pr.r.medianType,
+        });
+      }
+    }
+    const lookupSnappedPairedEnd = (
+      x: number,
+      z: number,
+      origY: number,
+      layer: number
+    ): SnappedPairedEnd | null => {
+      const cx = Math.floor(x / PAIRED_END_CELL);
+      const cz = Math.floor(z / PAIRED_END_CELL);
+      let bestD = 2.6;
+      let best: SnappedPairedEnd | null = null;
+      for (let dz = -1; dz <= 1; dz++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const arr = snappedPairedEnds.get(`${layer}_${cx + dx}_${cz + dz}`);
+          if (!arr) continue;
+          for (let i = 0; i < arr.length; i++) {
+            const p = arr[i];
+            if (Math.abs(p.y - origY) > 2.2) continue;
+            const d = Math.hypot(p.x - x, p.z - z);
+            if (d < bestD) {
+              bestD = d;
+              best = p;
+            }
+          }
+        }
+      }
+      return best;
+    };
+    for (const pr of preparedRoads) {
+      if (pr.isFoot || pr.innerSide !== undefined || pr.totalSegLen > 18.0 || pr.resampled.length < 2) continue;
+      const last = pr.resampled.length - 1;
+      const endS = lookupSnappedPairedEnd(pr.resampled[0][0], pr.resampled[0][1], pr.sampleYs[0], pr.effLayer);
+      const endE = lookupSnappedPairedEnd(pr.resampled[last][0], pr.resampled[last][1], pr.sampleYs[last], pr.effLayer);
+      if (!endS && !endE) continue;
+      const startY = endS ? Math.max(pr.sampleYs[0], endS.y) : pr.sampleYs[0];
+      const endY = endE ? Math.max(pr.sampleYs[last], endE.y) : pr.sampleYs[last];
+      const totLen = Math.max(0.01, pr.sampleDist[last]);
+      for (let i = 0; i <= last; i++) {
+        pr.sampleYs[i] = Math.max(pr.sampleOrigYs[i], THREE.MathUtils.lerp(startY, endY, pr.sampleDist[i] / totLen));
+      }
+      // If both ends (or an aligned one-way connector stub) tie into a unified corridor, inherit full unified pairing!
+      const refEnd = endS ?? endE;
+      if (pr.r.isOneWay && refEnd && endS && endE) {
+        const dotS = pr.sampleTan[0][0] * endS.tx + pr.sampleTan[0][1] * endS.tz;
+        const dotE = pr.sampleTan[last][0] * endE.tx + pr.sampleTan[last][1] * endE.tz;
+        if (Math.abs(dotS) > 0.7 && Math.abs(dotE) > 0.7) {
+          const sSide = dotS >= 0 ? endS.innerSide : (-endS.innerSide as 1 | -1);
+          const eSide = dotE >= 0 ? endE.innerSide : (-endE.innerSide as 1 | -1);
+          if (sSide === eSide) {
+            pr.innerSide = sSide;
+            pr.isCurbedGreen = false;
+            pr.r.medianType = endS.medianType ?? endE.medianType;
+            // Re-pack suppression bitmask flags on shader so inner curb/yellow line stay suppressed across the stub
+            const supBit = sSide === -1 ? 4.0 : 8.0;
+            pr.roadFlags = (pr.roadFlags % 4.0) + supBit;
+            for (let i = 0; i <= last; i++) {
+              const u = pr.sampleDist[i] / totLen;
+              pr.sampleInnerExp[i] = THREE.MathUtils.lerp(endS.innerExp, endE.innerExp, u);
+              pr.sampleHasMedian[i] = true;
+            }
+          }
+        }
+      }
+      if (pr.bridgeSpanRef) {
+        pr.bridgeSpanRef.startY = pr.sampleYs[0];
+        pr.bridgeSpanRef.endY = pr.sampleYs[last];
       }
     }
 
@@ -5637,24 +5793,31 @@ export class RoadAndWaterBuilder {
       this.group.add(roadMesh);
     }
 
-    // Clean Dark-Asphalt Intersection Junction Pads where 3+ vehicle roads meet
+    // Expose exact rendered surface road elevation lookup so crosswalks & intersection pads align to 0.000m!
+    this.surfaceRoadLookup = (x: number, z: number, maxDist = 8.0) =>
+      lookupSurfaceNodeY(x, z, false, maxDist);
+
+    // Clean Dark-Asphalt Intersection Junction Pads matched to exact linear asphalt albedo & rendered road height
     const junctions = [...junctionMap.values()].filter((j) => j.count >= 3 && j.maxW >= 6.0);
     if (junctions.length > 0) {
-      const disc = new THREE.CircleGeometry(1, 14);
+      const disc = new THREE.CircleGeometry(1, 16);
       disc.rotateX(-Math.PI / 2);
       const padMat = new THREE.MeshStandardMaterial({
-        color: 0x35383d,
-        roughness: 0.85,
+        color: 0x35393e,
+        roughness: 0.84,
         metalness: 0.04,
         polygonOffset: true,
-        polygonOffsetFactor: -4,
-        polygonOffsetUnits: -4,
+        polygonOffsetFactor: -3.5,
+        polygonOffsetUnits: -3.5,
       });
+      // Match road shader's exact linear aggregate asphalt color (vec3(0.036, 0.039, 0.044))
+      padMat.color.setRGB(0.036, 0.039, 0.044);
       const padInst = new THREE.InstancedMesh(disc, padMat, junctions.length);
       const dummy = new THREE.Object3D();
       junctions.forEach((j, idx) => {
-        const y = this.terrain.getHeightAt(j.x, j.z) + j.maxLayer + 0.02;
-        const rad = j.maxW * 0.52;
+        const renderedY = lookupSurfaceNodeY(j.x, j.z, false, 8.0);
+        const y = (renderedY !== null ? renderedY : this.terrain.getHeightAt(j.x, j.z) + j.maxLayer) + 0.008;
+        const rad = j.maxW * 0.48;
         dummy.position.set(j.x, y, j.z);
         dummy.rotation.set(0, 0, 0);
         dummy.scale.set(rad, 1, rad);
@@ -5841,7 +6004,8 @@ export class RoadAndWaterBuilder {
     const inst = new THREE.InstancedMesh(plane, mat, crosswalks.length);
     const dummy = new THREE.Object3D();
     crosswalks.forEach((cw, i) => {
-      const y = this.terrain.getHeightAt(cw.x, cw.z) + 0.35;
+      const roadY = this.surfaceRoadLookup ? this.surfaceRoadLookup(cw.x, cw.z, 9.0) : null;
+      const y = roadY !== null ? roadY + 0.032 : this.terrain.getHeightAt(cw.x, cw.z) + 0.35;
       dummy.position.set(cw.x, y, cw.z);
       dummy.rotation.set(0, -cw.yaw + Math.PI * 0.5, 0);
       dummy.scale.set(cw.width, 1, cw.length);

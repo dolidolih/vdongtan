@@ -1,0 +1,6413 @@
+{
+  "zone": "south",
+  "boundsZ": ">= 2200",
+  "coverage": "송동·산척동·장지동·동탄호수공원·동탄JC·수도권제2순환·송방천/장지천/오산천 교량·남부 이택지",
+  "summary": {
+    "streamApproachDips": 64,
+    "viaductTunnelTransitions": 74,
+    "steepSegments": 429,
+    "verticalKinks": 516,
+    "danglingEndpoints": 28,
+    "syntheticItaekjiIssues": 204,
+    "syntheticDeleteCount": 73,
+    "syntheticStitchCount": 131,
+    "danglingStitchCount": 1,
+    "danglingRealignCount": 9,
+    "danglingKeepCount": 18,
+    "corridorsFlatten": 69,
+    "corridorsKeep": 0
+  },
+  "syntheticItaekjiFixes": [
+    {
+      "roadIdx": 3621,
+      "name": "여울·오산동 이택지길",
+      "cx": -990.0,
+      "cz": 2212.2,
+      "lenM": 75.5,
+      "nearBlds22m": 0,
+      "crossesArterial": 0,
+      "maxDistToRealM": 86.7,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "반경 22m 내 건물 0동 — 빈 공터/도로변 생성 가상 격자도로"
+    },
+    {
+      "roadIdx": 3624,
+      "name": "여울·오산동 이택지길",
+      "cx": -920.0,
+      "cz": 2228.2,
+      "lenM": 43.6,
+      "nearBlds22m": 0,
+      "crossesArterial": 0,
+      "maxDistToRealM": 57.7,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "반경 22m 내 건물 0동 — 빈 공터/도로변 생성 가상 격자도로"
+    },
+    {
+      "roadIdx": 3766,
+      "name": "송·산척동 이택지길",
+      "cx": 1020.0,
+      "cz": 3606.7,
+      "lenM": 43.4,
+      "nearBlds22m": 0,
+      "crossesArterial": 0,
+      "maxDistToRealM": 16.7,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "반경 22m 내 건물 0동 — 빈 공터/도로변 생성 가상 격자도로"
+    },
+    {
+      "roadIdx": 3775,
+      "name": "송·산척동 이택지길",
+      "cx": 1096.5,
+      "cz": 3635.0,
+      "lenM": 26.5,
+      "nearBlds22m": 0,
+      "crossesArterial": 0,
+      "maxDistToRealM": 13.5,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "반경 22m 내 건물 0동 — 빈 공터/도로변 생성 가상 격자도로"
+    },
+    {
+      "roadIdx": 3776,
+      "name": "송·산척동 이택지길",
+      "cx": 1147.6,
+      "cz": 3635.0,
+      "lenM": 27.7,
+      "nearBlds22m": 0,
+      "crossesArterial": 0,
+      "maxDistToRealM": 13.8,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "반경 22m 내 건물 0동 — 빈 공터/도로변 생성 가상 격자도로"
+    },
+    {
+      "roadIdx": 3780,
+      "name": "송·산척동 이택지길",
+      "cx": 598.8,
+      "cz": 3755.0,
+      "lenM": 27.6,
+      "nearBlds22m": 0,
+      "crossesArterial": 0,
+      "maxDistToRealM": 22.2,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "반경 22m 내 건물 0동 — 빈 공터/도로변 생성 가상 격자도로"
+    },
+    {
+      "roadIdx": 3809,
+      "name": "송·산척동 이택지길",
+      "cx": 3030.0,
+      "cz": 3315.2,
+      "lenM": 40.5,
+      "nearBlds22m": 0,
+      "crossesArterial": 0,
+      "maxDistToRealM": 17.3,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "반경 22m 내 건물 0동 — 빈 공터/도로변 생성 가상 격자도로"
+    },
+    {
+      "roadIdx": 3814,
+      "name": "장지동 이택지길",
+      "cx": 1825.0,
+      "cz": 4773.3,
+      "lenM": 143.4,
+      "nearBlds22m": 0,
+      "crossesArterial": 4,
+      "maxDistToRealM": 38.6,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(primary, 경기동로) 무단 관통 (blds=0)"
+    },
+    {
+      "roadIdx": 3817,
+      "name": "장지동 이택지길",
+      "cx": 1945.0,
+      "cz": 4806.2,
+      "lenM": 77.6,
+      "nearBlds22m": 0,
+      "crossesArterial": 0,
+      "maxDistToRealM": 2.9,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "반경 22m 내 건물 0동 — 빈 공터/도로변 생성 가상 격자도로"
+    },
+    {
+      "roadIdx": 3820,
+      "name": "장지동 이택지길",
+      "cx": 1874.4,
+      "cz": 4805.0,
+      "lenM": 168.9,
+      "nearBlds22m": 0,
+      "crossesArterial": 4,
+      "maxDistToRealM": 24.7,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(primary, 경기동로) 무단 관통 (blds=0)"
+    },
+    {
+      "roadIdx": 3868,
+      "name": "장지동 이택지길",
+      "cx": 3156.8,
+      "cz": 5110.0,
+      "lenM": 23.6,
+      "nearBlds22m": 0,
+      "crossesArterial": 0,
+      "maxDistToRealM": 10.2,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "반경 22m 내 건물 0동 — 빈 공터/도로변 생성 가상 격자도로"
+    },
+    {
+      "roadIdx": 3884,
+      "name": "장지동 이택지길",
+      "cx": 3176.1,
+      "cz": 5580.0,
+      "lenM": 62.1,
+      "nearBlds22m": 0,
+      "crossesArterial": 0,
+      "maxDistToRealM": 72.9,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "반경 22m 내 건물 0동 — 빈 공터/도로변 생성 가상 격자도로"
+    },
+    {
+      "roadIdx": 3888,
+      "name": "장지동 이택지길",
+      "cx": 3198.7,
+      "cz": 5645.0,
+      "lenM": 107.3,
+      "nearBlds22m": 0,
+      "crossesArterial": 0,
+      "maxDistToRealM": 103.8,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "반경 22m 내 건물 0동 — 빈 공터/도로변 생성 가상 격자도로"
+    },
+    {
+      "roadIdx": 3757,
+      "name": "송·산척동 이택지길",
+      "cx": 560.0,
+      "cz": 3858.2,
+      "lenM": 73.7,
+      "nearBlds22m": 0,
+      "crossesArterial": 0,
+      "maxDistToRealM": 18.0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "반경 22m 내 건물 0동 — 빈 공터/도로변 생성 가상 격자도로"
+    },
+    {
+      "roadIdx": 3758,
+      "name": "송·산척동 이택지길",
+      "cx": 620.0,
+      "cz": 3827.1,
+      "lenM": 135.8,
+      "nearBlds22m": 0,
+      "crossesArterial": 0,
+      "maxDistToRealM": 30.4,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "반경 22m 내 건물 0동 — 빈 공터/도로변 생성 가상 격자도로"
+    },
+    {
+      "roadIdx": 3590,
+      "name": "여울·오산동 이택지길",
+      "cx": 575.0,
+      "cz": 2718.0,
+      "lenM": 56.1,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 15.7,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=1) — 양단 외곽 도로 스냅 필요 (d0=7.2m, dN=15.7m)"
+    },
+    {
+      "roadIdx": 3605,
+      "name": "여울·오산동 이택지길",
+      "cx": 735.0,
+      "cz": 2850.0,
+      "lenM": 120.0,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 192.6,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "저밀도 외곽 고립 격자도로 (blds=1, maxDist=192.6m)"
+    },
+    {
+      "roadIdx": 3610,
+      "name": "여울·오산동 이택지길",
+      "cx": 725.6,
+      "cz": 3015.0,
+      "lenM": 138.7,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 17.4,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=1) — 양단 외곽 도로 스냅 필요 (d0=17.4m, dN=1.6m)"
+    },
+    {
+      "roadIdx": 3687,
+      "name": "여울·오산동 이택지길",
+      "cx": -860.0,
+      "cz": 2385.2,
+      "lenM": 240.5,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 55.1,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "저밀도 외곽 고립 격자도로 (blds=1, maxDist=55.1m)"
+    },
+    {
+      "roadIdx": 3708,
+      "name": "여울·오산동 이택지길",
+      "cx": -600.0,
+      "cz": 2305.7,
+      "lenM": 81.4,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 12.4,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=1) — 양단 외곽 도로 스냅 필요 (d0=12.4m, dN=7.0m)"
+    },
+    {
+      "roadIdx": 3718,
+      "name": "여울·오산동 이택지길",
+      "cx": -475.0,
+      "cz": 2283.2,
+      "lenM": 36.5,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 53.3,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "저밀도 외곽 고립 격자도로 (blds=1, maxDist=53.3m)"
+    },
+    {
+      "roadIdx": 3726,
+      "name": "여울·오산동 이택지길",
+      "cx": -848.7,
+      "cz": 2450.0,
+      "lenM": 122.6,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 126.6,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "저밀도 외곽 고립 격자도로 (blds=1, maxDist=126.6m)"
+    },
+    {
+      "roadIdx": 3727,
+      "name": "여울·오산동 이택지길",
+      "cx": -898.4,
+      "cz": 2515.0,
+      "lenM": 23.3,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 48.4,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "고립 단거리 조각(23.3m, 양단 미연결)"
+    },
+    {
+      "roadIdx": 3730,
+      "name": "여울·오산동 이택지길",
+      "cx": -888.4,
+      "cz": 2580.0,
+      "lenM": 43.3,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 36.2,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "저밀도 외곽 고립 격자도로 (blds=1, maxDist=36.2m)"
+    },
+    {
+      "roadIdx": 3737,
+      "name": "여울·오산동 이택지길",
+      "cx": -665.7,
+      "cz": 2710.0,
+      "lenM": 27.1,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 179.2,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "고립 단거리 조각(27.1m, 양단 미연결)"
+    },
+    {
+      "roadIdx": 3756,
+      "name": "송·산척동 이택지길",
+      "cx": 560.0,
+      "cz": 3638.4,
+      "lenM": 57.9,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 8.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=1) — 양단 외곽 도로 스냅 필요 (d0=2.3m, dN=8.0m)"
+    },
+    {
+      "roadIdx": 3767,
+      "name": "송·산척동 이택지길",
+      "cx": 1080.0,
+      "cz": 3674.8,
+      "lenM": 73.2,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 16.2,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=1) — 양단 외곽 도로 스냅 필요 (d0=5.1m, dN=16.2m)"
+    },
+    {
+      "roadIdx": 3772,
+      "name": "송·산척동 이택지길",
+      "cx": 553.1,
+      "cz": 3635.0,
+      "lenM": 38.3,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 26.8,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=1) — 양단 외곽 도로 스냅 필요 (d0=26.8m, dN=9.6m)"
+    },
+    {
+      "roadIdx": 3777,
+      "name": "송·산척동 이택지길",
+      "cx": 1256.3,
+      "cz": 3635.0,
+      "lenM": 107.3,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 9.3,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=1) — 양단 외곽 도로 스냅 필요 (d0=3.3m, dN=9.3m)"
+    },
+    {
+      "roadIdx": 3785,
+      "name": "송·산척동 이택지길",
+      "cx": 490.1,
+      "cz": 3815.0,
+      "lenM": 28.7,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 44.9,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "고립 단거리 조각(28.7m, 양단 미연결)"
+    },
+    {
+      "roadIdx": 3786,
+      "name": "송·산척동 이택지길",
+      "cx": 600.5,
+      "cz": 3815.0,
+      "lenM": 76.1,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 89.2,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "저밀도 외곽 고립 격자도로 (blds=1, maxDist=89.2m)"
+    },
+    {
+      "roadIdx": 3790,
+      "name": "송·산척동 이택지길",
+      "cx": 465.4,
+      "cz": 3865.0,
+      "lenM": 40.8,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 22.4,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=1) — 양단 외곽 도로 스냅 필요 (d0=22.4m, dN=18.0m)"
+    },
+    {
+      "roadIdx": 3791,
+      "name": "송·산척동 이택지길",
+      "cx": 592.0,
+      "cz": 3865.0,
+      "lenM": 97.0,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 30.6,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=1) — 양단 외곽 도로 스냅 필요 (d0=18.0m, dN=30.6m)"
+    },
+    {
+      "roadIdx": 3813,
+      "name": "장지동 이택지길",
+      "cx": 1825.0,
+      "cz": 4627.8,
+      "lenM": 85.6,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 20.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=1) — 양단 외곽 도로 스냅 필요 (d0=20.0m, dN=5.5m)"
+    },
+    {
+      "roadIdx": 3821,
+      "name": "장지동 이택지길",
+      "cx": 2605.0,
+      "cz": 4790.4,
+      "lenM": 140.9,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 72.2,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "저밀도 외곽 고립 격자도로 (blds=1, maxDist=72.2m)"
+    },
+    {
+      "roadIdx": 3830,
+      "name": "장지동 이택지길",
+      "cx": 3210.0,
+      "cz": 5400.9,
+      "lenM": 106.1,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 26.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=1) — 양단 외곽 도로 스냅 필요 (d0=26.0m, dN=8.1m)"
+    },
+    {
+      "roadIdx": 3836,
+      "name": "장지동 이택지길",
+      "cx": 3275.0,
+      "cz": 5490.6,
+      "lenM": 218.0,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 23.2,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=1) — 양단 외곽 도로 스냅 필요 (d0=23.2m, dN=17.5m)"
+    },
+    {
+      "roadIdx": 3839,
+      "name": "장지동 이택지길",
+      "cx": 3340.0,
+      "cz": 5434.6,
+      "lenM": 47.5,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 52.9,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "저밀도 외곽 고립 격자도로 (blds=1, maxDist=52.9m)"
+    },
+    {
+      "roadIdx": 3847,
+      "name": "장지동 이택지길",
+      "cx": 3470.0,
+      "cz": 5455.2,
+      "lenM": 32.0,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 56.2,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "저밀도 외곽 고립 격자도로 (blds=1, maxDist=56.2m)"
+    },
+    {
+      "roadIdx": 3857,
+      "name": "장지동 이택지길",
+      "cx": 3685.0,
+      "cz": 5766.2,
+      "lenM": 87.6,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 54.1,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "저밀도 외곽 고립 격자도로 (blds=1, maxDist=54.1m)"
+    },
+    {
+      "roadIdx": 3862,
+      "name": "장지동 이택지길",
+      "cx": 3815.0,
+      "cz": 5072.9,
+      "lenM": 35.7,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 58.8,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "저밀도 외곽 고립 격자도로 (blds=1, maxDist=58.8m)"
+    },
+    {
+      "roadIdx": 3891,
+      "name": "장지동 이택지길",
+      "cx": 3369.1,
+      "cz": 5710.0,
+      "lenM": 43.8,
+      "nearBlds22m": 1,
+      "crossesArterial": 0,
+      "maxDistToRealM": 18.8,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=1) — 양단 외곽 도로 스냅 필요 (d0=18.0m, dN=18.8m)"
+    },
+    {
+      "roadIdx": 3594,
+      "name": "여울·오산동 이택지길",
+      "cx": 630.0,
+      "cz": 2704.2,
+      "lenM": 28.5,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 65.1,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "고립 단거리 조각(28.5m, 양단 미연결)"
+    },
+    {
+      "roadIdx": 3599,
+      "name": "여울·오산동 이택지길",
+      "cx": 740.0,
+      "cz": 2857.4,
+      "lenM": 61.1,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 127.8,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=2) — 양단 외곽 도로 스냅 필요 (d0=127.8m, dN=98.2m)"
+    },
+    {
+      "roadIdx": 3601,
+      "name": "여울·오산동 이택지길",
+      "cx": 740.0,
+      "cz": 3133.2,
+      "lenM": 73.7,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 24.7,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=2) — 양단 외곽 도로 스냅 필요 (d0=24.7m, dN=0.1m)"
+    },
+    {
+      "roadIdx": 3608,
+      "name": "여울·오산동 이택지길",
+      "cx": 748.5,
+      "cz": 2960.0,
+      "lenM": 93.1,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 108.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=2) — 양단 외곽 도로 스냅 필요 (d0=108.0m, dN=20.8m)"
+    },
+    {
+      "roadIdx": 3611,
+      "name": "여울·오산동 이택지길",
+      "cx": 488.2,
+      "cz": 3070.0,
+      "lenM": 36.4,
+      "nearBlds22m": 2,
+      "crossesArterial": 2,
+      "maxDistToRealM": 6.0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(동탄기흥로) 무단 관통 (blds=2)"
+    },
+    {
+      "roadIdx": 3613,
+      "name": "여울·오산동 이택지길",
+      "cx": 680.4,
+      "cz": 3125.0,
+      "lenM": 23.3,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 33.0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "고립 단거리 조각(23.3m, 양단 미연결)"
+    },
+    {
+      "roadIdx": 3614,
+      "name": "여울·오산동 이택지길",
+      "cx": 742.4,
+      "cz": 3125.0,
+      "lenM": 40.2,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 31.4,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=2) — 양단 외곽 도로 스냅 필요 (d0=31.4m, dN=6.4m)"
+    },
+    {
+      "roadIdx": 3649,
+      "name": "여울·오산동 이택지길",
+      "cx": -500.0,
+      "cz": 2211.3,
+      "lenM": 77.3,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 119.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=2) — 양단 외곽 도로 스냅 필요 (d0=119.0m, dN=61.6m)"
+    },
+    {
+      "roadIdx": 3692,
+      "name": "여울·오산동 이택지길",
+      "cx": -795.0,
+      "cz": 2314.8,
+      "lenM": 99.6,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 140.8,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=2) — 양단 외곽 도로 스냅 필요 (d0=22.9m, dN=140.8m)"
+    },
+    {
+      "roadIdx": 3693,
+      "name": "여울·오산동 이택지길",
+      "cx": -795.0,
+      "cz": 2441.6,
+      "lenM": 26.1,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 146.5,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "고립 단거리 조각(26.1m, 양단 미연결)"
+    },
+    {
+      "roadIdx": 3697,
+      "name": "여울·오산동 이택지길",
+      "cx": -730.0,
+      "cz": 2316.9,
+      "lenM": 60.8,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 53.9,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=2) — 양단 외곽 도로 스냅 필요 (d0=18.0m, dN=53.9m)"
+    },
+    {
+      "roadIdx": 3723,
+      "name": "여울·오산동 이택지길",
+      "cx": -853.6,
+      "cz": 2385.0,
+      "lenM": 112.8,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 189.6,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=2) — 양단 외곽 도로 스냅 필요 (d0=172.5m, dN=189.6m)"
+    },
+    {
+      "roadIdx": 3749,
+      "name": "여울·오산동 이택지길",
+      "cx": -877.5,
+      "cz": 3035.0,
+      "lenM": 65.0,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 89.8,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=2) — 양단 외곽 도로 스냅 필요 (d0=89.8m, dN=42.8m)"
+    },
+    {
+      "roadIdx": 3753,
+      "name": "여울·오산동 이택지길",
+      "cx": -883.2,
+      "cz": 3095.0,
+      "lenM": 53.5,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 39.6,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=2) — 양단 외곽 도로 스냅 필요 (d0=39.6m, dN=10.0m)"
+    },
+    {
+      "roadIdx": 3755,
+      "name": "송·산척동 이택지길",
+      "cx": 500.0,
+      "cz": 3758.0,
+      "lenM": 138.0,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 42.3,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=2) — 양단 외곽 도로 스냅 필요 (d0=42.3m, dN=18.0m)"
+    },
+    {
+      "roadIdx": 3760,
+      "name": "송·산척동 이택지길",
+      "cx": 680.0,
+      "cz": 3829.0,
+      "lenM": 41.8,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 45.6,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=2) — 양단 외곽 도로 스냅 필요 (d0=35.0m, dN=45.6m)"
+    },
+    {
+      "roadIdx": 3763,
+      "name": "송·산척동 이택지길",
+      "cx": 860.0,
+      "cz": 3599.8,
+      "lenM": 29.5,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 11.0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "고립 단거리 조각(29.5m, 양단 미연결)"
+    },
+    {
+      "roadIdx": 3764,
+      "name": "송·산척동 이택지길",
+      "cx": 960.0,
+      "cz": 3627.7,
+      "lenM": 24.4,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 15.4,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "고립 단거리 조각(24.4m, 양단 미연결)"
+    },
+    {
+      "roadIdx": 3769,
+      "name": "송·산척동 이택지길",
+      "cx": 1140.0,
+      "cz": 3663.9,
+      "lenM": 78.8,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 10.7,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=2) — 양단 외곽 도로 스냅 필요 (d0=5.5m, dN=10.7m)"
+    },
+    {
+      "roadIdx": 3778,
+      "name": "송·산척동 이택지길",
+      "cx": 497.2,
+      "cz": 3695.0,
+      "lenM": 104.5,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 51.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=2) — 양단 외곽 도로 스냅 필요 (d0=51.0m, dN=6.6m)"
+    },
+    {
+      "roadIdx": 3788,
+      "name": "송·산척동 이택지길",
+      "cx": 1045.0,
+      "cz": 3815.0,
+      "lenM": 45.0,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 38.2,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=2) — 양단 외곽 도로 스냅 필요 (d0=6.8m, dN=38.2m)"
+    },
+    {
+      "roadIdx": 3816,
+      "name": "장지동 이택지길",
+      "cx": 1885.0,
+      "cz": 4782.6,
+      "lenM": 124.8,
+      "nearBlds22m": 2,
+      "crossesArterial": 2,
+      "maxDistToRealM": 10.0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(경기동로) 무단 관통 (blds=2)"
+    },
+    {
+      "roadIdx": 3822,
+      "name": "장지동 이택지길",
+      "cx": 2665.0,
+      "cz": 4751.4,
+      "lenM": 62.9,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 156.5,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=2) — 양단 외곽 도로 스냅 필요 (d0=103.2m, dN=156.5m)"
+    },
+    {
+      "roadIdx": 3828,
+      "name": "장지동 이택지길",
+      "cx": 2559.1,
+      "cz": 4880.0,
+      "lenM": 88.1,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 26.5,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=2) — 양단 외곽 도로 스냅 필요 (d0=3.5m, dN=26.5m)"
+    },
+    {
+      "roadIdx": 3832,
+      "name": "장지동 이택지길",
+      "cx": 3275.0,
+      "cz": 5068.3,
+      "lenM": 26.6,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 61.4,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "고립 단거리 조각(26.6m, 양단 미연결)"
+    },
+    {
+      "roadIdx": 3838,
+      "name": "장지동 이택지길",
+      "cx": 3340.0,
+      "cz": 5337.8,
+      "lenM": 53.5,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 38.6,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=2) — 양단 외곽 도로 스냅 필요 (d0=16.9m, dN=38.6m)"
+    },
+    {
+      "roadIdx": 3851,
+      "name": "장지동 이택지길",
+      "cx": 3620.0,
+      "cz": 5461.1,
+      "lenM": 87.1,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 56.9,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=2) — 양단 외곽 도로 스냅 필요 (d0=56.9m, dN=11.2m)"
+    },
+    {
+      "roadIdx": 3855,
+      "name": "장지동 이택지길",
+      "cx": 3685.0,
+      "cz": 5547.5,
+      "lenM": 102.6,
+      "nearBlds22m": 2,
+      "crossesArterial": 1,
+      "maxDistToRealM": 60.9,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(경기동로) 무단 관통 (blds=2)"
+    },
+    {
+      "roadIdx": 3861,
+      "name": "장지동 이택지길",
+      "cx": 3750.0,
+      "cz": 5797.6,
+      "lenM": 24.9,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 185.8,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "고립 단거리 조각(24.9m, 양단 미연결)"
+    },
+    {
+      "roadIdx": 3871,
+      "name": "장지동 이택지길",
+      "cx": 3875.8,
+      "cz": 5110.0,
+      "lenM": 36.4,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 20.3,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=2) — 양단 외곽 도로 스냅 필요 (d0=12.2m, dN=20.3m)"
+    },
+    {
+      "roadIdx": 3879,
+      "name": "장지동 이택지길",
+      "cx": 3222.8,
+      "cz": 5370.0,
+      "lenM": 52.7,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 50.4,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=2) — 양단 외곽 도로 스냅 필요 (d0=11.2m, dN=50.4m)"
+    },
+    {
+      "roadIdx": 3893,
+      "name": "장지동 이택지길",
+      "cx": 3863.2,
+      "cz": 5710.0,
+      "lenM": 93.5,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 66.2,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=2) — 양단 외곽 도로 스냅 필요 (d0=66.2m, dN=6.7m)"
+    },
+    {
+      "roadIdx": 3896,
+      "name": "장지동 이택지길",
+      "cx": 3828.4,
+      "cz": 5775.0,
+      "lenM": 71.2,
+      "nearBlds22m": 2,
+      "crossesArterial": 0,
+      "maxDistToRealM": 131.7,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=2) — 양단 외곽 도로 스냅 필요 (d0=131.7m, dN=55.7m)"
+    },
+    {
+      "roadIdx": 3597,
+      "name": "여울·오산동 이택지길",
+      "cx": 685.0,
+      "cz": 2848.6,
+      "lenM": 43.2,
+      "nearBlds22m": 3,
+      "crossesArterial": 0,
+      "maxDistToRealM": 184.2,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=3) — 양단 외곽 도로 스냅 필요 (d0=183.4m, dN=184.2m)"
+    },
+    {
+      "roadIdx": 3598,
+      "name": "여울·오산동 이택지길",
+      "cx": 685.0,
+      "cz": 3058.4,
+      "lenM": 144.1,
+      "nearBlds22m": 3,
+      "crossesArterial": 2,
+      "maxDistToRealM": 46.4,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(동탄산단8길) 무단 관통 (blds=3)"
+    },
+    {
+      "roadIdx": 3612,
+      "name": "여울·오산동 이택지길",
+      "cx": 483.9,
+      "cz": 3125.0,
+      "lenM": 27.7,
+      "nearBlds22m": 3,
+      "crossesArterial": 1,
+      "maxDistToRealM": 7.2,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(동탄기흥로) 무단 관통 (blds=3)"
+    },
+    {
+      "roadIdx": 3688,
+      "name": "여울·오산동 이택지길",
+      "cx": -860.0,
+      "cz": 2551.8,
+      "lenM": 56.7,
+      "nearBlds22m": 3,
+      "crossesArterial": 0,
+      "maxDistToRealM": 39.6,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=3) — 양단 외곽 도로 스냅 필요 (d0=39.6m, dN=6.6m)"
+    },
+    {
+      "roadIdx": 3691,
+      "name": "여울·오산동 이택지길",
+      "cx": -860.0,
+      "cz": 3110.2,
+      "lenM": 39.6,
+      "nearBlds22m": 3,
+      "crossesArterial": 0,
+      "maxDistToRealM": 15.8,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=3) — 양단 외곽 도로 스냅 필요 (d0=15.8m, dN=1.0m)"
+    },
+    {
+      "roadIdx": 3703,
+      "name": "여울·오산동 이택지길",
+      "cx": -730.0,
+      "cz": 3086.1,
+      "lenM": 87.8,
+      "nearBlds22m": 3,
+      "crossesArterial": 2,
+      "maxDistToRealM": 25.8,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(동탄세교로) 무단 관통 (blds=3)"
+    },
+    {
+      "roadIdx": 3705,
+      "name": "여울·오산동 이택지길",
+      "cx": -665.0,
+      "cz": 2492.1,
+      "lenM": 37.4,
+      "nearBlds22m": 3,
+      "crossesArterial": 0,
+      "maxDistToRealM": 71.8,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=3) — 양단 외곽 도로 스냅 필요 (d0=71.8m, dN=38.1m)"
+    },
+    {
+      "roadIdx": 3710,
+      "name": "여울·오산동 이택지길",
+      "cx": -600.0,
+      "cz": 2546.3,
+      "lenM": 53.7,
+      "nearBlds22m": 3,
+      "crossesArterial": 0,
+      "maxDistToRealM": 46.3,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=3) — 양단 외곽 도로 스냅 필요 (d0=3.4m, dN=46.3m)"
+    },
+    {
+      "roadIdx": 3733,
+      "name": "여울·오산동 이택지길",
+      "cx": -871.8,
+      "cz": 2645.0,
+      "lenM": 76.5,
+      "nearBlds22m": 3,
+      "crossesArterial": 0,
+      "maxDistToRealM": 87.1,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=3) — 양단 외곽 도로 스냅 필요 (d0=87.1m, dN=70.7m)"
+    },
+    {
+      "roadIdx": 3748,
+      "name": "여울·오산동 이택지길",
+      "cx": -498.2,
+      "cz": 2970.0,
+      "lenM": 106.5,
+      "nearBlds22m": 3,
+      "crossesArterial": 0,
+      "maxDistToRealM": 21.8,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=3) — 양단 외곽 도로 스냅 필요 (d0=21.4m, dN=21.8m)"
+    },
+    {
+      "roadIdx": 3750,
+      "name": "여울·오산동 이택지길",
+      "cx": -826.6,
+      "cz": 3035.0,
+      "lenM": 22.8,
+      "nearBlds22m": 3,
+      "crossesArterial": 0,
+      "maxDistToRealM": 36.6,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "고립 단거리 조각(22.8m, 양단 미연결)"
+    },
+    {
+      "roadIdx": 3770,
+      "name": "송·산척동 이택지길",
+      "cx": 1200.0,
+      "cz": 3673.1,
+      "lenM": 74.6,
+      "nearBlds22m": 3,
+      "crossesArterial": 0,
+      "maxDistToRealM": 26.3,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=3) — 양단 외곽 도로 스냅 필요 (d0=3.5m, dN=26.3m)"
+    },
+    {
+      "roadIdx": 3773,
+      "name": "송·산척동 이택지길",
+      "cx": 686.8,
+      "cz": 3635.0,
+      "lenM": 120.8,
+      "nearBlds22m": 3,
+      "crossesArterial": 0,
+      "maxDistToRealM": 18.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=3) — 양단 외곽 도로 스냅 필요 (d0=18.0m, dN=7.9m)"
+    },
+    {
+      "roadIdx": 3774,
+      "name": "송·산척동 이택지길",
+      "cx": 962.8,
+      "cz": 3635.0,
+      "lenM": 32.7,
+      "nearBlds22m": 3,
+      "crossesArterial": 0,
+      "maxDistToRealM": 7.3,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=3) — 양단 외곽 도로 스냅 필요 (d0=3.2m, dN=7.3m)"
+    },
+    {
+      "roadIdx": 3783,
+      "name": "송·산척동 이택지길",
+      "cx": 1040.1,
+      "cz": 3755.0,
+      "lenM": 36.6,
+      "nearBlds22m": 3,
+      "crossesArterial": 0,
+      "maxDistToRealM": 29.5,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=3) — 양단 외곽 도로 스냅 필요 (d0=7.1m, dN=29.5m)"
+    },
+    {
+      "roadIdx": 3794,
+      "name": "송·산척동 이택지길",
+      "cx": 1071.9,
+      "cz": 3865.0,
+      "lenM": 99.4,
+      "nearBlds22m": 3,
+      "crossesArterial": 0,
+      "maxDistToRealM": 23.3,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=3) — 양단 외곽 도로 스냅 필요 (d0=7.5m, dN=23.3m)"
+    },
+    {
+      "roadIdx": 3795,
+      "name": "송·산척동 이택지길",
+      "cx": 1235.5,
+      "cz": 3865.0,
+      "lenM": 27.7,
+      "nearBlds22m": 3,
+      "crossesArterial": 0,
+      "maxDistToRealM": 23.7,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "고립 단거리 조각(27.7m, 양단 미연결)"
+    },
+    {
+      "roadIdx": 3808,
+      "name": "송·산척동 이택지길",
+      "cx": 2960.0,
+      "cz": 3389.9,
+      "lenM": 110.1,
+      "nearBlds22m": 3,
+      "crossesArterial": 1,
+      "maxDistToRealM": 4.2,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(동탄순환대로) 무단 관통 (blds=3)"
+    },
+    {
+      "roadIdx": 3815,
+      "name": "장지동 이택지길",
+      "cx": 1885.0,
+      "cz": 4662.4,
+      "lenM": 40.5,
+      "nearBlds22m": 3,
+      "crossesArterial": 0,
+      "maxDistToRealM": 7.1,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=3) — 양단 외곽 도로 스냅 필요 (d0=7.1m, dN=5.3m)"
+    },
+    {
+      "roadIdx": 3827,
+      "name": "장지동 이택지길",
+      "cx": 2606.4,
+      "cz": 4820.0,
+      "lenM": 98.1,
+      "nearBlds22m": 3,
+      "crossesArterial": 0,
+      "maxDistToRealM": 98.1,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=3) — 양단 외곽 도로 스냅 필요 (d0=72.5m, dN=98.1m)"
+    },
+    {
+      "roadIdx": 3831,
+      "name": "장지동 이택지길",
+      "cx": 3210.0,
+      "cz": 5697.6,
+      "lenM": 224.7,
+      "nearBlds22m": 3,
+      "crossesArterial": 0,
+      "maxDistToRealM": 141.8,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=3) — 양단 외곽 도로 스냅 필요 (d0=18.0m, dN=141.8m)"
+    },
+    {
+      "roadIdx": 3833,
+      "name": "장지동 이택지길",
+      "cx": 3275.0,
+      "cz": 5130.8,
+      "lenM": 46.7,
+      "nearBlds22m": 3,
+      "crossesArterial": 0,
+      "maxDistToRealM": 41.4,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=3) — 양단 외곽 도로 스냅 필요 (d0=41.4m, dN=33.6m)"
+    },
+    {
+      "roadIdx": 3837,
+      "name": "장지동 이택지길",
+      "cx": 3275.0,
+      "cz": 5745.5,
+      "lenM": 129.0,
+      "nearBlds22m": 3,
+      "crossesArterial": 0,
+      "maxDistToRealM": 48.7,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=3) — 양단 외곽 도로 스냅 필요 (d0=18.0m, dN=48.7m)"
+    },
+    {
+      "roadIdx": 3842,
+      "name": "장지동 이택지길",
+      "cx": 3405.0,
+      "cz": 5348.7,
+      "lenM": 177.6,
+      "nearBlds22m": 3,
+      "crossesArterial": 4,
+      "maxDistToRealM": 78.6,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(primary, 경기동로) 무단 관통 (blds=3)"
+    },
+    {
+      "roadIdx": 3846,
+      "name": "장지동 이택지길",
+      "cx": 3470.0,
+      "cz": 5377.2,
+      "lenM": 39.7,
+      "nearBlds22m": 3,
+      "crossesArterial": 4,
+      "maxDistToRealM": 9.0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(primary, 경기동로) 무단 관통 (blds=3)"
+    },
+    {
+      "roadIdx": 3852,
+      "name": "장지동 이택지길",
+      "cx": 3620.0,
+      "cz": 5549.6,
+      "lenM": 52.9,
+      "nearBlds22m": 3,
+      "crossesArterial": 1,
+      "maxDistToRealM": 25.0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(경기동로) 무단 관통 (blds=3)"
+    },
+    {
+      "roadIdx": 3877,
+      "name": "장지동 이택지길",
+      "cx": 3392.1,
+      "cz": 5305.0,
+      "lenM": 98.4,
+      "nearBlds22m": 3,
+      "crossesArterial": 4,
+      "maxDistToRealM": 25.0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(primary, 경기동로) 무단 관통 (blds=3)"
+    },
+    {
+      "roadIdx": 3890,
+      "name": "장지동 이택지길",
+      "cx": 3219.2,
+      "cz": 5710.0,
+      "lenM": 148.3,
+      "nearBlds22m": 3,
+      "crossesArterial": 0,
+      "maxDistToRealM": 9999.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=3) — 양단 외곽 도로 스냅 필요 (d0=9999.0m, dN=18.0m)"
+    },
+    {
+      "roadIdx": 3894,
+      "name": "장지동 이택지길",
+      "cx": 3239.7,
+      "cz": 5775.0,
+      "lenM": 189.3,
+      "nearBlds22m": 3,
+      "crossesArterial": 0,
+      "maxDistToRealM": 9999.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=3) — 양단 외곽 도로 스냅 필요 (d0=9999.0m, dN=9.1m)"
+    },
+    {
+      "roadIdx": 3577,
+      "name": "여울·오산동 이택지길",
+      "cx": 400.0,
+      "cz": 2280.3,
+      "lenM": 59.4,
+      "nearBlds22m": 4,
+      "crossesArterial": 0,
+      "maxDistToRealM": 49.1,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=4) — 양단 외곽 도로 스냅 필요 (d0=10.3m, dN=49.1m)"
+    },
+    {
+      "roadIdx": 3587,
+      "name": "여울·오산동 이택지길",
+      "cx": 299.2,
+      "cz": 2210.0,
+      "lenM": 39.3,
+      "nearBlds22m": 4,
+      "crossesArterial": 0,
+      "maxDistToRealM": 10.4,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=4) — 양단 외곽 도로 스냅 필요 (d0=10.4m, dN=3.4m)"
+    },
+    {
+      "roadIdx": 3592,
+      "name": "여울·오산동 이택지길",
+      "cx": 575.0,
+      "cz": 2896.6,
+      "lenM": 25.3,
+      "nearBlds22m": 4,
+      "crossesArterial": 0,
+      "maxDistToRealM": 49.5,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "고립 단거리 조각(25.3m, 양단 미연결)"
+    },
+    {
+      "roadIdx": 3595,
+      "name": "여울·오산동 이택지길",
+      "cx": 630.0,
+      "cz": 2848.8,
+      "lenM": 43.1,
+      "nearBlds22m": 4,
+      "crossesArterial": 0,
+      "maxDistToRealM": 238.9,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=4) — 양단 외곽 도로 스냅 필요 (d0=238.2m, dN=238.9m)"
+    },
+    {
+      "roadIdx": 3694,
+      "name": "여울·오산동 이택지길",
+      "cx": -795.0,
+      "cz": 2504.4,
+      "lenM": 88.1,
+      "nearBlds22m": 4,
+      "crossesArterial": 0,
+      "maxDistToRealM": 115.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=4) — 양단 외곽 도로 스냅 필요 (d0=115.0m, dN=29.1m)"
+    },
+    {
+      "roadIdx": 3698,
+      "name": "여울·오산동 이택지길",
+      "cx": -730.0,
+      "cz": 2399.8,
+      "lenM": 55.7,
+      "nearBlds22m": 4,
+      "crossesArterial": 0,
+      "maxDistToRealM": 141.2,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=4) — 양단 외곽 도로 스냅 필요 (d0=72.9m, dN=141.2m)"
+    },
+    {
+      "roadIdx": 3724,
+      "name": "여울·오산동 이택지길",
+      "cx": -736.0,
+      "cz": 2385.0,
+      "lenM": 32.1,
+      "nearBlds22m": 4,
+      "crossesArterial": 0,
+      "maxDistToRealM": 118.7,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=4) — 양단 외곽 도로 스냅 필요 (d0=118.7m, dN=79.9m)"
+    },
+    {
+      "roadIdx": 3728,
+      "name": "여울·오산동 이택지길",
+      "cx": -811.0,
+      "cz": 2515.0,
+      "lenM": 85.0,
+      "nearBlds22m": 4,
+      "crossesArterial": 0,
+      "maxDistToRealM": 70.2,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=4) — 양단 외곽 도로 스냅 필요 (d0=50.3m, dN=70.2m)"
+    },
+    {
+      "roadIdx": 3731,
+      "name": "여울·오산동 이택지길",
+      "cx": -537.4,
+      "cz": 2580.0,
+      "lenM": 87.2,
+      "nearBlds22m": 4,
+      "crossesArterial": 0,
+      "maxDistToRealM": 64.4,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=4) — 양단 외곽 도로 스냅 필요 (d0=59.4m, dN=64.4m)"
+    },
+    {
+      "roadIdx": 3732,
+      "name": "여울·오산동 이택지길",
+      "cx": -462.1,
+      "cz": 2580.0,
+      "lenM": 34.2,
+      "nearBlds22m": 4,
+      "crossesArterial": 0,
+      "maxDistToRealM": 50.7,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=4) — 양단 외곽 도로 스냅 필요 (d0=50.7m, dN=18.7m)"
+    },
+    {
+      "roadIdx": 3742,
+      "name": "여울·오산동 이택지길",
+      "cx": -481.7,
+      "cz": 2840.0,
+      "lenM": 73.4,
+      "nearBlds22m": 4,
+      "crossesArterial": 0,
+      "maxDistToRealM": 24.2,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=4) — 양단 외곽 도로 스냅 필요 (d0=24.2m, dN=23.2m)"
+    },
+    {
+      "roadIdx": 3746,
+      "name": "여울·오산동 이택지길",
+      "cx": -880.5,
+      "cz": 2970.0,
+      "lenM": 59.0,
+      "nearBlds22m": 4,
+      "crossesArterial": 0,
+      "maxDistToRealM": 67.6,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=4) — 양단 외곽 도로 스냅 필요 (d0=67.6m, dN=43.3m)"
+    },
+    {
+      "roadIdx": 3787,
+      "name": "송·산척동 이택지길",
+      "cx": 710.0,
+      "cz": 3815.0,
+      "lenM": 76.2,
+      "nearBlds22m": 4,
+      "crossesArterial": 0,
+      "maxDistToRealM": 45.1,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=4) — 양단 외곽 도로 스냅 필요 (d0=45.1m, dN=9.3m)"
+    },
+    {
+      "roadIdx": 3793,
+      "name": "송·산척동 이택지길",
+      "cx": 971.5,
+      "cz": 3865.0,
+      "lenM": 27.8,
+      "nearBlds22m": 4,
+      "crossesArterial": 0,
+      "maxDistToRealM": 14.4,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "고립 단거리 조각(27.8m, 양단 미연결)"
+    },
+    {
+      "roadIdx": 3825,
+      "name": "장지동 이택지길",
+      "cx": 2665.0,
+      "cz": 4906.0,
+      "lenM": 51.3,
+      "nearBlds22m": 4,
+      "crossesArterial": 0,
+      "maxDistToRealM": 42.3,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=4) — 양단 외곽 도로 스냅 필요 (d0=42.3m, dN=7.2m)"
+    },
+    {
+      "roadIdx": 3826,
+      "name": "장지동 이택지길",
+      "cx": 2622.7,
+      "cz": 4760.0,
+      "lenM": 134.7,
+      "nearBlds22m": 4,
+      "crossesArterial": 0,
+      "maxDistToRealM": 150.3,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=4) — 양단 외곽 도로 스냅 필요 (d0=84.1m, dN=150.3m)"
+    },
+    {
+      "roadIdx": 3840,
+      "name": "장지동 이택지길",
+      "cx": 3340.0,
+      "cz": 5606.4,
+      "lenM": 185.1,
+      "nearBlds22m": 4,
+      "crossesArterial": 0,
+      "maxDistToRealM": 48.1,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=4) — 양단 외곽 도로 스냅 필요 (d0=48.1m, dN=18.0m)"
+    },
+    {
+      "roadIdx": 3856,
+      "name": "장지동 이택지길",
+      "cx": 3685.0,
+      "cz": 5657.4,
+      "lenM": 80.1,
+      "nearBlds22m": 4,
+      "crossesArterial": 0,
+      "maxDistToRealM": 55.3,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=4) — 양단 외곽 도로 스냅 필요 (d0=23.3m, dN=55.3m)"
+    },
+    {
+      "roadIdx": 3865,
+      "name": "장지동 이택지길",
+      "cx": 3815.0,
+      "cz": 5765.2,
+      "lenM": 89.6,
+      "nearBlds22m": 4,
+      "crossesArterial": 0,
+      "maxDistToRealM": 144.6,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=4) — 양단 외곽 도로 스냅 필요 (d0=75.3m, dN=144.6m)"
+    },
+    {
+      "roadIdx": 3867,
+      "name": "장지동 이택지길",
+      "cx": 3880.0,
+      "cz": 5690.1,
+      "lenM": 134.1,
+      "nearBlds22m": 4,
+      "crossesArterial": 1,
+      "maxDistToRealM": 41.5,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(경기동로) 무단 관통 (blds=4)"
+    },
+    {
+      "roadIdx": 3874,
+      "name": "장지동 이택지길",
+      "cx": 3305.1,
+      "cz": 5240.0,
+      "lenM": 181.2,
+      "nearBlds22m": 4,
+      "crossesArterial": 4,
+      "maxDistToRealM": 50.0,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(primary, 경기동로) 무단 관통 (blds=4)"
+    },
+    {
+      "roadIdx": 3880,
+      "name": "장지동 이택지길",
+      "cx": 3414.5,
+      "cz": 5370.0,
+      "lenM": 134.4,
+      "nearBlds22m": 4,
+      "crossesArterial": 4,
+      "maxDistToRealM": 46.6,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(primary, 경기동로) 무단 관통 (blds=4)"
+    },
+    {
+      "roadIdx": 3897,
+      "name": "신·목동 이택지길",
+      "cx": 3375.0,
+      "cz": 2233.9,
+      "lenM": 40.9,
+      "nearBlds22m": 4,
+      "crossesArterial": 0,
+      "maxDistToRealM": 26.5,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=4) — 양단 외곽 도로 스냅 필요 (d0=26.5m, dN=2.9m)"
+    },
+    {
+      "roadIdx": 3905,
+      "name": "신·목동 이택지길",
+      "cx": 3376.4,
+      "cz": 2235.0,
+      "lenM": 38.9,
+      "nearBlds22m": 4,
+      "crossesArterial": 0,
+      "maxDistToRealM": 25.5,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=4) — 양단 외곽 도로 스냅 필요 (d0=1.1m, dN=25.5m)"
+    },
+    {
+      "roadIdx": 3589,
+      "name": "여울·오산동 이택지길",
+      "cx": 520.0,
+      "cz": 3029.9,
+      "lenM": 72.1,
+      "nearBlds22m": 5,
+      "crossesArterial": 2,
+      "maxDistToRealM": 13.6,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(동탄산단8길) 무단 관통 (blds=5)"
+    },
+    {
+      "roadIdx": 3593,
+      "name": "여울·오산동 이택지길",
+      "cx": 575.0,
+      "cz": 3031.2,
+      "lenM": 76.7,
+      "nearBlds22m": 5,
+      "crossesArterial": 2,
+      "maxDistToRealM": 42.7,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(동탄산단8길) 무단 관통 (blds=5)"
+    },
+    {
+      "roadIdx": 3604,
+      "name": "여울·오산동 이택지길",
+      "cx": 582.2,
+      "cz": 2850.0,
+      "lenM": 138.3,
+      "nearBlds22m": 5,
+      "crossesArterial": 2,
+      "maxDistToRealM": 216.2,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(동탄기흥로) 무단 관통 (blds=5)"
+    },
+    {
+      "roadIdx": 3607,
+      "name": "여울·오산동 이택지길",
+      "cx": 507.1,
+      "cz": 2960.0,
+      "lenM": 41.4,
+      "nearBlds22m": 5,
+      "crossesArterial": 3,
+      "maxDistToRealM": 14.1,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(동탄기흥로) 무단 관통 (blds=5)"
+    },
+    {
+      "roadIdx": 3707,
+      "name": "여울·오산동 이택지길",
+      "cx": -665.0,
+      "cz": 3066.3,
+      "lenM": 127.4,
+      "nearBlds22m": 5,
+      "crossesArterial": 2,
+      "maxDistToRealM": 58.4,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(동탄세교로) 무단 관통 (blds=5)"
+    },
+    {
+      "roadIdx": 3711,
+      "name": "여울·오산동 이택지길",
+      "cx": -600.0,
+      "cz": 2634.1,
+      "lenM": 67.1,
+      "nearBlds22m": 5,
+      "crossesArterial": 0,
+      "maxDistToRealM": 9999.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=5) — 양단 외곽 도로 스냅 필요 (d0=70.9m, dN=9999.0m)"
+    },
+    {
+      "roadIdx": 3712,
+      "name": "여울·오산동 이택지길",
+      "cx": -600.0,
+      "cz": 2729.4,
+      "lenM": 79.9,
+      "nearBlds22m": 5,
+      "crossesArterial": 0,
+      "maxDistToRealM": 9999.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=5) — 양단 외곽 도로 스냅 필요 (d0=9999.0m, dN=82.6m)"
+    },
+    {
+      "roadIdx": 3729,
+      "name": "여울·오산동 이택지길",
+      "cx": -504.2,
+      "cz": 2515.0,
+      "lenM": 41.0,
+      "nearBlds22m": 5,
+      "crossesArterial": 0,
+      "maxDistToRealM": 32.1,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=5) — 양단 외곽 도로 스냅 필요 (d0=22.8m, dN=32.1m)"
+    },
+    {
+      "roadIdx": 3803,
+      "name": "송·산척동 이택지길",
+      "cx": 2450.0,
+      "cz": 2612.8,
+      "lenM": 134.4,
+      "nearBlds22m": 5,
+      "crossesArterial": 0,
+      "maxDistToRealM": 13.7,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=5) — 양단 외곽 도로 스냅 필요 (d0=8.3m, dN=13.7m)"
+    },
+    {
+      "roadIdx": 3864,
+      "name": "장지동 이택지길",
+      "cx": 3815.0,
+      "cz": 5628.2,
+      "lenM": 130.2,
+      "nearBlds22m": 5,
+      "crossesArterial": 1,
+      "maxDistToRealM": 63.8,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(경기동로) 무단 관통 (blds=5)"
+    },
+    {
+      "roadIdx": 3869,
+      "name": "장지동 이택지길",
+      "cx": 3295.8,
+      "cz": 5110.0,
+      "lenM": 48.5,
+      "nearBlds22m": 5,
+      "crossesArterial": 0,
+      "maxDistToRealM": 37.1,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=5) — 양단 외곽 도로 스냅 필요 (d0=37.1m, dN=35.8m)"
+    },
+    {
+      "roadIdx": 3883,
+      "name": "장지동 이택지길",
+      "cx": 3852.0,
+      "cz": 5370.0,
+      "lenM": 166.1,
+      "nearBlds22m": 5,
+      "crossesArterial": 0,
+      "maxDistToRealM": 9999.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=5) — 양단 외곽 도로 스냅 필요 (d0=9999.0m, dN=9999.0m)"
+    },
+    {
+      "roadIdx": 3886,
+      "name": "장지동 이택지길",
+      "cx": 3685.2,
+      "cz": 5580.0,
+      "lenM": 107.7,
+      "nearBlds22m": 5,
+      "crossesArterial": 1,
+      "maxDistToRealM": 27.3,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(경기동로) 무단 관통 (blds=5)"
+    },
+    {
+      "roadIdx": 3591,
+      "name": "여울·오산동 이택지길",
+      "cx": 575.0,
+      "cz": 2821.8,
+      "lenM": 95.9,
+      "nearBlds22m": 6,
+      "crossesArterial": 0,
+      "maxDistToRealM": 41.2,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=6) — 양단 외곽 도로 스냅 필요 (d0=21.1m, dN=41.2m)"
+    },
+    {
+      "roadIdx": 3606,
+      "name": "여울·오산동 이택지길",
+      "cx": 556.6,
+      "cz": 2905.0,
+      "lenM": 116.4,
+      "nearBlds22m": 6,
+      "crossesArterial": 2,
+      "maxDistToRealM": 87.6,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(동탄기흥로) 무단 관통 (blds=6)"
+    },
+    {
+      "roadIdx": 3609,
+      "name": "여울·오산동 이택지길",
+      "cx": 531.2,
+      "cz": 3015.0,
+      "lenM": 109.2,
+      "nearBlds22m": 6,
+      "crossesArterial": 2,
+      "maxDistToRealM": 19.6,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(동탄기흥로) 무단 관통 (blds=6)"
+    },
+    {
+      "roadIdx": 3690,
+      "name": "여울·오산동 이택지길",
+      "cx": -860.0,
+      "cz": 2977.3,
+      "lenM": 130.2,
+      "nearBlds22m": 6,
+      "crossesArterial": 0,
+      "maxDistToRealM": 51.4,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=6) — 양단 외곽 도로 스냅 필요 (d0=7.8m, dN=51.4m)"
+    },
+    {
+      "roadIdx": 3699,
+      "name": "여울·오산동 이택지길",
+      "cx": -730.0,
+      "cz": 2482.1,
+      "lenM": 51.8,
+      "nearBlds22m": 6,
+      "crossesArterial": 0,
+      "maxDistToRealM": 115.5,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=6) — 양단 외곽 도로 스냅 필요 (d0=115.5m, dN=70.8m)"
+    },
+    {
+      "roadIdx": 3719,
+      "name": "여울·오산동 이택지길",
+      "cx": -475.0,
+      "cz": 2565.4,
+      "lenM": 45.9,
+      "nearBlds22m": 6,
+      "crossesArterial": 0,
+      "maxDistToRealM": 49.7,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=6) — 양단 외곽 도로 스냅 필요 (d0=33.5m, dN=49.7m)"
+    },
+    {
+      "roadIdx": 3725,
+      "name": "여울·오산동 이택지길",
+      "cx": -518.6,
+      "cz": 2385.0,
+      "lenM": 73.8,
+      "nearBlds22m": 6,
+      "crossesArterial": 0,
+      "maxDistToRealM": 25.3,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=6) — 양단 외곽 도로 스냅 필요 (d0=21.6m, dN=25.3m)"
+    },
+    {
+      "roadIdx": 3740,
+      "name": "여울·오산동 이택지길",
+      "cx": -493.6,
+      "cz": 2775.0,
+      "lenM": 97.3,
+      "nearBlds22m": 6,
+      "crossesArterial": 0,
+      "maxDistToRealM": 40.7,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=6) — 양단 외곽 도로 스냅 필요 (d0=40.7m, dN=2.7m)"
+    },
+    {
+      "roadIdx": 3751,
+      "name": "여울·오산동 이택지길",
+      "cx": -777.4,
+      "cz": 3035.0,
+      "lenM": 49.8,
+      "nearBlds22m": 6,
+      "crossesArterial": 0,
+      "maxDistToRealM": 28.7,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=6) — 양단 외곽 도로 스냅 필요 (d0=4.7m, dN=28.7m)"
+    },
+    {
+      "roadIdx": 3799,
+      "name": "송·산척동 이택지길",
+      "cx": 2380.0,
+      "cz": 2437.8,
+      "lenM": 145.5,
+      "nearBlds22m": 6,
+      "crossesArterial": 0,
+      "maxDistToRealM": 18.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=6) — 양단 외곽 도로 스냅 필요 (d0=2.7m, dN=18.0m)"
+    },
+    {
+      "roadIdx": 3812,
+      "name": "송·산척동 이택지길",
+      "cx": 3001.1,
+      "cz": 3380.0,
+      "lenM": 91.8,
+      "nearBlds22m": 6,
+      "crossesArterial": 2,
+      "maxDistToRealM": 2.4,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(동탄순환대로) 무단 관통 (blds=6)"
+    },
+    {
+      "roadIdx": 3818,
+      "name": "장지동 이택지길",
+      "cx": 1835.8,
+      "cz": 4625.0,
+      "lenM": 91.5,
+      "nearBlds22m": 6,
+      "crossesArterial": 0,
+      "maxDistToRealM": 23.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=6) — 양단 외곽 도로 스냅 필요 (d0=11.1m, dN=23.0m)"
+    },
+    {
+      "roadIdx": 3823,
+      "name": "장지동 이택지길",
+      "cx": 2665.0,
+      "cz": 4809.6,
+      "lenM": 23.1,
+      "nearBlds22m": 6,
+      "crossesArterial": 0,
+      "maxDistToRealM": 169.7,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "고립 단거리 조각(23.1m, 양단 미연결)"
+    },
+    {
+      "roadIdx": 3824,
+      "name": "장지동 이택지길",
+      "cx": 2665.0,
+      "cz": 4844.6,
+      "lenM": 22.1,
+      "nearBlds22m": 6,
+      "crossesArterial": 0,
+      "maxDistToRealM": 88.1,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "고립 단거리 조각(22.1m, 양단 미연결)"
+    },
+    {
+      "roadIdx": 3859,
+      "name": "장지동 이택지길",
+      "cx": 3750.0,
+      "cz": 5474.0,
+      "lenM": 170.4,
+      "nearBlds22m": 6,
+      "crossesArterial": 0,
+      "maxDistToRealM": 9999.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=6) — 양단 외곽 도로 스냅 필요 (d0=9999.0m, dN=50.2m)"
+    },
+    {
+      "roadIdx": 3700,
+      "name": "여울·오산동 이택지길",
+      "cx": -730.0,
+      "cz": 2618.1,
+      "lenM": 67.2,
+      "nearBlds22m": 7,
+      "crossesArterial": 0,
+      "maxDistToRealM": 56.3,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=7) — 양단 외곽 도로 스냅 필요 (d0=9.8m, dN=56.3m)"
+    },
+    {
+      "roadIdx": 3709,
+      "name": "여울·오산동 이택지길",
+      "cx": -600.0,
+      "cz": 2440.9,
+      "lenM": 49.1,
+      "nearBlds22m": 7,
+      "crossesArterial": 0,
+      "maxDistToRealM": 56.8,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=7) — 양단 외곽 도로 스냅 필요 (d0=23.2m, dN=56.8m)"
+    },
+    {
+      "roadIdx": 3716,
+      "name": "여울·오산동 이택지길",
+      "cx": -535.0,
+      "cz": 2840.8,
+      "lenM": 29.7,
+      "nearBlds22m": 7,
+      "crossesArterial": 0,
+      "maxDistToRealM": 25.2,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "고립 단거리 조각(29.7m, 양단 미연결)"
+    },
+    {
+      "roadIdx": 3738,
+      "name": "여울·오산동 이택지길",
+      "cx": -530.6,
+      "cz": 2710.0,
+      "lenM": 171.2,
+      "nearBlds22m": 7,
+      "crossesArterial": 0,
+      "maxDistToRealM": 138.1,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=7) — 양단 외곽 도로 스냅 필요 (d0=138.1m, dN=27.5m)"
+    },
+    {
+      "roadIdx": 3745,
+      "name": "여울·오산동 이택지길",
+      "cx": -491.8,
+      "cz": 2905.0,
+      "lenM": 93.6,
+      "nearBlds22m": 7,
+      "crossesArterial": 0,
+      "maxDistToRealM": 46.8,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=7) — 양단 외곽 도로 스냅 필요 (d0=46.8m, dN=44.1m)"
+    },
+    {
+      "roadIdx": 3781,
+      "name": "송·산척동 이택지길",
+      "cx": 706.9,
+      "cz": 3755.0,
+      "lenM": 127.0,
+      "nearBlds22m": 7,
+      "crossesArterial": 0,
+      "maxDistToRealM": 45.5,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=7) — 양단 외곽 도로 스냅 필요 (d0=45.5m, dN=2.2m)"
+    },
+    {
+      "roadIdx": 3782,
+      "name": "송·산척동 이택지길",
+      "cx": 840.3,
+      "cz": 3755.0,
+      "lenM": 36.0,
+      "nearBlds22m": 7,
+      "crossesArterial": 0,
+      "maxDistToRealM": 14.3,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=7) — 양단 외곽 도로 스냅 필요 (d0=13.9m, dN=14.3m)"
+    },
+    {
+      "roadIdx": 3843,
+      "name": "장지동 이택지길",
+      "cx": 3405.0,
+      "cz": 5579.1,
+      "lenM": 234.9,
+      "nearBlds22m": 7,
+      "crossesArterial": 0,
+      "maxDistToRealM": 9999.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=7) — 양단 외곽 도로 스냅 필요 (d0=9999.0m, dN=30.5m)"
+    },
+    {
+      "roadIdx": 3860,
+      "name": "장지동 이택지길",
+      "cx": 3750.0,
+      "cz": 5650.9,
+      "lenM": 115.6,
+      "nearBlds22m": 7,
+      "crossesArterial": 1,
+      "maxDistToRealM": 94.5,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(경기동로) 무단 관통 (blds=7)"
+    },
+    {
+      "roadIdx": 3887,
+      "name": "장지동 이택지길",
+      "cx": 3848.3,
+      "cz": 5580.0,
+      "lenM": 145.6,
+      "nearBlds22m": 8,
+      "crossesArterial": 0,
+      "maxDistToRealM": 100.5,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=8) — 양단 외곽 도로 스냅 필요 (d0=36.5m, dN=100.5m)"
+    },
+    {
+      "roadIdx": 3734,
+      "name": "여울·오산동 이택지길",
+      "cx": -773.9,
+      "cz": 2645.0,
+      "lenM": 100.8,
+      "nearBlds22m": 9,
+      "crossesArterial": 0,
+      "maxDistToRealM": 65.1,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=9) — 양단 외곽 도로 스냅 필요 (d0=65.1m, dN=50.9m)"
+    },
+    {
+      "roadIdx": 3736,
+      "name": "여울·오산동 이택지길",
+      "cx": -800.4,
+      "cz": 2710.0,
+      "lenM": 219.3,
+      "nearBlds22m": 9,
+      "crossesArterial": 0,
+      "maxDistToRealM": 9999.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=9) — 양단 외곽 도로 스냅 필요 (d0=9999.0m, dN=186.7m)"
+    },
+    {
+      "roadIdx": 3789,
+      "name": "송·산척동 이택지길",
+      "cx": 1239.5,
+      "cz": 3815.0,
+      "lenM": 47.6,
+      "nearBlds22m": 9,
+      "crossesArterial": 0,
+      "maxDistToRealM": 51.1,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=9) — 양단 외곽 도로 스냅 필요 (d0=51.1m, dN=4.0m)"
+    },
+    {
+      "roadIdx": 3792,
+      "name": "송·산척동 이택지길",
+      "cx": 814.5,
+      "cz": 3865.0,
+      "lenM": 70.1,
+      "nearBlds22m": 9,
+      "crossesArterial": 0,
+      "maxDistToRealM": 15.1,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=9) — 양단 외곽 도로 스냅 필요 (d0=15.1m, dN=15.0m)"
+    },
+    {
+      "roadIdx": 3735,
+      "name": "여울·오산동 이택지길",
+      "cx": -565.0,
+      "cz": 2645.0,
+      "lenM": 205.6,
+      "nearBlds22m": 10,
+      "crossesArterial": 0,
+      "maxDistToRealM": 74.3,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=10) — 양단 외곽 도로 스냅 필요 (d0=74.3m, dN=57.6m)"
+    },
+    {
+      "roadIdx": 3744,
+      "name": "여울·오산동 이택지길",
+      "cx": -596.8,
+      "cz": 2905.0,
+      "lenM": 94.6,
+      "nearBlds22m": 10,
+      "crossesArterial": 0,
+      "maxDistToRealM": 53.2,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=10) — 양단 외곽 도로 스냅 필요 (d0=17.6m, dN=53.2m)"
+    },
+    {
+      "roadIdx": 3752,
+      "name": "여울·오산동 이택지길",
+      "cx": -586.5,
+      "cz": 3035.0,
+      "lenM": 283.0,
+      "nearBlds22m": 10,
+      "crossesArterial": 2,
+      "maxDistToRealM": 28.6,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(동탄세교로) 무단 관통 (blds=10)"
+    },
+    {
+      "roadIdx": 3841,
+      "name": "장지동 이택지길",
+      "cx": 3405.0,
+      "cz": 5137.3,
+      "lenM": 164.6,
+      "nearBlds22m": 10,
+      "crossesArterial": 0,
+      "maxDistToRealM": 72.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=10) — 양단 외곽 도로 스냅 필요 (d0=10.5m, dN=72.0m)"
+    },
+    {
+      "roadIdx": 3702,
+      "name": "여울·오산동 이택지길",
+      "cx": -730.0,
+      "cz": 2986.5,
+      "lenM": 86.8,
+      "nearBlds22m": 11,
+      "crossesArterial": 0,
+      "maxDistToRealM": 34.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=11) — 양단 외곽 도로 스냅 필요 (d0=28.9m, dN=34.0m)"
+    },
+    {
+      "roadIdx": 3706,
+      "name": "여울·오산동 이택지길",
+      "cx": -665.0,
+      "cz": 2786.9,
+      "lenM": 167.9,
+      "nearBlds22m": 11,
+      "crossesArterial": 0,
+      "maxDistToRealM": 9999.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=11) — 양단 외곽 도로 스냅 필요 (d0=9999.0m, dN=55.5m)"
+    },
+    {
+      "roadIdx": 3715,
+      "name": "여울·오산동 이택지길",
+      "cx": -535.0,
+      "cz": 2655.4,
+      "lenM": 268.0,
+      "nearBlds22m": 11,
+      "crossesArterial": 0,
+      "maxDistToRealM": 25.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=11) — 양단 외곽 도로 스냅 필요 (d0=22.2m, dN=25.0m)"
+    },
+    {
+      "roadIdx": 3848,
+      "name": "장지동 이택지길",
+      "cx": 3470.0,
+      "cz": 5681.0,
+      "lenM": 258.0,
+      "nearBlds22m": 11,
+      "crossesArterial": 0,
+      "maxDistToRealM": 114.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=11) — 양단 외곽 도로 스냅 필요 (d0=114.0m, dN=67.8m)"
+    },
+    {
+      "roadIdx": 3807,
+      "name": "송·산척동 이택지길",
+      "cx": 2385.3,
+      "cz": 2630.0,
+      "lenM": 260.6,
+      "nearBlds22m": 12,
+      "crossesArterial": 0,
+      "maxDistToRealM": 48.7,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=12) — 양단 외곽 도로 스냅 필요 (d0=48.7m, dN=10.0m)"
+    },
+    {
+      "roadIdx": 3720,
+      "name": "여울·오산동 이택지길",
+      "cx": -475.0,
+      "cz": 2885.1,
+      "lenM": 489.9,
+      "nearBlds22m": 13,
+      "crossesArterial": 2,
+      "maxDistToRealM": 67.9,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(동탄세교로) 무단 관통 (blds=13)"
+    },
+    {
+      "roadIdx": 3747,
+      "name": "여울·오산동 이택지길",
+      "cx": -661.4,
+      "cz": 2970.0,
+      "lenM": 145.8,
+      "nearBlds22m": 13,
+      "crossesArterial": 0,
+      "maxDistToRealM": 29.1,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=13) — 양단 외곽 도로 스냅 필요 (d0=6.9m, dN=29.1m)"
+    },
+    {
+      "roadIdx": 3743,
+      "name": "여울·오산동 이택지길",
+      "cx": -722.7,
+      "cz": 2905.0,
+      "lenM": 93.8,
+      "nearBlds22m": 14,
+      "crossesArterial": 0,
+      "maxDistToRealM": 59.2,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=14) — 양단 외곽 도로 스냅 필요 (d0=59.2m, dN=40.1m)"
+    },
+    {
+      "roadIdx": 3754,
+      "name": "여울·오산동 이택지길",
+      "cx": -631.1,
+      "cz": 3095.0,
+      "lenM": 372.2,
+      "nearBlds22m": 14,
+      "crossesArterial": 2,
+      "maxDistToRealM": 66.9,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(동탄세교로) 무단 관통 (blds=14)"
+    },
+    {
+      "roadIdx": 3797,
+      "name": "송·산척동 이택지길",
+      "cx": 2310.0,
+      "cz": 2505.3,
+      "lenM": 280.7,
+      "nearBlds22m": 14,
+      "crossesArterial": 0,
+      "maxDistToRealM": 56.9,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=14) — 양단 외곽 도로 스냅 필요 (d0=56.9m, dN=2.4m)"
+    },
+    {
+      "roadIdx": 3805,
+      "name": "송·산척동 이택지길",
+      "cx": 2388.0,
+      "cz": 2490.0,
+      "lenM": 266.0,
+      "nearBlds22m": 14,
+      "crossesArterial": 0,
+      "maxDistToRealM": 9999.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=14) — 양단 외곽 도로 스냅 필요 (d0=9999.0m, dN=2.3m)"
+    },
+    {
+      "roadIdx": 3845,
+      "name": "장지동 이택지길",
+      "cx": 3470.0,
+      "cz": 5183.1,
+      "lenM": 256.3,
+      "nearBlds22m": 14,
+      "crossesArterial": 0,
+      "maxDistToRealM": 38.9,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=14) — 양단 외곽 도로 스냅 필요 (d0=38.9m, dN=37.6m)"
+    },
+    {
+      "roadIdx": 3804,
+      "name": "송·산척동 이택지길",
+      "cx": 2415.0,
+      "cz": 2420.0,
+      "lenM": 320.0,
+      "nearBlds22m": 15,
+      "crossesArterial": 0,
+      "maxDistToRealM": 9999.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=15) — 양단 외곽 도로 스냅 필요 (d0=9999.0m, dN=9.3m)"
+    },
+    {
+      "roadIdx": 3885,
+      "name": "장지동 이택지길",
+      "cx": 3432.2,
+      "cz": 5580.0,
+      "lenM": 337.1,
+      "nearBlds22m": 15,
+      "crossesArterial": 0,
+      "maxDistToRealM": 13.8,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=15) — 양단 외곽 도로 스냅 필요 (d0=13.8m, dN=6.9m)"
+    },
+    {
+      "roadIdx": 3806,
+      "name": "송·산척동 이택지길",
+      "cx": 2415.0,
+      "cz": 2560.0,
+      "lenM": 320.0,
+      "nearBlds22m": 16,
+      "crossesArterial": 0,
+      "maxDistToRealM": 176.7,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=16) — 양단 외곽 도로 스냅 필요 (d0=176.7m, dN=5.9m)"
+    },
+    {
+      "roadIdx": 3892,
+      "name": "장지동 이택지길",
+      "cx": 3540.8,
+      "cz": 5710.0,
+      "lenM": 256.3,
+      "nearBlds22m": 16,
+      "crossesArterial": 0,
+      "maxDistToRealM": 37.2,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=16) — 양단 외곽 도로 스냅 필요 (d0=17.5m, dN=37.2m)"
+    },
+    {
+      "roadIdx": 3849,
+      "name": "장지동 이택지길",
+      "cx": 3620.0,
+      "cz": 5203.1,
+      "lenM": 296.1,
+      "nearBlds22m": 18,
+      "crossesArterial": 0,
+      "maxDistToRealM": 9999.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=18) — 양단 외곽 도로 스냅 필요 (d0=9999.0m, dN=124.8m)"
+    },
+    {
+      "roadIdx": 3853,
+      "name": "장지동 이택지길",
+      "cx": 3685.0,
+      "cz": 5202.1,
+      "lenM": 294.3,
+      "nearBlds22m": 18,
+      "crossesArterial": 0,
+      "maxDistToRealM": 9999.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=18) — 양단 외곽 도로 스냅 필요 (d0=9999.0m, dN=9999.0m)"
+    },
+    {
+      "roadIdx": 3739,
+      "name": "여울·오산동 이택지길",
+      "cx": -755.8,
+      "cz": 2775.0,
+      "lenM": 308.5,
+      "nearBlds22m": 19,
+      "crossesArterial": 0,
+      "maxDistToRealM": 9999.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=19) — 양단 외곽 도로 스냅 필요 (d0=9999.0m, dN=79.2m)"
+    },
+    {
+      "roadIdx": 3858,
+      "name": "장지동 이택지길",
+      "cx": 3750.0,
+      "cz": 5208.4,
+      "lenM": 306.9,
+      "nearBlds22m": 19,
+      "crossesArterial": 0,
+      "maxDistToRealM": 9999.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=19) — 양단 외곽 도로 스냅 필요 (d0=66.5m, dN=9999.0m)"
+    },
+    {
+      "roadIdx": 3863,
+      "name": "장지동 이택지길",
+      "cx": 3815.0,
+      "cz": 5319.2,
+      "lenM": 440.3,
+      "nearBlds22m": 19,
+      "crossesArterial": 0,
+      "maxDistToRealM": 86.2,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=19) — 양단 외곽 도로 스냅 필요 (d0=15.0m, dN=86.2m)"
+    },
+    {
+      "roadIdx": 3866,
+      "name": "장지동 이택지길",
+      "cx": 3880.0,
+      "cz": 5346.5,
+      "lenM": 534.7,
+      "nearBlds22m": 19,
+      "crossesArterial": 0,
+      "maxDistToRealM": 49.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=19) — 양단 외곽 도로 스냅 필요 (d0=47.2m, dN=49.0m)"
+    },
+    {
+      "roadIdx": 3701,
+      "name": "여울·오산동 이택지길",
+      "cx": -730.0,
+      "cz": 2809.8,
+      "lenM": 230.7,
+      "nearBlds22m": 21,
+      "crossesArterial": 0,
+      "maxDistToRealM": 9999.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=21) — 양단 외곽 도로 스냅 필요 (d0=9999.0m, dN=45.0m)"
+    },
+    {
+      "roadIdx": 3713,
+      "name": "여울·오산동 이택지길",
+      "cx": -600.0,
+      "cz": 2953.4,
+      "lenM": 353.2,
+      "nearBlds22m": 21,
+      "crossesArterial": 2,
+      "maxDistToRealM": 76.9,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(동탄세교로) 무단 관통 (blds=21)"
+    },
+    {
+      "roadIdx": 3695,
+      "name": "여울·오산동 이택지길",
+      "cx": -795.0,
+      "cz": 2723.2,
+      "lenM": 318.7,
+      "nearBlds22m": 25,
+      "crossesArterial": 0,
+      "maxDistToRealM": 58.6,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=25) — 양단 외곽 도로 스냅 필요 (d0=14.6m, dN=58.6m)"
+    },
+    {
+      "roadIdx": 3889,
+      "name": "장지동 이택지길",
+      "cx": 3597.3,
+      "cz": 5645.0,
+      "lenM": 585.4,
+      "nearBlds22m": 26,
+      "crossesArterial": 1,
+      "maxDistToRealM": 30.5,
+      "action": "DELETE_SYNTHETIC",
+      "reason": "실제 간선도로(경기동로) 무단 관통 (blds=26)"
+    },
+    {
+      "roadIdx": 3741,
+      "name": "여울·오산동 이택지길",
+      "cx": -737.9,
+      "cz": 2840.0,
+      "lenM": 322.8,
+      "nearBlds22m": 27,
+      "crossesArterial": 0,
+      "maxDistToRealM": 38.5,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=27) — 양단 외곽 도로 스냅 필요 (d0=38.5m, dN=13.7m)"
+    },
+    {
+      "roadIdx": 3870,
+      "name": "장지동 이택지길",
+      "cx": 3590.8,
+      "cz": 5110.0,
+      "lenM": 481.9,
+      "nearBlds22m": 27,
+      "crossesArterial": 0,
+      "maxDistToRealM": 7.5,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=27) — 양단 외곽 도로 스냅 필요 (d0=7.5m, dN=6.4m)"
+    },
+    {
+      "roadIdx": 3878,
+      "name": "장지동 이택지길",
+      "cx": 3701.2,
+      "cz": 5305.0,
+      "lenM": 467.5,
+      "nearBlds22m": 27,
+      "crossesArterial": 0,
+      "maxDistToRealM": 9999.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=27) — 양단 외곽 도로 스냅 필요 (d0=41.1m, dN=9999.0m)"
+    },
+    {
+      "roadIdx": 3875,
+      "name": "장지동 이택지길",
+      "cx": 3685.7,
+      "cz": 5240.0,
+      "lenM": 498.6,
+      "nearBlds22m": 37,
+      "crossesArterial": 0,
+      "maxDistToRealM": 9999.0,
+      "action": "STITCH_NODE",
+      "reason": "실제 이택지 블록 내부 격자도로(blds=37) — 양단 외곽 도로 스냅 필요 (d0=74.0m, dN=9999.0m)"
+    }
+  ],
+  "danglingEndpointFixes": [
+    {
+      "roadIdx": 717,
+      "name": "동부대로",
+      "cls": "trunk",
+      "isTunnel": true,
+      "x": -19.0,
+      "z": 4001.7,
+      "gapToNearestM": 2.56,
+      "nearestRoadIdx": 723,
+      "nearestName": "",
+      "action": "REALIGN_INTERSECTION",
+      "reason": "터널 포탈 경계 단절(2.56m) — 인접 지상 도로/하부도로(unnamed)와 수직·수평 연속 연결 (합성 이택지 도로 무시)"
+    },
+    {
+      "roadIdx": 918,
+      "name": "경기동로186번길",
+      "cls": "tertiary",
+      "isTunnel": false,
+      "x": 634.1,
+      "z": 4597.0,
+      "gapToNearestM": 5.4,
+      "nearestRoadIdx": 920,
+      "nearestName": "경기동로",
+      "action": "STITCH_NODE",
+      "reason": "실제 교차로 단절: 경기동로(idx=920)까지 5.40m 연장 연결 필요"
+    },
+    {
+      "roadIdx": 3004,
+      "name": "용구대로",
+      "cls": "trunk",
+      "isTunnel": true,
+      "x": 3437.4,
+      "z": 3168.6,
+      "gapToNearestM": 5.95,
+      "nearestRoadIdx": 3043,
+      "nearestName": "",
+      "action": "REALIGN_INTERSECTION",
+      "reason": "터널 포탈 경계 단절(5.95m) — 인접 지상 도로/하부도로(unnamed)와 수직·수평 연속 연결 (합성 이택지 도로 무시)"
+    },
+    {
+      "roadIdx": 1769,
+      "name": "경기동로",
+      "cls": "primary",
+      "isTunnel": true,
+      "x": 1666.0,
+      "z": 4694.7,
+      "gapToNearestM": 6.61,
+      "nearestRoadIdx": 1756,
+      "nearestName": "",
+      "action": "REALIGN_INTERSECTION",
+      "reason": "터널 포탈 경계 단절(6.61m) — 인접 지상 도로/하부도로(unnamed)와 수직·수평 연속 연결 (합성 이택지 도로 무시)"
+    },
+    {
+      "roadIdx": 1085,
+      "name": "동탄산단8길",
+      "cls": "secondary",
+      "isTunnel": true,
+      "x": 747.0,
+      "z": 3045.5,
+      "gapToNearestM": 7.0,
+      "nearestRoadIdx": 3600,
+      "nearestName": "여울·오산동 이택지길",
+      "action": "REALIGN_INTERSECTION",
+      "reason": "터널 포탈 경계 단절(7.00m) — 인접 지상 도로/하부도로(여울·오산동 이택지길)와 수직·수평 연속 연결 (합성 이택지 도로 무시)"
+    },
+    {
+      "roadIdx": 1752,
+      "name": "경기동로",
+      "cls": "primary",
+      "isTunnel": true,
+      "x": 1669.9,
+      "z": 4686.5,
+      "gapToNearestM": 7.42,
+      "nearestRoadIdx": 1756,
+      "nearestName": "",
+      "action": "REALIGN_INTERSECTION",
+      "reason": "터널 포탈 경계 단절(7.42m) — 인접 지상 도로/하부도로(unnamed)와 수직·수평 연속 연결 (합성 이택지 도로 무시)"
+    },
+    {
+      "roadIdx": 739,
+      "name": "동부대로",
+      "cls": "primary",
+      "isTunnel": false,
+      "x": -127.9,
+      "z": 4426.9,
+      "gapToNearestM": 7.51,
+      "nearestRoadIdx": 714,
+      "nearestName": "동부대로",
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "동일 노선 왕복 분리 차로 말단(7.51m) — 상하행 강제 봉합 금지 (Round 16 중앙분리대 규칙 유지)"
+    },
+    {
+      "roadIdx": 3003,
+      "name": "용구대로",
+      "cls": "trunk",
+      "isTunnel": false,
+      "x": 3439.1,
+      "z": 3143.7,
+      "gapToNearestM": 7.51,
+      "nearestRoadIdx": 3043,
+      "nearestName": "",
+      "action": "REALIGN_INTERSECTION",
+      "reason": "도로 연결 간격 7.51m — 교차로 노드 정합 필요"
+    },
+    {
+      "roadIdx": 714,
+      "name": "동부대로",
+      "cls": "trunk",
+      "isTunnel": false,
+      "x": -135.4,
+      "z": 4425.7,
+      "gapToNearestM": 7.6,
+      "nearestRoadIdx": 739,
+      "nearestName": "동부대로",
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "동일 노선 왕복 분리 차로 말단(7.60m) — 상하행 강제 봉합 금지 (Round 16 중앙분리대 규칙 유지)"
+    },
+    {
+      "roadIdx": 734,
+      "name": "동부대로",
+      "cls": "trunk",
+      "isTunnel": false,
+      "x": -143.0,
+      "z": 4423.5,
+      "gapToNearestM": 7.91,
+      "nearestRoadIdx": 714,
+      "nearestName": "동부대로",
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "동일 노선 왕복 분리 차로 말단(7.91m) — 상하행 강제 봉합 금지 (Round 16 중앙분리대 규칙 유지)"
+    },
+    {
+      "roadIdx": 1088,
+      "name": "동탄산단8길",
+      "cls": "secondary",
+      "isTunnel": true,
+      "x": 748.2,
+      "z": 3059.1,
+      "gapToNearestM": 8.2,
+      "nearestRoadIdx": 3600,
+      "nearestName": "여울·오산동 이택지길",
+      "action": "REALIGN_INTERSECTION",
+      "reason": "터널 포탈 경계 단절(8.20m) — 인접 지상 도로/하부도로(여울·오산동 이택지길)와 수직·수평 연속 연결 (합성 이택지 도로 무시)"
+    },
+    {
+      "roadIdx": 1770,
+      "name": "경기동로",
+      "cls": "primary",
+      "isTunnel": false,
+      "x": 1675.4,
+      "z": 4699.0,
+      "gapToNearestM": 8.5,
+      "nearestRoadIdx": 1751,
+      "nearestName": "경기동로",
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "동일 노선 왕복 분리 차로 말단(8.50m) — 상하행 강제 봉합 금지 (Round 16 중앙분리대 규칙 유지)"
+    },
+    {
+      "roadIdx": 1751,
+      "name": "경기동로",
+      "cls": "primary",
+      "isTunnel": false,
+      "x": 1677.9,
+      "z": 4690.7,
+      "gapToNearestM": 8.67,
+      "nearestRoadIdx": 1770,
+      "nearestName": "경기동로",
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "동일 노선 왕복 분리 차로 말단(8.67m) — 상하행 강제 봉합 금지 (Round 16 중앙분리대 규칙 유지)"
+    },
+    {
+      "roadIdx": 716,
+      "name": "동부대로",
+      "cls": "trunk",
+      "isTunnel": false,
+      "x": -24.1,
+      "z": 4022.4,
+      "gapToNearestM": 8.68,
+      "nearestRoadIdx": 731,
+      "nearestName": "동부대로",
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "동일 노선 왕복 분리 차로 말단(8.68m) — 상하행 강제 봉합 금지 (Round 16 중앙분리대 규칙 유지)"
+    },
+    {
+      "roadIdx": 731,
+      "name": "동부대로",
+      "cls": "trunk",
+      "isTunnel": false,
+      "x": -32.0,
+      "z": 4018.2,
+      "gapToNearestM": 8.95,
+      "nearestRoadIdx": 716,
+      "nearestName": "동부대로",
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "동일 노선 왕복 분리 차로 말단(8.95m) — 상하행 강제 봉합 금지 (Round 16 중앙분리대 규칙 유지)"
+    },
+    {
+      "roadIdx": 920,
+      "name": "경기동로",
+      "cls": "primary",
+      "isTunnel": false,
+      "x": 595.0,
+      "z": 4591.2,
+      "gapToNearestM": 10.18,
+      "nearestRoadIdx": 922,
+      "nearestName": "경기동로",
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "동일 노선 왕복 분리 차로 말단(10.18m) — 상하행 강제 봉합 금지 (Round 16 중앙분리대 규칙 유지)"
+    },
+    {
+      "roadIdx": 1087,
+      "name": "동탄산단8길",
+      "cls": "secondary",
+      "isTunnel": false,
+      "x": 723.0,
+      "z": 3058.9,
+      "gapToNearestM": 10.6,
+      "nearestRoadIdx": 832,
+      "nearestName": "",
+      "action": "REALIGN_INTERSECTION",
+      "reason": "도로 연결 간격 10.60m — 교차로 노드 정합 필요"
+    },
+    {
+      "roadIdx": 68,
+      "name": "동부대로",
+      "cls": "primary",
+      "isTunnel": false,
+      "x": -152.8,
+      "z": 4418.9,
+      "gapToNearestM": 10.7,
+      "nearestRoadIdx": 734,
+      "nearestName": "동부대로",
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "동일 노선 왕복 분리 차로 말단(10.70m) — 상하행 강제 봉합 금지 (Round 16 중앙분리대 규칙 유지)"
+    },
+    {
+      "roadIdx": 2532,
+      "name": "용구대로",
+      "cls": "trunk",
+      "isTunnel": false,
+      "x": 3598.0,
+      "z": 6149.9,
+      "gapToNearestM": 11.59,
+      "nearestRoadIdx": 2533,
+      "nearestName": "용구대로",
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "동일 노선 왕복 분리 차로 말단(11.59m) — 상하행 강제 봉합 금지 (Round 16 중앙분리대 규칙 유지)"
+    },
+    {
+      "roadIdx": 2533,
+      "name": "용구대로",
+      "cls": "trunk",
+      "isTunnel": false,
+      "x": 3609.3,
+      "z": 6146.0,
+      "gapToNearestM": 11.95,
+      "nearestRoadIdx": 2532,
+      "nearestName": "용구대로",
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "동일 노선 왕복 분리 차로 말단(11.95m) — 상하행 강제 봉합 금지 (Round 16 중앙분리대 규칙 유지)"
+    },
+    {
+      "roadIdx": 1086,
+      "name": "동탄산단8길",
+      "cls": "secondary",
+      "isTunnel": false,
+      "x": 723.0,
+      "z": 3045.4,
+      "gapToNearestM": 12.02,
+      "nearestRoadIdx": 832,
+      "nearestName": "",
+      "action": "REALIGN_INTERSECTION",
+      "reason": "도로 연결 간격 12.02m — 교차로 노드 정합 필요"
+    },
+    {
+      "roadIdx": 857,
+      "name": "경부고속도로",
+      "cls": "motorway",
+      "isTunnel": false,
+      "x": 298.1,
+      "z": 4457.7,
+      "gapToNearestM": 13.06,
+      "nearestRoadIdx": 849,
+      "nearestName": "경부고속도로",
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "동일 노선 왕복 분리 차로 말단(13.06m) — 상하행 강제 봉합 금지 (Round 16 중앙분리대 규칙 유지)"
+    },
+    {
+      "roadIdx": 749,
+      "name": "동탄기흥로",
+      "cls": "primary",
+      "isTunnel": false,
+      "x": 111.8,
+      "z": 4431.3,
+      "gapToNearestM": 13.48,
+      "nearestRoadIdx": 751,
+      "nearestName": "동탄기흥로",
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "동일 노선 왕복 분리 차로 말단(13.48m) — 상하행 강제 봉합 금지 (Round 16 중앙분리대 규칙 유지)"
+    },
+    {
+      "roadIdx": 751,
+      "name": "동탄기흥로",
+      "cls": "primary",
+      "isTunnel": false,
+      "x": 125.2,
+      "z": 4432.8,
+      "gapToNearestM": 13.48,
+      "nearestRoadIdx": 749,
+      "nearestName": "동탄기흥로",
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "동일 노선 왕복 분리 차로 말단(13.48m) — 상하행 강제 봉합 금지 (Round 16 중앙분리대 규칙 유지)"
+    },
+    {
+      "roadIdx": 849,
+      "name": "경부고속도로",
+      "cls": "motorway",
+      "isTunnel": false,
+      "x": 284.5,
+      "z": 4456.8,
+      "gapToNearestM": 13.63,
+      "nearestRoadIdx": 857,
+      "nearestName": "경부고속도로",
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "동일 노선 왕복 분리 차로 말단(13.63m) — 상하행 강제 봉합 금지 (Round 16 중앙분리대 규칙 유지)"
+    },
+    {
+      "roadIdx": 29,
+      "name": "동탄세교로",
+      "cls": "secondary",
+      "isTunnel": false,
+      "x": -1341.4,
+      "z": 3150.9,
+      "gapToNearestM": 18.07,
+      "nearestRoadIdx": 28,
+      "nearestName": "동탄세교로",
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "동일 노선 왕복 분리 차로 말단(18.07m) — 상하행 강제 봉합 금지 (Round 16 중앙분리대 규칙 유지)"
+    },
+    {
+      "roadIdx": 28,
+      "name": "동탄세교로",
+      "cls": "secondary",
+      "isTunnel": false,
+      "x": -1341.6,
+      "z": 3132.8,
+      "gapToNearestM": 18.1,
+      "nearestRoadIdx": 29,
+      "nearestName": "동탄세교로",
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "동일 노선 왕복 분리 차로 말단(18.10m) — 상하행 강제 봉합 금지 (Round 16 중앙분리대 규칙 유지)"
+    },
+    {
+      "roadIdx": 40,
+      "name": "Geumo Bridge",
+      "cls": "tertiary",
+      "isTunnel": false,
+      "x": -797.7,
+      "z": 4285.1,
+      "gapToNearestM": 27.19,
+      "nearestRoadIdx": 39,
+      "nearestName": "Geumo Bridge",
+      "action": "KEEP_REAL_SLOPE",
+      "reason": "동일 노선 왕복 분리 차로 말단(27.19m) — 상하행 강제 봉합 금지 (Round 16 중앙분리대 규칙 유지)"
+    }
+  ],
+  "streamApproachFixes": [
+    {
+      "roadIdx": 1845,
+      "name": "",
+      "cls": "residential",
+      "cx": 2147.3,
+      "cz": 4957.6,
+      "dipM": 18.31,
+      "lenM": 22.7,
+      "chordY": [
+        24.33,
+        46.96
+      ],
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 18.31m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 6.0%)"
+    },
+    {
+      "roadIdx": 2418,
+      "name": "동탄순환대로",
+      "cls": "secondary",
+      "cx": 2930.6,
+      "cz": 3539.8,
+      "dipM": 13.16,
+      "lenM": 23.4,
+      "chordY": [
+        46.82,
+        44.13
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 13.16m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 2413,
+      "name": "동탄순환대로",
+      "cls": "secondary",
+      "cx": 2914.1,
+      "cz": 3531.0,
+      "dipM": 12.94,
+      "lenM": 23.6,
+      "chordY": [
+        43.39,
+        45.23
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 12.94m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 1762,
+      "name": "동탄대로",
+      "cls": "secondary",
+      "cx": 1622.8,
+      "cz": 4618.0,
+      "dipM": 12.79,
+      "lenM": 23.0,
+      "chordY": [
+        14.24,
+        19.12
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 12.79m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 700,
+      "name": "동부대로",
+      "cls": "primary",
+      "cx": 70.2,
+      "cz": 3532.1,
+      "dipM": 11.92,
+      "lenM": 20.5,
+      "chordY": [
+        -3.75,
+        -3.43
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 11.92m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 863,
+      "name": "경부고속도로",
+      "cls": "motorway",
+      "cx": 616.6,
+      "cz": 3609.4,
+      "dipM": 11.48,
+      "lenM": 27.1,
+      "chordY": [
+        2.77,
+        2.68
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 11.48m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 1949,
+      "name": "산척교",
+      "cls": "secondary",
+      "cx": 1925.2,
+      "cz": 3376.1,
+      "dipM": 11.43,
+      "lenM": 24.7,
+      "chordY": [
+        20.44,
+        23.09
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 11.43m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 2191,
+      "name": "동탄대로6길",
+      "cls": "tertiary",
+      "cx": 2749.4,
+      "cz": 3437.2,
+      "dipM": 11.41,
+      "lenM": 24.7,
+      "chordY": [
+        36.6,
+        38.13
+      ],
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 11.41m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 6.0%)"
+    },
+    {
+      "roadIdx": 718,
+      "name": "동부대로",
+      "cls": "trunk",
+      "cx": 59.5,
+      "cz": 3533.1,
+      "dipM": 11.21,
+      "lenM": 23.7,
+      "chordY": [
+        -3.87,
+        -3.7
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 11.21m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 2555,
+      "name": "전나무골길",
+      "cls": "residential",
+      "cx": 3141.8,
+      "cz": 5031.5,
+      "dipM": 10.99,
+      "lenM": 146.7,
+      "chordY": [
+        34.58,
+        34.3
+      ],
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 10.99m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 6.0%)"
+    },
+    {
+      "roadIdx": 3256,
+      "name": "동탄신리천로4길",
+      "cls": "tertiary",
+      "cx": 4343.6,
+      "cz": 2383.7,
+      "dipM": 10.98,
+      "lenM": 23.6,
+      "chordY": [
+        30.01,
+        32.55
+      ],
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 10.98m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 6.0%)"
+    },
+    {
+      "roadIdx": 750,
+      "name": "동탄기흥로",
+      "cls": "primary",
+      "cx": 136.7,
+      "cz": 4345.0,
+      "dipM": 10.66,
+      "lenM": 23.0,
+      "chordY": [
+        -3.73,
+        -2.98
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 10.66m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 2448,
+      "name": "",
+      "cls": "primary",
+      "cx": 2985.8,
+      "cz": 5080.5,
+      "dipM": 10.63,
+      "lenM": 128.2,
+      "chordY": [
+        33.79,
+        32.78
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 10.63m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 2703,
+      "name": "",
+      "cls": "tertiary",
+      "cx": 3082.1,
+      "cz": 3536.4,
+      "dipM": 10.49,
+      "lenM": 24.9,
+      "chordY": [
+        48.28,
+        45.03
+      ],
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 10.49m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 6.0%)"
+    },
+    {
+      "roadIdx": 1944,
+      "name": "동탄대로",
+      "cls": "secondary",
+      "cx": 1901.8,
+      "cz": 3386.0,
+      "dipM": 10.01,
+      "lenM": 24.8,
+      "chordY": [
+        22.25,
+        18.77
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 10.01m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 727,
+      "name": "동부대로",
+      "cls": "trunk",
+      "cx": 49.7,
+      "cz": 3532.5,
+      "dipM": 9.8,
+      "lenM": 23.5,
+      "chordY": [
+        -3.8,
+        -3.86
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 9.80m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 2633,
+      "name": "",
+      "cls": "residential",
+      "cx": 3030.3,
+      "cz": 5084.6,
+      "dipM": 9.73,
+      "lenM": 45.1,
+      "chordY": [
+        34.79,
+        29.13
+      ],
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 9.73m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 6.0%)"
+    },
+    {
+      "roadIdx": 3257,
+      "name": "동탄신리천로4길",
+      "cls": "tertiary",
+      "cx": 4343.6,
+      "cz": 2415.4,
+      "dipM": 9.62,
+      "lenM": 11.2,
+      "chordY": [
+        26.74,
+        34.42
+      ],
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 9.62m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 6.0%)"
+    },
+    {
+      "roadIdx": 747,
+      "name": "동탄기흥로",
+      "cls": "primary",
+      "cx": 123.5,
+      "cz": 4343.5,
+      "dipM": 9.61,
+      "lenM": 23.0,
+      "chordY": [
+        -3.12,
+        -3.73
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 9.61m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 3369,
+      "name": "동탄신리천로",
+      "cls": "secondary",
+      "cx": 5001.1,
+      "cz": 2354.7,
+      "dipM": 9.41,
+      "lenM": 16.9,
+      "chordY": [
+        47.3,
+        38.98
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 9.41m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 1772,
+      "name": "동탄대로",
+      "cls": "secondary",
+      "cx": 1601.6,
+      "cz": 4608.3,
+      "dipM": 9.36,
+      "lenM": 23.1,
+      "chordY": [
+        18.61,
+        15.35
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 9.36m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 979,
+      "name": "동탄순환대로4길",
+      "cls": "tertiary",
+      "cx": 913.3,
+      "cz": 4457.6,
+      "dipM": 9.28,
+      "lenM": 25.0,
+      "chordY": [
+        7.39,
+        9.04
+      ],
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 9.28m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 6.0%)"
+    },
+    {
+      "roadIdx": 847,
+      "name": "경부고속도로",
+      "cls": "motorway",
+      "cx": 316.3,
+      "cz": 4371.4,
+      "dipM": 9.09,
+      "lenM": 22.9,
+      "chordY": [
+        0.18,
+        -1.32
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 9.09m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 77,
+      "name": "동탄세교로",
+      "cls": "secondary",
+      "cx": -186.2,
+      "cz": 3044.4,
+      "dipM": 9.08,
+      "lenM": 69.3,
+      "chordY": [
+        -6.04,
+        -4.97
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 9.08m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 82,
+      "name": "동탄세교로",
+      "cls": "secondary",
+      "cx": -183.9,
+      "cz": 3030.7,
+      "dipM": 8.93,
+      "lenM": 69.0,
+      "chordY": [
+        -5.15,
+        -6.0
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 8.93m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 696,
+      "name": "동부대로",
+      "cls": "primary",
+      "cx": 39.3,
+      "cz": 3531.8,
+      "dipM": 8.9,
+      "lenM": 23.3,
+      "chordY": [
+        -3.88,
+        -3.92
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 8.90m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 2609,
+      "name": "용구대로",
+      "cls": "trunk",
+      "cx": 3168.9,
+      "cz": 5290.2,
+      "dipM": 8.76,
+      "lenM": 21.6,
+      "chordY": [
+        42.07,
+        47.24
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 8.76m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 3361,
+      "name": "동탄신리천로",
+      "cls": "secondary",
+      "cx": 4988.4,
+      "cz": 2356.4,
+      "dipM": 8.7,
+      "lenM": 16.9,
+      "chordY": [
+        38.57,
+        48.79
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 8.70m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 2635,
+      "name": "장지로",
+      "cls": "residential",
+      "cx": 3077.8,
+      "cz": 5089.8,
+      "dipM": 8.49,
+      "lenM": 93.6,
+      "chordY": [
+        42.8,
+        22.51
+      ],
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 8.49m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 6.0%)"
+    },
+    {
+      "roadIdx": 2441,
+      "name": "",
+      "cls": "residential",
+      "cx": 2847.7,
+      "cz": 5084.2,
+      "dipM": 8.48,
+      "lenM": 33.4,
+      "chordY": [
+        31.46,
+        35.5
+      ],
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 8.48m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 6.0%)"
+    },
+    {
+      "roadIdx": 56,
+      "name": "",
+      "cls": "tertiary",
+      "cx": -392.4,
+      "cz": 4019.7,
+      "dipM": 8.4,
+      "lenM": 31.3,
+      "chordY": [
+        -6.44,
+        -5.65
+      ],
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 8.40m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 6.0%)"
+    },
+    {
+      "roadIdx": 2622,
+      "name": "",
+      "cls": "primary",
+      "cx": 3182.6,
+      "cz": 5304.1,
+      "dipM": 8.21,
+      "lenM": 22.6,
+      "chordY": [
+        47.59,
+        42.45
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 8.21m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 839,
+      "name": "경부고속도로",
+      "cls": "motorway",
+      "cx": 603.0,
+      "cz": 3603.7,
+      "dipM": 8.05,
+      "lenM": 23.0,
+      "chordY": [
+        2.63,
+        2.52
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 8.05m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 2679,
+      "name": "동탄신리천로1길",
+      "cls": "tertiary",
+      "cx": 3385.5,
+      "cz": 2288.2,
+      "dipM": 8.01,
+      "lenM": 24.3,
+      "chordY": [
+        23.65,
+        24.61
+      ],
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 8.01m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 6.0%)"
+    },
+    {
+      "roadIdx": 72,
+      "name": "",
+      "cls": "tertiary",
+      "cx": -311.0,
+      "cz": 3766.4,
+      "dipM": 7.93,
+      "lenM": 32.9,
+      "chordY": [
+        -6.06,
+        -6.49
+      ],
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 7.93m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 6.0%)"
+    },
+    {
+      "roadIdx": 1063,
+      "name": "",
+      "cls": "residential",
+      "cx": 655.0,
+      "cz": 3609.7,
+      "dipM": 7.83,
+      "lenM": 27.1,
+      "chordY": [
+        3.36,
+        3.08
+      ],
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 7.83m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 6.0%)"
+    },
+    {
+      "roadIdx": 2628,
+      "name": "",
+      "cls": "primary",
+      "cx": 2909.4,
+      "cz": 5078.4,
+      "dipM": 7.65,
+      "lenM": 40.6,
+      "chordY": [
+        32.74,
+        29.66
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 7.65m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 2613,
+      "name": "용구대로",
+      "cls": "trunk",
+      "cx": 3176.6,
+      "cz": 5298.1,
+      "dipM": 7.58,
+      "lenM": 21.9,
+      "chordY": [
+        47.44,
+        42.54
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 7.58m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 61,
+      "name": "",
+      "cls": "tertiary",
+      "cx": -216.4,
+      "cz": 4243.6,
+      "dipM": 7.48,
+      "lenM": 23.1,
+      "chordY": [
+        -5.42,
+        -4.98
+      ],
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 7.48m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 6.0%)"
+    },
+    {
+      "roadIdx": 1067,
+      "name": "동탄순환대로1길",
+      "cls": "residential",
+      "cx": 739.5,
+      "cz": 3591.9,
+      "dipM": 7.26,
+      "lenM": 23.5,
+      "chordY": [
+        6.0,
+        4.43
+      ],
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 7.26m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 6.0%)"
+    },
+    {
+      "roadIdx": 2588,
+      "name": "경기동로",
+      "cls": "primary",
+      "cx": 2919.4,
+      "cz": 5076.6,
+      "dipM": 7.22,
+      "lenM": 35.2,
+      "chordY": [
+        32.08,
+        29.67
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 7.22m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 66,
+      "name": "동부대로",
+      "cls": "primary",
+      "cx": -117.9,
+      "cz": 4305.9,
+      "dipM": 7.11,
+      "lenM": 23.9,
+      "chordY": [
+        -4.57,
+        -5.5
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 7.11m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 733,
+      "name": "동부대로",
+      "cls": "trunk",
+      "cx": -108.8,
+      "cz": 4306.6,
+      "dipM": 7.07,
+      "lenM": 23.1,
+      "chordY": [
+        -4.56,
+        -5.49
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 7.07m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 856,
+      "name": "경부고속도로",
+      "cls": "motorway",
+      "cx": 328.1,
+      "cz": 4376.0,
+      "dipM": 6.91,
+      "lenM": 23.0,
+      "chordY": [
+        -1.32,
+        0.27
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 6.91m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 1809,
+      "name": "동탄장지천1길",
+      "cls": "residential",
+      "cx": 1249.7,
+      "cz": 4383.9,
+      "dipM": 6.91,
+      "lenM": 23.1,
+      "chordY": [
+        13.89,
+        12.23
+      ],
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 6.91m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 6.0%)"
+    },
+    {
+      "roadIdx": 3351,
+      "name": "동탄신리천로",
+      "cls": "secondary",
+      "cx": 4827.9,
+      "cz": 2220.9,
+      "dipM": 6.88,
+      "lenM": 23.4,
+      "chordY": [
+        38.22,
+        38.55
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 6.88m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 1849,
+      "name": "경기동로",
+      "cls": "primary",
+      "cx": 1982.3,
+      "cz": 4889.9,
+      "dipM": 6.87,
+      "lenM": 16.3,
+      "chordY": [
+        15.96,
+        19.13
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 6.87m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 3346,
+      "name": "동탄신리천로",
+      "cls": "secondary",
+      "cx": 4823.2,
+      "cz": 2233.6,
+      "dipM": 6.84,
+      "lenM": 23.4,
+      "chordY": [
+        37.08,
+        38.09
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 6.84m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 136,
+      "name": "수도권제2순환고속도로",
+      "cls": "motorway",
+      "cx": -21.7,
+      "cz": 2388.4,
+      "dipM": 6.82,
+      "lenM": 41.1,
+      "chordY": [
+        -4.93,
+        -5.39
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 6.82m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 713,
+      "name": "동부대로",
+      "cls": "trunk",
+      "cx": -100.6,
+      "cz": 4308.0,
+      "dipM": 6.61,
+      "lenM": 23.2,
+      "chordY": [
+        -5.48,
+        -4.56
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 6.61m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 778,
+      "name": "동탄기흥로",
+      "cls": "primary",
+      "cx": 317.4,
+      "cz": 3568.6,
+      "dipM": 6.6,
+      "lenM": 19.8,
+      "chordY": [
+        -0.98,
+        -1.63
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 6.60m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 1861,
+      "name": "경기동로",
+      "cls": "primary",
+      "cx": 1985.5,
+      "cz": 4877.2,
+      "dipM": 6.29,
+      "lenM": 16.2,
+      "chordY": [
+        16.6,
+        16.1
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 6.29m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 738,
+      "name": "동부대로",
+      "cls": "primary",
+      "cx": -91.9,
+      "cz": 4309.6,
+      "dipM": 6.21,
+      "lenM": 23.2,
+      "chordY": [
+        -5.47,
+        -4.54
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 6.21m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 774,
+      "name": "동탄기흥로",
+      "cls": "primary",
+      "cx": 331.6,
+      "cz": 3568.8,
+      "dipM": 6.21,
+      "lenM": 22.6,
+      "chordY": [
+        -1.34,
+        -0.88
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 6.21m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 1899,
+      "name": "",
+      "cls": "tertiary",
+      "cx": 1930.7,
+      "cz": 4727.3,
+      "dipM": 6.08,
+      "lenM": 23.0,
+      "chordY": [
+        19.64,
+        15.05
+      ],
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 6.08m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 6.0%)"
+    },
+    {
+      "roadIdx": 2600,
+      "name": "경기동로",
+      "cls": "primary",
+      "cx": 2932.6,
+      "cz": 5070.1,
+      "dipM": 5.98,
+      "lenM": 33.6,
+      "chordY": [
+        28.23,
+        32.79
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 5.98m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 2529,
+      "name": "",
+      "cls": "residential",
+      "cx": 3299.1,
+      "cz": 5377.9,
+      "dipM": 4.72,
+      "lenM": 13.8,
+      "chordY": [
+        44.37,
+        48.28
+      ],
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 4.72m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 6.0%)"
+    },
+    {
+      "roadIdx": 1858,
+      "name": "경기동로",
+      "cls": "primary",
+      "cx": 2088.4,
+      "cz": 4902.6,
+      "dipM": 4.5,
+      "lenM": 29.8,
+      "chordY": [
+        24.21,
+        12.54
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 4.50m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 12,
+      "name": "수도권제2순환고속도로",
+      "cls": "motorway",
+      "cx": -23.3,
+      "cz": 2399.3,
+      "dipM": 4.08,
+      "lenM": 39.2,
+      "chordY": [
+        -5.39,
+        -5.09
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 4.08m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 2466,
+      "name": "",
+      "cls": "residential",
+      "cx": 2804.1,
+      "cz": 5095.1,
+      "dipM": 3.82,
+      "lenM": 54.1,
+      "chordY": [
+        30.72,
+        28.44
+      ],
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 3.82m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 6.0%)"
+    },
+    {
+      "roadIdx": 2625,
+      "name": "",
+      "cls": "trunk",
+      "cx": 3155.1,
+      "cz": 5276.5,
+      "dipM": 3.76,
+      "lenM": 21.8,
+      "chordY": [
+        38.71,
+        46.84
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 3.76m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 2444,
+      "name": "",
+      "cls": "residential",
+      "cx": 2876.8,
+      "cz": 5091.1,
+      "dipM": 3.24,
+      "lenM": 41.7,
+      "chordY": [
+        27.01,
+        25.33
+      ],
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 3.24m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 6.0%)"
+    },
+    {
+      "roadIdx": 1852,
+      "name": "경기동로",
+      "cls": "primary",
+      "cx": 2097.1,
+      "cz": 4918.4,
+      "dipM": 3.11,
+      "lenM": 30.0,
+      "chordY": [
+        12.12,
+        27.13
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 3.11m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 4.0%)"
+    },
+    {
+      "roadIdx": 1828,
+      "name": "",
+      "cls": "residential",
+      "cx": 2332.4,
+      "cz": 5543.9,
+      "dipM": 2.25,
+      "lenM": 268.0,
+      "chordY": [
+        22.81,
+        9.56
+      ],
+      "targetMaxGradePct": 6.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "하천(장지천/송방천/오산천/신리천) 접근부 2.25m 급락 — 양쪽 교차로/상단 제방 직선 코드로 평탄화(최대 6.0%)"
+    }
+  ],
+  "viaductTunnelFixes": [
+    {
+      "x": 2122.9,
+      "z": 2334.5,
+      "type": "viaduct_surface",
+      "maxGradePct": 35.99,
+      "corridor": "수도권제2순환고속도로",
+      "roadIdxs": [
+        2360,
+        2361
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "수도권제2순환고속도로 고가교 접속부 급변(36.0%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 2005.8,
+      "z": 2377.4,
+      "type": "tunnel_surface",
+      "maxGradePct": 25.25,
+      "corridor": "수도권제2순환고속도로",
+      "roadIdxs": [
+        2359,
+        2360
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "수도권제2순환고속도로 터널(필봉/동탄터널/지하차도) 접속부 급변(25.2%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": -1135.2,
+      "z": 3142.1,
+      "type": "tunnel_surface",
+      "maxGradePct": 25.16,
+      "corridor": "동탄세교로",
+      "roadIdxs": [
+        26,
+        27
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "동탄세교로 터널(필봉/동탄터널/지하차도) 접속부 급변(25.2%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 1660.0,
+      "z": 2459.0,
+      "type": "tunnel_surface",
+      "maxGradePct": 20.72,
+      "corridor": "수도권제2순환고속도로",
+      "roadIdxs": [
+        2358,
+        2359
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "수도권제2순환고속도로 터널(필봉/동탄터널/지하차도) 접속부 급변(20.7%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": -1273.0,
+      "z": 3152.8,
+      "type": "tunnel_surface",
+      "maxGradePct": 19.52,
+      "corridor": "동탄세교로",
+      "roadIdxs": [
+        29,
+        30
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "동탄세교로 터널(필봉/동탄터널/지하차도) 접속부 급변(19.5%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": -1134.5,
+      "z": 3156.7,
+      "type": "tunnel_surface",
+      "maxGradePct": 19.52,
+      "corridor": "동탄세교로",
+      "roadIdxs": [
+        30,
+        31
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "동탄세교로 터널(필봉/동탄터널/지하차도) 접속부 급변(19.5%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": -1272.8,
+      "z": 3136.2,
+      "type": "tunnel_surface",
+      "maxGradePct": 16.88,
+      "corridor": "동탄세교로",
+      "roadIdxs": [
+        27,
+        28
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "동탄세교로 터널(필봉/동탄터널/지하차도) 접속부 급변(16.9%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3307.0,
+      "z": 4316.1,
+      "type": "viaduct_surface",
+      "maxGradePct": 14.76,
+      "corridor": "용구대로",
+      "roadIdxs": [
+        2570,
+        2571
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "용구대로 고가교 접속부 급변(14.8%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3303.1,
+      "z": 4341.4,
+      "type": "viaduct_surface",
+      "maxGradePct": 14.76,
+      "corridor": "용구대로",
+      "roadIdxs": [
+        2571,
+        2572
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "용구대로 고가교 접속부 급변(14.8%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 1627.5,
+      "z": 2440.7,
+      "type": "tunnel_surface",
+      "maxGradePct": 13.86,
+      "corridor": "수도권제2순환고속도로",
+      "roadIdxs": [
+        2385,
+        2386
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "수도권제2순환고속도로 터널(필봉/동탄터널/지하차도) 접속부 급변(13.9%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3316.7,
+      "z": 4338.9,
+      "type": "viaduct_surface",
+      "maxGradePct": 13.86,
+      "corridor": "용구대로",
+      "roadIdxs": [
+        2559,
+        2560
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "용구대로 고가교 접속부 급변(13.9%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3319.3,
+      "z": 4317.8,
+      "type": "viaduct_surface",
+      "maxGradePct": 13.86,
+      "corridor": "용구대로",
+      "roadIdxs": [
+        2560,
+        2561
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "용구대로 고가교 접속부 급변(13.9%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3242.2,
+      "z": 2317.6,
+      "type": "viaduct_surface",
+      "maxGradePct": 13.38,
+      "corridor": "동탄순환대로",
+      "roadIdxs": [
+        2770,
+        2771
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "동탄순환대로 고가교 접속부 급변(13.4%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3249.5,
+      "z": 2287.3,
+      "type": "viaduct_surface",
+      "maxGradePct": 13.38,
+      "corridor": "동탄순환대로",
+      "roadIdxs": [
+        2771,
+        2772
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "동탄순환대로 고가교 접속부 급변(13.4%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 1478.7,
+      "z": 2482.6,
+      "type": "viaduct_surface",
+      "maxGradePct": 12.98,
+      "corridor": "수도권제2순환고속도로",
+      "roadIdxs": [
+        1100,
+        1455,
+        2358
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "수도권제2순환고속도로 고가교 접속부 급변(13.0%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 1442.5,
+      "z": 2488.9,
+      "type": "viaduct_surface",
+      "maxGradePct": 12.98,
+      "corridor": "unnamed",
+      "roadIdxs": [
+        1454,
+        1455
+      ],
+      "targetMaxGradePct": 5.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "unnamed 고가교 접속부 급변(13.0%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 1441.2,
+      "z": 2483.7,
+      "type": "viaduct_surface",
+      "maxGradePct": 12.77,
+      "corridor": "수도권제2순환고속도로",
+      "roadIdxs": [
+        1099,
+        1100
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "수도권제2순환고속도로 고가교 접속부 급변(12.8%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3755.9,
+      "z": 2458.5,
+      "type": "viaduct_surface",
+      "maxGradePct": 12.3,
+      "corridor": "동탄신리천로2길",
+      "roadIdxs": [
+        3103,
+        3104
+      ],
+      "targetMaxGradePct": 5.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "동탄신리천로2길 고가교 접속부 급변(12.3%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3763.2,
+      "z": 2459.1,
+      "type": "viaduct_surface",
+      "maxGradePct": 11.48,
+      "corridor": "동탄신리천로2길",
+      "roadIdxs": [
+        3098,
+        3099
+      ],
+      "targetMaxGradePct": 5.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "동탄신리천로2길 고가교 접속부 급변(11.5%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3229.6,
+      "z": 2283.3,
+      "type": "viaduct_surface",
+      "maxGradePct": 10.9,
+      "corridor": "동탄순환대로",
+      "roadIdxs": [
+        2763,
+        2764
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "동탄순환대로 고가교 접속부 급변(10.9%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3812.7,
+      "z": 2371.0,
+      "type": "viaduct_surface",
+      "maxGradePct": 10.65,
+      "corridor": "동탄신리천로2길",
+      "roadIdxs": [
+        3099,
+        3100
+      ],
+      "targetMaxGradePct": 5.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "동탄신리천로2길 고가교 접속부 급변(10.7%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3805.3,
+      "z": 2371.0,
+      "type": "viaduct_surface",
+      "maxGradePct": 10.6,
+      "corridor": "동탄신리천로2길",
+      "roadIdxs": [
+        3102,
+        3103
+      ],
+      "targetMaxGradePct": 5.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "동탄신리천로2길 고가교 접속부 급변(10.6%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3100.5,
+      "z": 5130.1,
+      "type": "tunnel_surface",
+      "maxGradePct": 10.49,
+      "corridor": "경기동로",
+      "roadIdxs": [
+        2599,
+        2601
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "경기동로 터널(필봉/동탄터널/지하차도) 접속부 급변(10.5%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3222.4,
+      "z": 2313.6,
+      "type": "viaduct_surface",
+      "maxGradePct": 10.27,
+      "corridor": "동탄순환대로",
+      "roadIdxs": [
+        2764,
+        2765
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "동탄순환대로 고가교 접속부 급변(10.3%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3097.2,
+      "z": 5138.7,
+      "type": "tunnel_surface",
+      "maxGradePct": 10.1,
+      "corridor": "경기동로",
+      "roadIdxs": [
+        2590,
+        2591
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "경기동로 터널(필봉/동탄터널/지하차도) 접속부 급변(10.1%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": -506.8,
+      "z": 2334.0,
+      "type": "tunnel_surface",
+      "maxGradePct": 8.67,
+      "corridor": "수도권제2순환고속도로",
+      "roadIdxs": [
+        9,
+        10
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "수도권제2순환고속도로 터널(필봉/동탄터널/지하차도) 접속부 급변(8.7%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": -772.5,
+      "z": 2219.9,
+      "type": "tunnel_surface",
+      "maxGradePct": 8.59,
+      "corridor": "수도권제2순환고속도로",
+      "roadIdxs": [
+        141,
+        142
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "수도권제2순환고속도로 터널(필봉/동탄터널/지하차도) 접속부 급변(8.6%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": -515.6,
+      "z": 2309.6,
+      "type": "tunnel_surface",
+      "maxGradePct": 8.51,
+      "corridor": "수도권제2순환고속도로",
+      "roadIdxs": [
+        140,
+        141
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "수도권제2순환고속도로 터널(필봉/동탄터널/지하차도) 접속부 급변(8.5%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3184.0,
+      "z": 5215.0,
+      "type": "viaduct_surface",
+      "maxGradePct": 8.04,
+      "corridor": "용구대로",
+      "roadIdxs": [
+        2615,
+        2616
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "용구대로 고가교 접속부 급변(8.0%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": -709.4,
+      "z": 2274.2,
+      "type": "tunnel_surface",
+      "maxGradePct": 7.63,
+      "corridor": "수도권제2순환고속도로",
+      "roadIdxs": [
+        8,
+        9
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "수도권제2순환고속도로 터널(필봉/동탄터널/지하차도) 접속부 급변(7.6%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3207.5,
+      "z": 2375.7,
+      "type": "tunnel_surface",
+      "maxGradePct": 7.52,
+      "corridor": "동탄순환대로",
+      "roadIdxs": [
+        2765,
+        2766
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "동탄순환대로 터널(필봉/동탄터널/지하차도) 접속부 급변(7.5%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3126.9,
+      "z": 2718.6,
+      "type": "tunnel_surface",
+      "maxGradePct": 7.52,
+      "corridor": "동탄순환대로",
+      "roadIdxs": [
+        2766,
+        2767
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "동탄순환대로 터널(필봉/동탄터널/지하차도) 접속부 급변(7.5%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3145.4,
+      "z": 2722.3,
+      "type": "tunnel_surface",
+      "maxGradePct": 7.42,
+      "corridor": "동탄순환대로",
+      "roadIdxs": [
+        2768,
+        2769
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "동탄순환대로 터널(필봉/동탄터널/지하차도) 접속부 급변(7.4%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3227.5,
+      "z": 2378.9,
+      "type": "tunnel_surface",
+      "maxGradePct": 7.42,
+      "corridor": "동탄순환대로",
+      "roadIdxs": [
+        2769,
+        2770
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "동탄순환대로 터널(필봉/동탄터널/지하차도) 접속부 급변(7.4%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3240.5,
+      "z": 5205.7,
+      "type": "tunnel_surface",
+      "maxGradePct": 6.8,
+      "corridor": "경기동로",
+      "roadIdxs": [
+        2598,
+        2599
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "경기동로 터널(필봉/동탄터널/지하차도) 접속부 급변(6.8%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3175.7,
+      "z": 5211.6,
+      "type": "viaduct_surface",
+      "maxGradePct": 6.61,
+      "corridor": "용구대로",
+      "roadIdxs": [
+        2608,
+        2610
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "용구대로 고가교 접속부 급변(6.6%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3389.0,
+      "z": 3717.3,
+      "type": "tunnel_surface",
+      "maxGradePct": 6.42,
+      "corridor": "용구대로",
+      "roadIdxs": [
+        2567,
+        2568
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "용구대로 터널(필봉/동탄터널/지하차도) 접속부 급변(6.4%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 1502.6,
+      "z": 4624.0,
+      "type": "tunnel_surface",
+      "maxGradePct": 6.41,
+      "corridor": "경기동로",
+      "roadIdxs": [
+        1768,
+        1769
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "경기동로 터널(필봉/동탄터널/지하차도) 접속부 급변(6.4%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3236.5,
+      "z": 5211.0,
+      "type": "tunnel_surface",
+      "maxGradePct": 6.32,
+      "corridor": "경기동로",
+      "roadIdxs": [
+        2591,
+        2592
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "경기동로 터널(필봉/동탄터널/지하차도) 접속부 급변(6.3%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3582.1,
+      "z": 2494.4,
+      "type": "viaduct_surface",
+      "maxGradePct": 5.85,
+      "corridor": "용구대로",
+      "roadIdxs": [
+        3124,
+        3125
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "용구대로 고가교 접속부 급변(5.8%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3571.8,
+      "z": 2492.9,
+      "type": "viaduct_surface",
+      "maxGradePct": 5.63,
+      "corridor": "용구대로",
+      "roadIdxs": [
+        3122,
+        3123
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "용구대로 고가교 접속부 급변(5.6%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 1160.2,
+      "z": 2460.1,
+      "type": "viaduct_surface",
+      "maxGradePct": 5.36,
+      "corridor": "unnamed",
+      "roadIdxs": [
+        1434,
+        1435
+      ],
+      "targetMaxGradePct": 5.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "unnamed 고가교 접속부 급변(5.4%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3475.7,
+      "z": 2928.4,
+      "type": "viaduct_surface",
+      "maxGradePct": 5.21,
+      "corridor": "용구대로",
+      "roadIdxs": [
+        3008,
+        3009
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "용구대로 고가교 접속부 급변(5.2%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3484.7,
+      "z": 2873.2,
+      "type": "viaduct_surface",
+      "maxGradePct": 5.21,
+      "corridor": "용구대로",
+      "roadIdxs": [
+        3009,
+        3010
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "용구대로 고가교 접속부 급변(5.2%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3481.9,
+      "z": 2929.0,
+      "type": "viaduct_surface",
+      "maxGradePct": 4.89,
+      "corridor": "unnamed",
+      "roadIdxs": [
+        3014,
+        3015
+      ],
+      "targetMaxGradePct": 5.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "unnamed 고가교 접속부 급변(4.9%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3490.2,
+      "z": 2874.2,
+      "type": "viaduct_surface",
+      "maxGradePct": 4.89,
+      "corridor": "unnamed",
+      "roadIdxs": [
+        3015,
+        3016
+      ],
+      "targetMaxGradePct": 5.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "unnamed 고가교 접속부 급변(4.9%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3400.0,
+      "z": 3716.7,
+      "type": "tunnel_surface",
+      "maxGradePct": 4.77,
+      "corridor": "용구대로",
+      "roadIdxs": [
+        2563,
+        2564
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "용구대로 터널(필봉/동탄터널/지하차도) 접속부 급변(4.8%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3415.2,
+      "z": 3550.0,
+      "type": "tunnel_surface",
+      "maxGradePct": 4.77,
+      "corridor": "용구대로",
+      "roadIdxs": [
+        2564,
+        2565
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "용구대로 터널(필봉/동탄터널/지하차도) 접속부 급변(4.8%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 1169.0,
+      "z": 2461.9,
+      "type": "viaduct_surface",
+      "maxGradePct": 4.73,
+      "corridor": "수도권제2순환고속도로",
+      "roadIdxs": [
+        1103,
+        1434,
+        2388
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "수도권제2순환고속도로 고가교 접속부 급변(4.7%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 1131.1,
+      "z": 2459.8,
+      "type": "viaduct_surface",
+      "maxGradePct": 4.73,
+      "corridor": "수도권제2순환고속도로",
+      "roadIdxs": [
+        1103,
+        1104
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "수도권제2순환고속도로 고가교 접속부 급변(4.7%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3476.7,
+      "z": 2871.8,
+      "type": "viaduct_surface",
+      "maxGradePct": 4.72,
+      "corridor": "용구대로",
+      "roadIdxs": [
+        3001,
+        3002
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "용구대로 고가교 접속부 급변(4.7%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3467.0,
+      "z": 2928.4,
+      "type": "viaduct_surface",
+      "maxGradePct": 4.72,
+      "corridor": "용구대로",
+      "roadIdxs": [
+        3002,
+        3003
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "용구대로 고가교 접속부 급변(4.7%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 1133.0,
+      "z": 2473.2,
+      "type": "viaduct_surface",
+      "maxGradePct": 4.49,
+      "corridor": "수도권제2순환고속도로",
+      "roadIdxs": [
+        1097,
+        1098
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "수도권제2순환고속도로 고가교 접속부 급변(4.5%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 1171.5,
+      "z": 2476.2,
+      "type": "viaduct_surface",
+      "maxGradePct": 4.49,
+      "corridor": "수도권제2순환고속도로",
+      "roadIdxs": [
+        1098,
+        1099
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "수도권제2순환고속도로 고가교 접속부 급변(4.5%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3466.5,
+      "z": 2869.8,
+      "type": "viaduct_surface",
+      "maxGradePct": 4.31,
+      "corridor": "unnamed",
+      "roadIdxs": [
+        3017,
+        3018
+      ],
+      "targetMaxGradePct": 5.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "unnamed 고가교 접속부 급변(4.3%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3454.1,
+      "z": 2929.0,
+      "type": "viaduct_surface",
+      "maxGradePct": 4.31,
+      "corridor": "unnamed",
+      "roadIdxs": [
+        3018,
+        3019
+      ],
+      "targetMaxGradePct": 5.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "unnamed 고가교 접속부 급변(4.3%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3183.6,
+      "z": 5131.7,
+      "type": "viaduct_surface",
+      "maxGradePct": 3.77,
+      "corridor": "용구대로",
+      "roadIdxs": [
+        2607,
+        2608
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "용구대로 고가교 접속부 급변(3.8%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 1140.0,
+      "z": 3047.4,
+      "type": "tunnel_surface",
+      "maxGradePct": 3.75,
+      "corridor": "동탄산단8길",
+      "roadIdxs": [
+        1084,
+        1085
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "동탄산단8길 터널(필봉/동탄터널/지하차도) 접속부 급변(3.8%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3459.4,
+      "z": 3148.0,
+      "type": "viaduct_surface",
+      "maxGradePct": 3.69,
+      "corridor": "unnamed",
+      "roadIdxs": [
+        2996,
+        2997
+      ],
+      "targetMaxGradePct": 5.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "unnamed 고가교 접속부 급변(3.7%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3404.1,
+      "z": 3549.7,
+      "type": "tunnel_surface",
+      "maxGradePct": 3.63,
+      "corridor": "용구대로",
+      "roadIdxs": [
+        2566,
+        2567
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "용구대로 터널(필봉/동탄터널/지하차도) 접속부 급변(3.6%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 1138.6,
+      "z": 3062.0,
+      "type": "tunnel_surface",
+      "maxGradePct": 3.58,
+      "corridor": "동탄산단8길",
+      "roadIdxs": [
+        1088,
+        1089
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "동탄산단8길 터널(필봉/동탄터널/지하차도) 접속부 급변(3.6%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3587.6,
+      "z": 3207.4,
+      "type": "viaduct_surface",
+      "maxGradePct": 3.01,
+      "corridor": "unnamed",
+      "roadIdxs": [
+        3012,
+        3042,
+        3043,
+        3044,
+        3076
+      ],
+      "targetMaxGradePct": 5.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "unnamed 고가교 접속부 급변(3.0%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3193.2,
+      "z": 5137.0,
+      "type": "viaduct_surface",
+      "maxGradePct": 2.89,
+      "corridor": "용구대로",
+      "roadIdxs": [
+        2616,
+        2617
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "용구대로 고가교 접속부 급변(2.9%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3283.7,
+      "z": 3243.1,
+      "type": "viaduct_surface",
+      "maxGradePct": 2.4,
+      "corridor": "동탄산척로",
+      "roadIdxs": [
+        2716,
+        2979,
+        2996
+      ],
+      "targetMaxGradePct": 5.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "동탄산척로 고가교 접속부 급변(2.4%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 1036.3,
+      "z": 2317.5,
+      "type": "viaduct_surface",
+      "maxGradePct": 1.76,
+      "corridor": "unnamed",
+      "roadIdxs": [
+        1091,
+        1092
+      ],
+      "targetMaxGradePct": 5.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "unnamed 고가교 접속부 급변(1.8%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 2089.1,
+      "z": 2327.4,
+      "type": "viaduct_surface",
+      "maxGradePct": 1.55,
+      "corridor": "수도권제2순환고속도로",
+      "roadIdxs": [
+        2383,
+        2384
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "수도권제2순환고속도로 고가교 접속부 급변(1.6%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 1049.3,
+      "z": 2454.7,
+      "type": "viaduct_surface",
+      "maxGradePct": 1.4,
+      "corridor": "수도권제2순환고속도로",
+      "roadIdxs": [
+        1104,
+        1105
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "수도권제2순환고속도로 고가교 접속부 급변(1.4%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 896.1,
+      "z": 2445.3,
+      "type": "viaduct_surface",
+      "maxGradePct": 1.4,
+      "corridor": "수도권제2순환고속도로",
+      "roadIdxs": [
+        1105,
+        1106
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "수도권제2순환고속도로 고가교 접속부 급변(1.4%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 893.9,
+      "z": 2456.6,
+      "type": "viaduct_surface",
+      "maxGradePct": 1.39,
+      "corridor": "수도권제2순환고속도로",
+      "roadIdxs": [
+        1095,
+        1096
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "수도권제2순환고속도로 고가교 접속부 급변(1.4%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 1050.1,
+      "z": 2466.9,
+      "type": "viaduct_surface",
+      "maxGradePct": 1.39,
+      "corridor": "수도권제2순환고속도로",
+      "roadIdxs": [
+        1096,
+        1097
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "수도권제2순환고속도로 고가교 접속부 급변(1.4%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 267.8,
+      "z": 2418.1,
+      "type": "viaduct_surface",
+      "maxGradePct": 0.73,
+      "corridor": "수도권제2순환고속도로",
+      "roadIdxs": [
+        17,
+        505,
+        1095
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "수도권제2순환고속도로 고가교 접속부 급변(0.7%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 242.8,
+      "z": 2416.5,
+      "type": "viaduct_surface",
+      "maxGradePct": 0.66,
+      "corridor": "수도권제2순환고속도로",
+      "roadIdxs": [
+        16,
+        17
+      ],
+      "targetMaxGradePct": 4.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "수도권제2순환고속도로 고가교 접속부 급변(0.7%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 903.8,
+      "z": 2286.6,
+      "type": "viaduct_surface",
+      "maxGradePct": 0.46,
+      "corridor": "unnamed",
+      "roadIdxs": [
+        1092,
+        1093
+      ],
+      "targetMaxGradePct": 5.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "unnamed 고가교 접속부 급변(0.5%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    },
+    {
+      "x": 3412.1,
+      "z": 3321.1,
+      "type": "viaduct_surface",
+      "maxGradePct": 0.34,
+      "corridor": "unnamed",
+      "roadIdxs": [
+        3012,
+        3013
+      ],
+      "targetMaxGradePct": 5.0,
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "unnamed 고가교 접속부 급변(0.3%) — 포물선 종단곡선(<=4.0%) 평탄화"
+    }
+  ],
+  "corridorGradeFixes": [
+    {
+      "corridor": "unnamed_residential",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 81,
+      "kinkCount": 197,
+      "maxGradePct": 49.59,
+      "maxDeltaGradePct": 49.56,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        37,
+        38,
+        42,
+        43,
+        47,
+        88,
+        123,
+        124,
+        126,
+        769,
+        963,
+        1064,
+        1071,
+        1456,
+        1458,
+        1467,
+        1701,
+        1740,
+        1794,
+        1822,
+        1823,
+        1829,
+        1830,
+        1836,
+        1838
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 49.6%, Δg 49.6% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "경기동로",
+      "classes": [
+        "primary",
+        "residential"
+      ],
+      "steepCount": 21,
+      "kinkCount": 26,
+      "maxGradePct": 44.13,
+      "maxDeltaGradePct": 23.09,
+      "targetMaxGradePct": 4.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        923,
+        1751,
+        1770,
+        1851,
+        1853,
+        1854,
+        1855,
+        1859,
+        1862,
+        1863,
+        1897,
+        2464,
+        2534,
+        2535,
+        2589,
+        2590,
+        2592,
+        2598,
+        2601,
+        2602,
+        3218
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 44.1%, Δg 23.1% → 목표 <=4.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "unnamed_primary",
+      "classes": [
+        "primary"
+      ],
+      "steepCount": 24,
+      "kinkCount": 21,
+      "maxGradePct": 20.63,
+      "maxDeltaGradePct": 29.7,
+      "targetMaxGradePct": 4.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        678,
+        723,
+        1734,
+        1748,
+        1749,
+        1756,
+        1767,
+        1797,
+        2449,
+        2549,
+        2551,
+        2557,
+        2581,
+        2583,
+        2584,
+        2586,
+        2597,
+        2603,
+        2604,
+        2612,
+        2623,
+        2624,
+        2629,
+        2630,
+        2637
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 20.6%, Δg 29.7% → 목표 <=4.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄순환대로",
+      "classes": [
+        "secondary"
+      ],
+      "steepCount": 31,
+      "kinkCount": 14,
+      "maxGradePct": 28.49,
+      "maxDeltaGradePct": 19.68,
+      "targetMaxGradePct": 4.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        939,
+        950,
+        951,
+        967,
+        970,
+        1784,
+        1785,
+        1800,
+        1873,
+        1916,
+        2412,
+        2414,
+        2416,
+        2417,
+        2420,
+        2423,
+        2479,
+        2480,
+        2495,
+        2516,
+        2519,
+        2520,
+        2664,
+        2672,
+        2673
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 28.5%, Δg 19.7% → 목표 <=4.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄신리천로",
+      "classes": [
+        "secondary"
+      ],
+      "steepCount": 17,
+      "kinkCount": 23,
+      "maxGradePct": 37.96,
+      "maxDeltaGradePct": 29.11,
+      "targetMaxGradePct": 4.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        3209,
+        3216,
+        3327,
+        3347,
+        3348,
+        3349,
+        3350,
+        3352,
+        3353,
+        3360,
+        3362,
+        3364,
+        3365,
+        3366,
+        3368,
+        3371,
+        3372
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 38.0%, Δg 29.1% → 목표 <=4.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "unnamed_tertiary",
+      "classes": [
+        "tertiary"
+      ],
+      "steepCount": 16,
+      "kinkCount": 15,
+      "maxGradePct": 32.38,
+      "maxDeltaGradePct": 28.39,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        57,
+        59,
+        60,
+        63,
+        64,
+        69,
+        73,
+        75,
+        125,
+        742,
+        1469,
+        1709,
+        1780,
+        1898,
+        1900,
+        1901,
+        2702,
+        2704,
+        2705
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 32.4%, Δg 28.4% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄순환대로10길",
+      "classes": [
+        "tertiary"
+      ],
+      "steepCount": 4,
+      "kinkCount": 25,
+      "maxGradePct": 37.2,
+      "maxDeltaGradePct": 45.4,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        2427,
+        2544,
+        2578,
+        2650
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 37.2%, Δg 45.4% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄대로",
+      "classes": [
+        "secondary"
+      ],
+      "steepCount": 22,
+      "kinkCount": 7,
+      "maxGradePct": 48.64,
+      "maxDeltaGradePct": 8.41,
+      "targetMaxGradePct": 4.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        1745,
+        1746,
+        1747,
+        1750,
+        1761,
+        1764,
+        1765,
+        1771,
+        1773,
+        1774,
+        1775,
+        1908,
+        1911,
+        1926,
+        1927,
+        1928,
+        1929,
+        1930,
+        1939,
+        1940,
+        1941,
+        1945,
+        1946
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 48.6%, Δg 8.4% → 목표 <=4.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동부대로",
+      "classes": [
+        "primary",
+        "trunk"
+      ],
+      "steepCount": 21,
+      "kinkCount": 7,
+      "maxGradePct": 38.04,
+      "maxDeltaGradePct": 9.49,
+      "targetMaxGradePct": 4.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        67,
+        68,
+        670,
+        692,
+        694,
+        695,
+        697,
+        698,
+        699,
+        702,
+        714,
+        715,
+        719,
+        720,
+        721,
+        726,
+        729,
+        732,
+        734,
+        739,
+        740
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 38.0%, Δg 9.5% → 목표 <=4.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "unnamed_trunk",
+      "classes": [
+        "trunk"
+      ],
+      "steepCount": 13,
+      "kinkCount": 15,
+      "maxGradePct": 25.87,
+      "maxDeltaGradePct": 36.34,
+      "targetMaxGradePct": 4.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        691,
+        2582,
+        2585,
+        2618,
+        2619,
+        2620,
+        2626,
+        2627,
+        2979,
+        2982,
+        2983,
+        2999,
+        3000,
+        3043,
+        3044
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 25.9%, Δg 36.3% → 목표 <=4.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "용구대로",
+      "classes": [
+        "trunk"
+      ],
+      "steepCount": 14,
+      "kinkCount": 10,
+      "maxGradePct": 28.98,
+      "maxDeltaGradePct": 16.13,
+      "targetMaxGradePct": 4.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        2532,
+        2533,
+        2559,
+        2562,
+        2563,
+        2568,
+        2569,
+        2572,
+        2607,
+        2610,
+        2611,
+        2614,
+        2615,
+        2617,
+        3123,
+        3124
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 29.0%, Δg 16.1% → 목표 <=4.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄세교로",
+      "classes": [
+        "secondary"
+      ],
+      "steepCount": 8,
+      "kinkCount": 12,
+      "maxGradePct": 22.04,
+      "maxDeltaGradePct": 11.37,
+      "targetMaxGradePct": 4.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        26,
+        31,
+        76,
+        78,
+        79,
+        83,
+        84,
+        85
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 22.0%, Δg 11.4% → 목표 <=4.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄대로4길",
+      "classes": [
+        "residential",
+        "tertiary"
+      ],
+      "steepCount": 4,
+      "kinkCount": 15,
+      "maxGradePct": 20.49,
+      "maxDeltaGradePct": 23.6,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        1837,
+        1876,
+        2514,
+        2654,
+        2656
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 20.5%, Δg 23.6% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "전나무골길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 5,
+      "kinkCount": 11,
+      "maxGradePct": 27.38,
+      "maxDeltaGradePct": 13.58,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        2539,
+        2542,
+        2550,
+        2553,
+        2554,
+        2556,
+        3243
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 27.4%, Δg 13.6% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "여울·오산동 이택지길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 15,
+      "kinkCount": 0,
+      "maxGradePct": 23.86,
+      "maxDeltaGradePct": 0.0,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        3611,
+        3688,
+        3692,
+        3697,
+        3707,
+        3721,
+        3723,
+        3726,
+        3727,
+        3728,
+        3729,
+        3731,
+        3733,
+        3745,
+        3748
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 23.9%, Δg 0.0% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "경부고속도로",
+      "classes": [
+        "motorway"
+      ],
+      "steepCount": 11,
+      "kinkCount": 2,
+      "maxGradePct": 14.68,
+      "maxDeltaGradePct": 9.4,
+      "targetMaxGradePct": 4.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        840,
+        841,
+        842,
+        843,
+        846,
+        848,
+        849,
+        857,
+        858,
+        862,
+        864
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 14.7%, Δg 9.4% → 목표 <=4.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "송·산척동 이택지길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 13,
+      "kinkCount": 0,
+      "maxGradePct": 16.1,
+      "maxDeltaGradePct": 0.0,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        3756,
+        3761,
+        3767,
+        3769,
+        3770,
+        3771,
+        3773,
+        3776,
+        3777,
+        3783,
+        3788,
+        3811,
+        3812
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 16.1%, Δg 0.0% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄신리천로8길",
+      "classes": [
+        "tertiary"
+      ],
+      "steepCount": 2,
+      "kinkCount": 10,
+      "maxGradePct": 24.3,
+      "maxDeltaGradePct": 20.42,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        3338,
+        3359
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 24.3%, Δg 20.4% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄기흥로",
+      "classes": [
+        "primary"
+      ],
+      "steepCount": 10,
+      "kinkCount": 2,
+      "maxGradePct": 41.71,
+      "maxDeltaGradePct": 4.31,
+      "targetMaxGradePct": 4.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        458,
+        746,
+        749,
+        751,
+        753,
+        755,
+        775,
+        779,
+        780,
+        822,
+        823
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 41.7%, Δg 4.3% → 목표 <=4.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄신리천로4길",
+      "classes": [
+        "tertiary"
+      ],
+      "steepCount": 5,
+      "kinkCount": 4,
+      "maxGradePct": 48.11,
+      "maxDeltaGradePct": 46.9,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        3258,
+        3259,
+        3260,
+        3261,
+        3332
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 48.1%, Δg 46.9% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "수도권제2순환고속도로",
+      "classes": [
+        "motorway"
+      ],
+      "steepCount": 6,
+      "kinkCount": 3,
+      "maxGradePct": 12.12,
+      "maxDeltaGradePct": 12.44,
+      "targetMaxGradePct": 4.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        8,
+        14,
+        137,
+        1099,
+        2358,
+        2360,
+        2387
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 12.1%, Δg 12.4% → 목표 <=4.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "unnamed_secondary",
+      "classes": [
+        "secondary"
+      ],
+      "steepCount": 4,
+      "kinkCount": 4,
+      "maxGradePct": 15.95,
+      "maxDeltaGradePct": 15.69,
+      "targetMaxGradePct": 4.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        1914,
+        1919,
+        1936,
+        2663
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 15.9%, Δg 15.7% → 목표 <=4.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "금곡로",
+      "classes": [
+        "tertiary"
+      ],
+      "steepCount": 2,
+      "kinkCount": 6,
+      "maxGradePct": 15.11,
+      "maxDeltaGradePct": 12.42,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        48,
+        49,
+        89
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 15.1%, Δg 12.4% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄대로6길",
+      "classes": [
+        "tertiary"
+      ],
+      "steepCount": 3,
+      "kinkCount": 5,
+      "maxGradePct": 26.69,
+      "maxDeltaGradePct": 7.81,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        2192,
+        2193,
+        2194
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 26.7%, Δg 7.8% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "장지동 이택지길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 8,
+      "kinkCount": 0,
+      "maxGradePct": 21.58,
+      "maxDeltaGradePct": 0.0,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        3815,
+        3836,
+        3844,
+        3846,
+        3847,
+        3868,
+        3871,
+        3879
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 21.6%, Δg 0.0% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄신리천로1길",
+      "classes": [
+        "tertiary"
+      ],
+      "steepCount": 3,
+      "kinkCount": 5,
+      "maxGradePct": 35.8,
+      "maxDeltaGradePct": 16.67,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        2678,
+        2680,
+        2681,
+        2682
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 35.8%, Δg 16.7% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄신리천로2길",
+      "classes": [
+        "tertiary"
+      ],
+      "steepCount": 2,
+      "kinkCount": 6,
+      "maxGradePct": 12.3,
+      "maxDeltaGradePct": 8.01,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        3098,
+        3104
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 12.3%, Δg 8.0% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄대로12길",
+      "classes": [
+        "tertiary"
+      ],
+      "steepCount": 1,
+      "kinkCount": 6,
+      "maxGradePct": 11.34,
+      "maxDeltaGradePct": 15.22,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        2141
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 11.3%, Δg 15.2% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄순환대로1길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 5,
+      "kinkCount": 2,
+      "maxGradePct": 25.47,
+      "maxDeltaGradePct": 8.43,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        1031,
+        1068,
+        1069,
+        1070,
+        1448
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 25.5%, Δg 8.4% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄산척로2길",
+      "classes": [
+        "tertiary"
+      ],
+      "steepCount": 4,
+      "kinkCount": 3,
+      "maxGradePct": 45.37,
+      "maxDeltaGradePct": 5.93,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        2179,
+        2208,
+        2210,
+        2211,
+        2212
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 45.4%, Δg 5.9% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄순환대로8길",
+      "classes": [
+        "tertiary"
+      ],
+      "steepCount": 3,
+      "kinkCount": 4,
+      "maxGradePct": 10.9,
+      "maxDeltaGradePct": 17.77,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        1840,
+        1843,
+        1872
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 10.9%, Δg 17.8% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄순환대로12길",
+      "classes": [
+        "tertiary"
+      ],
+      "steepCount": 2,
+      "kinkCount": 5,
+      "maxGradePct": 12.47,
+      "maxDeltaGradePct": 12.41,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        2543,
+        3230
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 12.5%, Δg 12.4% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄순환대로5길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 2,
+      "kinkCount": 4,
+      "maxGradePct": 41.27,
+      "maxDeltaGradePct": 46.72,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        940,
+        1804
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 41.3%, Δg 46.7% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄장지천3길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 2,
+      "kinkCount": 4,
+      "maxGradePct": 19.23,
+      "maxDeltaGradePct": 30.46,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        1801,
+        1813
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 19.2%, Δg 30.5% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "금곡로193번길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 1,
+      "kinkCount": 5,
+      "maxGradePct": 7.17,
+      "maxDeltaGradePct": 4.73,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        46
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 7.2%, Δg 4.7% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄산척로",
+      "classes": [
+        "secondary"
+      ],
+      "steepCount": 3,
+      "kinkCount": 2,
+      "maxGradePct": 22.93,
+      "maxDeltaGradePct": 13.45,
+      "targetMaxGradePct": 4.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        2136,
+        2666,
+        2667
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 22.9%, Δg 13.4% → 목표 <=4.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄서연6길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 1,
+      "kinkCount": 4,
+      "maxGradePct": 12.02,
+      "maxDeltaGradePct": 11.11,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        2434,
+        2435
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 12.0%, Δg 11.1% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄순환대로4길",
+      "classes": [
+        "tertiary"
+      ],
+      "steepCount": 3,
+      "kinkCount": 2,
+      "maxGradePct": 28.23,
+      "maxDeltaGradePct": 9.13,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        964,
+        978,
+        980,
+        982
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 28.2%, Δg 9.1% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄신리천로6길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 2,
+      "kinkCount": 3,
+      "maxGradePct": 26.64,
+      "maxDeltaGradePct": 12.21,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        3373,
+        3445
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 26.6%, Δg 12.2% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄대로4가길",
+      "classes": [
+        "tertiary"
+      ],
+      "steepCount": 1,
+      "kinkCount": 4,
+      "maxGradePct": 9.29,
+      "maxDeltaGradePct": 11.71,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        2526
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 9.3%, Δg 11.7% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "산척교",
+      "classes": [
+        "secondary"
+      ],
+      "steepCount": 4,
+      "kinkCount": 0,
+      "maxGradePct": 21.53,
+      "maxDeltaGradePct": 0.0,
+      "targetMaxGradePct": 4.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        1948,
+        1950,
+        1951,
+        1952
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 21.5%, Δg 0.0% → 목표 <=4.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄대로9길",
+      "classes": [
+        "tertiary"
+      ],
+      "steepCount": 2,
+      "kinkCount": 2,
+      "maxGradePct": 12.06,
+      "maxDeltaGradePct": 10.83,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        1452,
+        1703
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 12.1%, Δg 10.8% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄순환대로 14길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 1,
+      "kinkCount": 3,
+      "maxGradePct": 9.34,
+      "maxDeltaGradePct": 4.35,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        2670,
+        2972,
+        2981
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 9.3%, Δg 4.3% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄대로10길",
+      "classes": [
+        "tertiary"
+      ],
+      "steepCount": 2,
+      "kinkCount": 2,
+      "maxGradePct": 11.12,
+      "maxDeltaGradePct": 7.29,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        1933,
+        2100
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 11.1%, Δg 7.3% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄대로4나길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 2,
+      "kinkCount": 1,
+      "maxGradePct": 12.58,
+      "maxDeltaGradePct": 3.62,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        2472,
+        2473,
+        2478
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 12.6%, Δg 3.6% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄장지천1길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 3,
+      "kinkCount": 0,
+      "maxGradePct": 19.83,
+      "maxDeltaGradePct": 0.0,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        1810,
+        1811,
+        1812
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 19.8%, Δg 0.0% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄서연5길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 1,
+      "kinkCount": 2,
+      "maxGradePct": 7.73,
+      "maxDeltaGradePct": 7.0,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        2437
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 7.7%, Δg 7.0% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄대로2길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 0,
+      "kinkCount": 3,
+      "maxGradePct": 0.0,
+      "maxDeltaGradePct": 7.92,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        1883,
+        2510
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 0.0%, Δg 7.9% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄순환대로9길",
+      "classes": [
+        "tertiary"
+      ],
+      "steepCount": 1,
+      "kinkCount": 2,
+      "maxGradePct": 8.57,
+      "maxDeltaGradePct": 6.78,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        2517
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 8.6%, Δg 6.8% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄대로3길",
+      "classes": [
+        "tertiary"
+      ],
+      "steepCount": 1,
+      "kinkCount": 1,
+      "maxGradePct": 10.37,
+      "maxDeltaGradePct": 4.54,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        1779,
+        1781
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 10.4%, Δg 4.5% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄순환대로3길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 2,
+      "kinkCount": 0,
+      "maxGradePct": 9.9,
+      "maxDeltaGradePct": 0.0,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        947,
+        948
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 9.9%, Δg 0.0% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄산단8길",
+      "classes": [
+        "secondary"
+      ],
+      "steepCount": 2,
+      "kinkCount": 0,
+      "maxGradePct": 8.95,
+      "maxDeltaGradePct": 0.0,
+      "targetMaxGradePct": 4.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        820,
+        821
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 8.9%, Δg 0.0% → 목표 <=4.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "unnamed_motorway",
+      "classes": [
+        "motorway"
+      ],
+      "steepCount": 2,
+      "kinkCount": 0,
+      "maxGradePct": 5.63,
+      "maxDeltaGradePct": 0.0,
+      "targetMaxGradePct": 4.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        1435,
+        1454
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 5.6%, Δg 0.0% → 목표 <=4.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "전나무골길2번길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 1,
+      "kinkCount": 1,
+      "maxGradePct": 8.02,
+      "maxDeltaGradePct": 6.84,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        3222
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 8.0%, Δg 6.8% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄신동2길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 1,
+      "kinkCount": 1,
+      "maxGradePct": 7.16,
+      "maxDeltaGradePct": 5.62,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        3337
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 7.2%, Δg 5.6% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄순환대로11길",
+      "classes": [
+        "tertiary"
+      ],
+      "steepCount": 1,
+      "kinkCount": 0,
+      "maxGradePct": 11.93,
+      "maxDeltaGradePct": 0.0,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        2422
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 11.9%, Δg 0.0% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄서연2길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 0,
+      "kinkCount": 1,
+      "maxGradePct": 0.0,
+      "maxDeltaGradePct": 5.45,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        2515
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 0.0%, Δg 5.5% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "장지로",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 1,
+      "kinkCount": 0,
+      "maxGradePct": 22.82,
+      "maxDeltaGradePct": 0.0,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        2636
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 22.8%, Δg 0.0% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄서연4길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 0,
+      "kinkCount": 1,
+      "maxGradePct": 0.0,
+      "maxDeltaGradePct": 4.64,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        2490
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 0.0%, Δg 4.6% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄산척로2나길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 1,
+      "kinkCount": 0,
+      "maxGradePct": 8.55,
+      "maxDeltaGradePct": 0.0,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        2135
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 8.6%, Δg 0.0% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄산단6길",
+      "classes": [
+        "tertiary"
+      ],
+      "steepCount": 0,
+      "kinkCount": 1,
+      "maxGradePct": 0.0,
+      "maxDeltaGradePct": 4.18,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        673
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 0.0%, Δg 4.2% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄순환대로17길",
+      "classes": [
+        "tertiary"
+      ],
+      "steepCount": 0,
+      "kinkCount": 1,
+      "maxGradePct": 0.0,
+      "maxDeltaGradePct": 6.09,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        2403
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 0.0%, Δg 6.1% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄서연1길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 0,
+      "kinkCount": 1,
+      "maxGradePct": 0.0,
+      "maxDeltaGradePct": 5.71,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        2513
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 0.0%, Δg 5.7% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄대로4다길",
+      "classes": [
+        "tertiary"
+      ],
+      "steepCount": 1,
+      "kinkCount": 0,
+      "maxGradePct": 7.52,
+      "maxDeltaGradePct": 0.0,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        1834
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 7.5%, Δg 0.0% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "Geumo Bridge",
+      "classes": [
+        "tertiary"
+      ],
+      "steepCount": 1,
+      "kinkCount": 0,
+      "maxGradePct": 31.71,
+      "maxDeltaGradePct": 0.0,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        40
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 31.7%, Δg 0.0% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "신·목동 이택지길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 1,
+      "kinkCount": 0,
+      "maxGradePct": 11.48,
+      "maxDeltaGradePct": 0.0,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        3905
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 11.5%, Δg 0.0% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄신리천로5길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 1,
+      "kinkCount": 0,
+      "maxGradePct": 14.08,
+      "maxDeltaGradePct": 0.0,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        3342
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 14.1%, Δg 0.0% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄순환대로16길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 1,
+      "kinkCount": 0,
+      "maxGradePct": 13.2,
+      "maxDeltaGradePct": 0.0,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        2696
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 13.2%, Δg 0.0% → 목표 <=6.0% / Δg<=2.0%)"
+    },
+    {
+      "corridor": "동탄대로4마길",
+      "classes": [
+        "residential"
+      ],
+      "steepCount": 1,
+      "kinkCount": 0,
+      "maxGradePct": 7.62,
+      "maxDeltaGradePct": 0.0,
+      "targetMaxGradePct": 6.0,
+      "targetMaxDeltaGradePct": 2.0,
+      "sampleRoadIdxs": [
+        2432
+      ],
+      "action": "FLATTEN_CORRIDOR",
+      "reason": "신도시 토목 종단선형 평탄화 대상 (최대 경사 7.6%, Δg 0.0% → 목표 <=6.0% / Δg<=2.0%)"
+    }
+  ]
+}

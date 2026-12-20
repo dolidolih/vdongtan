@@ -1729,6 +1729,372 @@ def deepen_water_beds_barycentric(
     return len(water_samples), rem_pokes, max_ex, water_ceil_grid
 
 
+def smooth_civil_road_grades(
+    dem: dict,
+    roads_out: list[dict],
+    bridges_out: list[dict],
+    water_items: list[dict],
+    water_union,
+    bld_polys_all: list[Polygon] | None = None,
+    tunnels_out: list[dict] | None = None,
+) -> dict:
+    """
+    Round 17 Global Civil-Engineered Straight-Grade Longitudinal Solver (종단선형 평탄화):
+    - Merges contiguous non-tunnel, layer==0 vehicle corridors INCLUDING over-water layer==0
+      bridge spans so every stream crossing is solved dead-straight rim-to-rim across the valley
+      using dem["_pre_array"] (post-construction plateau BEFORE Step 7 canyon carving!).
+    - Applies wide Gaussian smoothing + iterative strict grade & vertical-curvature (Δgrade)
+      clamping (target arterial <= 3.2%, tertiary <= 4.2%, local <= 5.0%; Δg <= 1.4%–2.0%/12m).
+    - Blends smoothed corridors onto dem["_array"] while strictly locking carved riverbeds
+      (dist <= 2.2m) and gently preserving cut-and-cover tunnel portal troughs (<= 18m),
+      then re-stamps flush bridge startY/endY/deckY from the smoothed approach surface!
+    """
+    arr: np.ndarray = dem["_array"]
+    ref_arr: np.ndarray = dem["_pre_array"]
+    rows, cols = arr.shape
+    dx = (dem["maxX"] - dem["minX"]) / (cols - 1)
+    dz = (dem["maxZ"] - dem["minZ"]) / (rows - 1)
+    xs: np.ndarray = dem["_xs"]
+    zs: np.ndarray = dem["_zs"]
+
+    # Strict riverbed lock: never raise vertices inside or immediately touching carved waterways
+    water_lock = np.zeros((rows, cols), dtype=bool)
+    for item in water_items:
+        poly: Polygon = item["poly"]
+        minx, minz, maxx, maxz = poly.bounds
+        c0 = max(0, int(math.floor((minx - 2.2 - dem["minX"]) / dx)))
+        c1 = min(cols, int(math.ceil((maxx + 2.2 - dem["minX"]) / dx)) + 1)
+        r0 = max(0, int(math.floor((minz - 2.2 - dem["minZ"]) / dz)))
+        r1 = min(rows, int(math.ceil((maxz + 2.2 - dem["minZ"]) / dz)) + 1)
+        if c1 > c0 and r1 > r0:
+            xx_s, zz_s = np.meshgrid(xs[c0:c1], zs[r0:r1])
+            d = shapely.distance(shapely.points(xx_s, zz_s), poly)
+            water_lock[r0:r1, c0:c1] |= (d <= 2.2)
+
+    # Soft building interior mask (buildings re-sample baseY right after road smoothing!)
+    bld_soft = np.zeros((rows, cols), dtype=bool)
+    if bld_polys_all:
+        for bp in bld_polys_all:
+            minx, minz, maxx, maxz = bp.bounds
+            c0 = max(0, int(math.floor((minx - dem["minX"]) / dx)))
+            c1 = min(cols, int(math.ceil((maxx - dem["minX"]) / dx)) + 1)
+            r0 = max(0, int(math.floor((minz - dem["minZ"]) / dz)))
+            r1 = min(rows, int(math.ceil((maxz - dem["minZ"]) / dz)) + 1)
+            if c1 > c0 and r1 > r0:
+                xx_s, zz_s = np.meshgrid(xs[c0:c1], zs[r0:r1])
+                bld_soft[r0:r1, c0:c1] |= shapely.contains(bp, shapely.points(xx_s, zz_s))
+
+    # Protect immediate recessed tunnel portal mouths (<=18m) so cut-and-cover portals stay open
+    portal_lock = np.zeros((rows, cols), dtype=bool)
+    if tunnels_out:
+        for tun in tunnels_out:
+            if tun.get("tunnelType") == "soundproof_arch":
+                continue
+            if tun.get("cls") not in ("motorway", "trunk", "primary", "secondary"):
+                continue
+            for pk in ("startPortal", "endPortal"):
+                pt_p = tun[pk]
+                px, pz = float(pt_p["x"]), float(pt_p["z"])
+                rad_p = 18.0
+                c0 = max(0, int(math.floor((px - rad_p - dem["minX"]) / dx)))
+                c1 = min(cols, int(math.ceil((px + rad_p - dem["minX"]) / dx)) + 1)
+                r0 = max(0, int(math.floor((pz - rad_p - dem["minZ"]) / dz)))
+                r1 = min(rows, int(math.ceil((pz + rad_p - dem["minZ"]) / dz)) + 1)
+                if c1 > c0 and r1 > r0:
+                    xx_s, zz_s = np.meshgrid(xs[c0:c1], zs[r0:r1])
+                    portal_lock[r0:r1, c0:c1] |= ((xx_s - px) ** 2 + (zz_s - pz) ** 2 <= rad_p * rad_p)
+
+    # Merge contiguous non-tunnel, layer==0 vehicle corridors INCLUDING over-water layer==0 bridges
+    # so every stream crossing is linearized rim-to-rim on pre-carving ground elevations!
+    grouped: dict[tuple[str, str, bool], list[tuple[LineString, float]]] = {}
+    loose_corridors: list[tuple[LineString, float, str, bool]] = []
+    for r in roads_out:
+        if r.get("isTunnel") or (r.get("layer") or 0) != 0 or r["cls"] == "footway":
+            continue
+        if len(r["pts"]) < 2:
+            continue
+        ln_r = LineString(r["pts"])
+        if ln_r.length < 4.0:
+            continue
+        is_art = r["cls"] in ("motorway", "trunk", "primary", "secondary", "tertiary")
+        nm = (r.get("name") or "").strip()
+        if nm:
+            grouped.setdefault((nm, r["cls"], bool(r.get("isOneWay"))), []).append((ln_r, float(r["width"])))
+        else:
+            grouped.setdefault(("__unnamed__", r["cls"], bool(r.get("isOneWay"))), []).append((ln_r, float(r["width"])))
+
+    merged_corridors: list[tuple[LineString, float, str, bool]] = []
+    for (nm, rcls, _), items_g in grouped.items():
+        w_max = float(np.median([w for _, w in items_g])) if nm == "__unnamed__" else max(w for _, w in items_g)
+        is_art = rcls in ("motorway", "trunk", "primary", "secondary", "tertiary")
+        mg = linemerge([ln for ln, _ in items_g])
+        m_lns = [mg] if isinstance(mg, LineString) else [g for g in getattr(mg, "geoms", []) if isinstance(g, LineString)]
+        for mln in m_lns:
+            if mln.length >= 10.0:
+                merged_corridors.append((mln, w_max, rcls, is_art))
+            else:
+                loose_corridors.append((mln, w_max, rcls, is_art))
+    merged_corridors.extend(loose_corridors)
+
+    r_w_sum = np.zeros((rows, cols), dtype=np.float64)
+    r_hz_sum = np.zeros((rows, cols), dtype=np.float64)
+    r_alpha = np.zeros((rows, cols), dtype=np.float32)
+
+    # Also build an unlocked smoothed elevation field (for flush rim-to-rim bridge deckY/startY/endY!)
+    sm_w_sum = np.zeros((rows, cols), dtype=np.float64)
+    sm_hz_sum = np.zeros((rows, cols), dtype=np.float64)
+
+    water_env_prep = prep(water_union.buffer(6.0)) if (water_union is not None and not water_union.is_empty) else None
+    step_m = 12.0
+    corridors_smoothed = 0
+    stream_crossings_linearized = 0
+
+    for ln, r_w, r_cls, is_arterial in merged_corridors:
+        n_samp = max(3, int(math.ceil(ln.length / step_m)) + 1)
+        ds_actual = ln.length / (n_samp - 1)
+        pts = [ln.interpolate(k / (n_samp - 1), normalized=True) for k in range(n_samp)]
+        pxs = np.array([p.x for p in pts], dtype=np.float64)
+        pzs = np.array([p.y for p in pts], dtype=np.float64)
+
+        # Sample post-construction graded plateau BEFORE Step 7 canyon carving -> 0 valley dip pollution!
+        hs = np.array([sample_dem_arr(dem, ref_arr, p.x, p.y) for p in pts], dtype=np.float64)
+        orig_hs = hs.copy()
+
+        # Linearize dead-straight rim-to-rim across any stream crossing span (±36m..±72m outside water!)
+        if water_env_prep is not None and water_env_prep.intersects(ln):
+            in_w = np.array([water_env_prep.contains(p) for p in pts], dtype=bool)
+            if np.any(in_w):
+                idx_w = np.nonzero(in_w)[0]
+                # Group contiguous water-crossing spans
+                s0 = idx_w[0]
+                prev = s0
+                spans = []
+                for ix in idx_w[1:]:
+                    if ix - prev > 3:
+                        spans.append((s0, prev))
+                        s0 = ix
+                    prev = ix
+                spans.append((s0, prev))
+                pad_k = max(2, int(round(48.0 / max(4.0, ds_actual))))
+                for a, b in spans:
+                    la = max(0, a - pad_k)
+                    rb = min(n_samp - 1, b + pad_k)
+                    if rb > la:
+                        hs[la : rb + 1] = np.linspace(hs[la], hs[rb], rb - la + 1)
+                        stream_crossings_linearized += 1
+
+        if len(hs) >= 4:
+            sigma_m = 125.0 if r_cls in ("motorway", "trunk", "primary", "secondary") else (80.0 if r_cls == "tertiary" else 50.0)
+            sigma_idx = max(1.0, sigma_m / max(4.0, ds_actual))
+            rad = min(len(hs) - 1, int(math.ceil(sigma_idx * 2.5)))
+            if rad >= 1:
+                kx = np.arange(-rad, rad + 1, dtype=np.float64)
+                kern = np.exp(-0.5 * (kx / sigma_idx) ** 2)
+                kern /= kern.sum()
+                hs = np.convolve(np.pad(hs, rad, mode="edge"), kern, mode="valid")
+
+            # Strict longitudinal grade limiter (arterial <= 3.2%, tertiary <= 4.2%, residential <= 5.0%)
+            max_grade = 0.032 if r_cls in ("motorway", "trunk", "primary", "secondary") else (0.042 if r_cls == "tertiary" else 0.050)
+            max_dh = max_grade * ds_actual
+            # Strict vertical curvature limiter (|Δgrade| per step <= 1.4%–2.0%)
+            max_dg = 0.014 if r_cls in ("motorway", "trunk", "primary", "secondary") else (0.018 if r_cls == "tertiary" else 0.020)
+            max_d2h = max_dg * ds_actual
+            for _it in range(28):
+                for k in range(1, len(hs)):
+                    diff = hs[k] - hs[k - 1]
+                    if abs(diff) > max_dh:
+                        adj = 0.5 * (abs(diff) - max_dh) * (1.0 if diff > 0 else -1.0)
+                        hs[k - 1] += adj
+                        hs[k] -= adj
+                for k in range(len(hs) - 2, -1, -1):
+                    diff = hs[k] - hs[k + 1]
+                    if abs(diff) > max_dh:
+                        adj = 0.5 * (abs(diff) - max_dh) * (1.0 if diff > 0 else -1.0)
+                        hs[k + 1] += adj
+                        hs[k] -= adj
+                if _it % 4 == 3 and len(hs) >= 3:
+                    for k in range(1, len(hs) - 1):
+                        avg = 0.5 * (hs[k - 1] + hs[k + 1])
+                        d2 = hs[k] - avg
+                        lim = 0.5 * max_d2h
+                        if abs(d2) > lim:
+                            hs[k] = avg + (lim if d2 > 0 else -lim)
+            # Soft cap against extreme multi-tens-of-meters shifts on isolated mountain passes
+            hs = np.clip(hs, orig_hs - 18.0, orig_hs + 18.0)
+
+        corridors_smoothed += 1
+        flat_hw = max(r_w * 0.5 + 8.0, 0.72 * max(dx, dz))
+        fade_hw = flat_hw + 14.0
+        minx, minz, maxx, maxz = ln.bounds
+        c0 = max(0, int(math.floor((minx - fade_hw - dem["minX"]) / dx)))
+        c1 = min(cols, int(math.ceil((maxx + fade_hw - dem["minX"]) / dx)) + 1)
+        r0 = max(0, int(math.floor((minz - fade_hw - dem["minZ"]) / dz)))
+        r1 = min(rows, int(math.ceil((maxz + fade_hw - dem["minZ"]) / dz)) + 1)
+        if c1 <= c0 or r1 <= r0:
+            continue
+
+        xx_s, zz_s = np.meshgrid(xs[c0:c1], zs[r0:r1])
+        dx_m = xx_s[:, :, None] - pxs[None, None, :]
+        dz_m = zz_s[:, :, None] - pzs[None, None, :]
+        d2 = dx_m * dx_m + dz_m * dz_m
+        nearest_k = np.argmin(d2, axis=2)
+        d_min = np.sqrt(np.take_along_axis(d2, nearest_k[:, :, None], axis=2)[:, :, 0]).astype(np.float32)
+        nearest_h = hs[nearest_k]
+
+        s = np.zeros_like(d_min, dtype=np.float32)
+        in_r = d_min <= flat_hw
+        in_f = (d_min > flat_hw) & (d_min < fade_hw)
+        s[in_r] = 1.0
+        if np.any(in_f):
+            t = (d_min[in_f] - flat_hw) / (fade_hw - flat_hw)
+            s[in_f] = 1.0 - (3.0 * t * t - 2.0 * t * t * t)
+
+        prio = 3.5 if r_cls in ("motorway", "trunk", "primary", "secondary") else (2.0 if r_cls == "tertiary" else 1.0)
+        w_un = (s * prio).astype(np.float64)
+        act_un = s > 0.01
+        if np.any(act_un):
+            sm_w_sum[r0:r1, c0:c1][act_un] += w_un[act_un]
+            sm_hz_sum[r0:r1, c0:c1][act_un] += (w_un * nearest_h)[act_un]
+
+        # Strictly lock riverbeds and preserve building interiors; skip portal lock on steep mountain mouths
+        s_dem = s.copy()
+        s_dem[water_lock[r0:r1, c0:c1]] = 0.0
+        s_dem[portal_lock[r0:r1, c0:c1]] *= 0.25
+        s_dem[bld_soft[r0:r1, c0:c1]] *= 0.15
+        active = s_dem > 0.01
+        if not np.any(active):
+            continue
+        w = (s_dem * prio).astype(np.float64)
+        r_w_sum[r0:r1, c0:c1][active] += w[active]
+        r_hz_sum[r0:r1, c0:c1][active] += (w * nearest_h)[active]
+        r_alpha[r0:r1, c0:c1] = np.maximum(r_alpha[r0:r1, c0:c1], s_dem)
+
+    has_rg = r_w_sum > 1e-6
+    t_rd = np.zeros_like(arr)
+    t_rd[has_rg] = (r_hz_sum[has_rg] / r_w_sum[has_rg]).astype(np.float32)
+    arr[has_rg] = arr[has_rg] * (1.0 - r_alpha[has_rg]) + t_rd[has_rg] * r_alpha[has_rg]
+
+    # Joint 2D slope-clamped Laplacian relaxation across all surface road vertices:
+    # eliminates intersection step jumps, vertical kinks & hillside undulations simultaneously
+    # while keeping carved riverbeds (water_lock) strictly locked!
+    road_relax_mask = has_rg & (~water_lock)
+    art_cell_mask = np.zeros((rows, cols), dtype=bool)
+    for r in roads_out:
+        if r.get("isTunnel") or r.get("isBridge") or (r.get("layer") or 0) != 0:
+            continue
+        if r["cls"] not in ("motorway", "trunk", "primary", "secondary"):
+            continue
+        if len(r["pts"]) < 2:
+            continue
+        for px_a, pz_a in r["pts"]:
+            cc = int(max(0, min(cols - 1, round((px_a - dem["minX"]) / dx))))
+            rr = int(max(0, min(rows - 1, round((pz_a - dem["minZ"]) / dz))))
+            art_cell_mask[rr, cc] = True
+
+    arr_f = arr.astype(np.float64)
+    arr_orig_f = arr_f.copy()
+    for _rl in range(18):
+        nb_sum = np.zeros_like(arr_f)
+        nb_cnt = np.zeros_like(arr_f)
+        for dr, dc, d_len in ((-1, 0, dz), (1, 0, dz), (0, -1, dx), (0, 1, dx)):
+            r_src = slice(max(0, -dr), rows - max(0, dr))
+            r_dst = slice(max(0, dr), rows - max(0, -dr))
+            c_src = slice(max(0, -dc), cols - max(0, dc))
+            c_dst = slice(max(0, dc), cols - max(0, -dc))
+            valid = road_relax_mask[r_dst, c_dst] & road_relax_mask[r_src, c_src]
+            if not np.any(valid):
+                continue
+            v_dst = arr_f[r_dst, c_dst]
+            v_src = arr_f[r_src, c_src]
+            # Clamp neighbor difference strictly to civil grade (3.6% arterial, 5.5% local)
+            is_art_pair = art_cell_mask[r_dst, c_dst] | art_cell_mask[r_src, c_src]
+            max_dh = np.where(is_art_pair, 0.036 * d_len, 0.055 * d_len)
+            clamped_src = np.clip(v_src, v_dst - max_dh, v_dst + max_dh)
+            target_n = 0.5 * v_src + 0.5 * clamped_src
+            nb_sum[r_dst, c_dst][valid] += target_n[valid]
+            nb_cnt[r_dst, c_dst][valid] += 1.0
+        upd = road_relax_mask & (nb_cnt > 0)
+        if not np.any(upd):
+            break
+        avg_n = np.zeros_like(arr_f)
+        avg_n[upd] = nb_sum[upd] / nb_cnt[upd]
+        step_w = np.where(bld_soft, 0.12, 0.45)
+        arr_f[upd] = arr_f[upd] * (1.0 - step_w[upd]) + avg_n[upd] * step_w[upd]
+        # Soft drift guard against collapsing huge mountain passes
+        arr_f[upd] = np.clip(arr_f[upd], arr_orig_f[upd] - 12.0, arr_orig_f[upd] + 12.0)
+    arr = arr_f.astype(np.float32)
+    dem["_array"] = arr
+
+    # Build smoothed reference grid preferring actual relaxed DEM on dry plateau land
+    sm_ref = ref_arr.copy()
+    has_sm = sm_w_sum > 1e-6
+    sm_ref[has_sm] = (sm_hz_sum[has_sm] / sm_w_sum[has_sm]).astype(np.float32)
+    dry_relaxed = road_relax_mask & (~water_lock)
+    sm_ref[dry_relaxed] = arr[dry_relaxed]
+
+    # Re-stamp layer==0 river bridge startY/endY & BridgeRecord deckY flush with relaxed approach plateaus!
+    bridges_restamped = 0
+    water_polys_wy: list[tuple[Polygon, float]] = []
+    for wi in water_items:
+        wy_i = wi.get("lake_water_y")
+        if wy_i is None and wi.get("water_profile"):
+            wy_i = float(np.median([v for v in wi["water_profile"]]))
+        if wy_i is not None:
+            water_polys_wy.append((wi["poly"], float(wy_i)))
+
+    def _min_clr_water(ln_b: LineString, cls_b: str) -> float | None:
+        if not water_polys_wy:
+            return None
+        hits = [wy for wp, wy in water_polys_wy if wp.intersects(ln_b)]
+        if not hits:
+            return None
+        return max(hits) + (2.4 if cls_b != "footway" else 1.6)
+
+    for r in roads_out:
+        if r.get("isTunnel") or not r.get("isBridge") or (r.get("layer") or 0) != 0 or r["cls"] == "footway":
+            continue
+        pts = r["pts"]
+        if len(pts) < 2:
+            continue
+        ln_b = LineString(pts)
+        sy = sample_dem_bary(dem, sm_ref, pts[0][0], pts[0][1])
+        ey = sample_dem_bary(dem, sm_ref, pts[-1][0], pts[-1][1])
+        # Keep pure over-water bridges gently level across banks (<=3% or <=1.0m max tilt!)
+        max_tilt = min(1.0, max(0.25, 0.03 * ln_b.length))
+        if abs(sy - ey) > max_tilt:
+            mid_y = 0.5 * (sy + ey)
+            half_t = 0.5 * max_tilt * (1.0 if sy > ey else -1.0)
+            sy = mid_y + half_t
+            ey = mid_y - half_t
+        mc = _min_clr_water(ln_b, r["cls"])
+        if mc is not None:
+            sy = max(sy, mc)
+            ey = max(ey, mc)
+        r["startY"] = round(sy, 2)
+        r["endY"] = round(ey, 2)
+        bridges_restamped += 1
+
+    # Also update BridgeRecord deckY/bedY for layer==0 over-water vehicle bridges
+    br_by_xy = {}
+    for r in roads_out:
+        if r.get("isBridge") and (r.get("layer") or 0) == 0 and r.get("startY") is not None and r.get("endY") is not None and len(r["pts"]) >= 2:
+            mid = LineString(r["pts"]).interpolate(0.5, normalized=True)
+            br_by_xy[(round(mid.x, 1), round(mid.y, 1))] = (r["startY"], r["endY"])
+    for b_rec in bridges_out:
+        if b_rec.get("overRoad") or (b_rec.get("layer") or 0) != 0 or b_rec["cls"] == "footway":
+            continue
+        key = (b_rec["x"], b_rec["z"])
+        if key in br_by_xy:
+            sy_b, ey_b = br_by_xy[key]
+            b_rec["deckY"] = round(max(sy_b, ey_b) + 1.6, 2)
+
+    return {
+        "corridorsSmoothed": corridors_smoothed,
+        "streamCrossingsLinearized": stream_crossings_linearized,
+        "bridgesRestamped": bridges_restamped,
+    }
+
+
 def carve_tunnel_portal_approaches(
     dem: dict,
     tunnels: list[dict],
@@ -3924,6 +4290,213 @@ def main() -> None:
         f"retagged {itk_tagged_existing} existing + filled {itk_filled_new} infill lots"
     )
 
+    # 5c. Round 17 Satellite/SV-Verified Road Topology Cleanup (docs/road_fix_{north,central,south}.json)
+    print("[5c/10] Applying verified road topology fixes (DELETE_SYNTHETIC + STITCH_NODE)...")
+    r17_del_centroids: list[tuple[float, float]] = []
+    r17_keep_slope_pts: list[tuple[float, float]] = []
+    r17_stitch_pts: list[tuple[float, float]] = []
+    r17_synth_stitch_centroids: list[tuple[float, float]] = []
+    for _shard, _dk, _sk in (
+        ("north", "danglingFixes", "syntheticFixes"),
+        ("central", "danglingEndpointFixes", "syntheticItaekjiFixes"),
+        ("south", "danglingEndpointFixes", "syntheticItaekjiFixes"),
+    ):
+        _fp = ROOT / "docs" / f"road_fix_{_shard}.json"
+        if not _fp.exists():
+            continue
+        _data = json.loads(_fp.read_text(encoding="utf-8"))
+        for _item in _data.get(_sk, []):
+            _act = _item.get("action")
+            _cx, _cz = float(_item.get("cx", 0.0)), float(_item.get("cz", 0.0))
+            if _act == "DELETE_SYNTHETIC":
+                r17_del_centroids.append((_cx, _cz))
+            elif _act in ("STITCH_NODE", "REALIGN_INTERSECTION"):
+                r17_synth_stitch_centroids.append((_cx, _cz))
+        for _item in _data.get(_dk, []):
+            _act = _item.get("action")
+            _qx, _qz = float(_item.get("x", 0.0)), float(_item.get("z", 0.0))
+            if _act == "KEEP_REAL_SLOPE":
+                r17_keep_slope_pts.append((_qx, _qz))
+            elif _act == "STITCH_NODE" and not _item.get("isTunnel"):
+                r17_stitch_pts.append((_qx, _qz))
+            elif _act == "REALIGN_INTERSECTION" and not _item.get("isTunnel"):
+                # Only realign non-tunnel ground intersections safely outside KEEP_REAL_SLOPE
+                r17_stitch_pts.append((_qx, _qz))
+
+    def _near_any(pt_xz: tuple[float, float], ref_pts: list[tuple[float, float]], max_d: float) -> bool:
+        px, pz = pt_xz
+        md2 = max_d * max_d
+        for rx, rz in ref_pts:
+            if (px - rx) ** 2 + (pz - rz) ** 2 <= md2:
+                return True
+        return False
+
+    # Build fast STRtree of all buildings so any empty synthetic 이택지길 (0 blds within 22m) is also pruned
+    _bld_tree_r17 = STRtree(bld_polys_all) if bld_polys_all else None
+    _major_art_lns = [
+        r["line"] for r in raw_roads
+        if not r["isTunnel"] and r["cls"] in ("motorway", "trunk", "primary")
+    ]
+    _major_art_tree = STRtree(_major_art_lns) if _major_art_lns else None
+
+    r17_deleted_spec = 0
+    r17_deleted_empty = 0
+    r17_deleted_cross = 0
+    kept_raw_roads: list[dict] = []
+    for r in raw_roads:
+        if "이택지길" in (r.get("name") or ""):
+            ln_s: LineString = r["line"]
+            mid_s = ln_s.interpolate(0.5, normalized=True)
+            mc = (mid_s.x, mid_s.y)
+            if _near_any(mc, r17_del_centroids, 9.0):
+                r17_deleted_spec += 1
+                continue
+            # Also prune any floating synthetic stub with 0 buildings within 22m
+            near_bld_cnt = 0
+            if _bld_tree_r17 is not None:
+                cands = _bld_tree_r17.query(ln_s.buffer(22.0))
+                near_bld_cnt = len(cands)
+            if near_bld_cnt == 0:
+                r17_deleted_empty += 1
+                continue
+            # Avoid synthetic streets slicing across motorway/trunk/primary
+            if _major_art_tree is not None and r["cls"] == "residential":
+                cands_a = _major_art_tree.query(ln_s)
+                slices_art = any(ln_s.crosses(_major_art_lns[int(ci)]) for ci in cands_a)
+                if slices_art and near_bld_cnt <= 2:
+                    r17_deleted_cross += 1
+                    continue
+        kept_raw_roads.append(r)
+    raw_roads = kept_raw_roads
+
+    # Build STRtree of non-tunnel vehicle road polylines for safe STITCH_NODE snapping
+    _non_tun_idxs = [i for i, r in enumerate(raw_roads) if not r["isTunnel"] and r["cls"] != "footway"]
+    _non_tun_lns = [raw_roads[i]["line"] for i in _non_tun_idxs]
+    _non_tun_tree = STRtree(_non_tun_lns) if _non_tun_lns else None
+
+    def _try_snap_endpoint(r_idx: int, is_start: bool, allow_synth_target: bool = True, max_gap: float = 24.0) -> bool:
+        if _non_tun_tree is None:
+            return False
+        rr = raw_roads[r_idx]
+        if rr["isTunnel"] or rr["isBridge"] or (rr.get("layer") or 0) != 0:
+            return False
+        coords = list(rr["line"].coords)
+        if len(coords) < 2:
+            return False
+        ep = coords[0] if is_start else coords[-1]
+        adj = coords[1] if is_start else coords[-2]
+        # Strict KEEP_REAL_SLOPE guard (do NOT weld separated portals or NB<->SB carriageways!)
+        if _near_any((ep[0], ep[1]), r17_keep_slope_pts, 14.0):
+            return False
+        ep_pt = Point(ep[0], ep[1])
+        tx, tz = ep[0] - adj[0], ep[1] - adj[1]
+        tl = math.hypot(tx, tz) or 1.0
+        tx /= tl
+        tz /= tl
+
+        is_self_synth = "이택지길" in (rr.get("name") or "")
+        best_pt: tuple[float, float] | None = None
+        best_d = max_gap + 0.01
+        for ci in _non_tun_tree.query(ep_pt.buffer(max_gap)):
+            t_idx = _non_tun_idxs[int(ci)]
+            if t_idx == r_idx:
+                continue
+            rt = raw_roads[t_idx]
+            if not allow_synth_target and not is_self_synth and "이택지길" in (rt.get("name") or ""):
+                continue
+            t_ln = rt["line"]
+            d = ep_pt.distance(t_ln)
+            if d < 0.8 or d > best_d or d > max_gap:
+                continue
+            # Project onto target segment & reject parallel opposite-direction carriageway welding!
+            proj_s = t_ln.project(ep_pt)
+            p_hit = t_ln.interpolate(proj_s)
+            p_a = t_ln.interpolate(max(0.0, proj_s - 2.0))
+            p_b = t_ln.interpolate(min(t_ln.length, proj_s + 2.0))
+            ttx, ttz = p_b.x - p_a.x, p_b.y - p_a.y
+            ttl = math.hypot(ttx, ttz) or 1.0
+            ttx /= ttl
+            ttz /= ttl
+            ang_dot = abs(tx * ttx + tz * ttz)
+            # Vector from ep -> p_hit
+            vx, vz = p_hit.x - ep[0], p_hit.y - ep[1]
+            vl = math.hypot(vx, vz) or 1.0
+            vx /= vl
+            vz /= vl
+            # If target is nearly parallel AND jump is mostly sideways (lateral), skip (dual carriageway)!
+            if ang_dot > 0.82 and abs(tx * vx + tz * vz) < 0.55 and d >= 2.2:
+                continue
+            # Avoid snapping backwards > 110 deg on same road continuation
+            if not is_self_synth and (tx * vx + tz * vz) < -0.35 and d > 4.0:
+                continue
+            if _near_any((p_hit.x, p_hit.y), r17_keep_slope_pts, 10.0):
+                continue
+            # Snap cleanly to exact target vertex if within 3.0m
+            snap_xy = (p_hit.x, p_hit.y)
+            best_v_d = 3.0
+            for tc in t_ln.coords:
+                vd = math.hypot(tc[0] - p_hit.x, tc[1] - p_hit.y)
+                if vd < best_v_d:
+                    best_v_d = vd
+                    snap_xy = (tc[0], tc[1])
+            best_d = d
+            best_pt = snap_xy
+
+        if best_pt is None or best_d < 0.8:
+            return False
+        # Avoid degenerate zero-length segment
+        if math.hypot(best_pt[0] - adj[0], best_pt[1] - adj[1]) < 1.5:
+            return False
+        if is_start:
+            coords[0] = (round(best_pt[0], 1), round(best_pt[1], 1))
+        else:
+            coords[-1] = (round(best_pt[0], 1), round(best_pt[1], 1))
+        new_ln = LineString(coords)
+        if new_ln.length >= 2.0:
+            rr["line"] = new_ln
+            return True
+        return False
+
+    r17_dangling_stitched = 0
+    for qx, qz in r17_stitch_pts:
+        if _near_any((qx, qz), r17_keep_slope_pts, 14.0):
+            continue
+        best_r = None
+        best_is_s = True
+        best_ed = 6.0
+        for i in _non_tun_idxs:
+            rr = raw_roads[i]
+            if rr["isBridge"] or (rr.get("layer") or 0) != 0:
+                continue
+            cs = rr["line"].coords
+            d0 = math.hypot(cs[0][0] - qx, cs[0][1] - qz)
+            if d0 < best_ed:
+                best_ed, best_r, best_is_s = d0, i, True
+            d1 = math.hypot(cs[-1][0] - qx, cs[-1][1] - qz)
+            if d1 < best_ed:
+                best_ed, best_r, best_is_s = d1, i, False
+        if best_r is not None and _try_snap_endpoint(best_r, best_is_s, allow_synth_target=False, max_gap=24.0):
+            r17_dangling_stitched += 1
+
+    r17_synth_stitched = 0
+    for i, rr in enumerate(raw_roads):
+        if "이택지길" not in (rr.get("name") or ""):
+            continue
+        mid_s = rr["line"].interpolate(0.5, normalized=True)
+        if not _near_any((mid_s.x, mid_s.y), r17_synth_stitch_centroids, 12.0):
+            continue
+        if _try_snap_endpoint(i, True, allow_synth_target=True, max_gap=26.0):
+            r17_synth_stitched += 1
+        if _try_snap_endpoint(i, False, allow_synth_target=True, max_gap=26.0):
+            r17_synth_stitched += 1
+
+    print(
+        f"      R17 topology cleanup: deleted이택지={r17_deleted_spec + r17_deleted_empty + r17_deleted_cross} "
+        f"(spec={r17_deleted_spec}, empty={r17_deleted_empty}, crossArt={r17_deleted_cross}) | "
+        f"stitched dangling={r17_dangling_stitched}, syntheticEnds={r17_synth_stitched} | "
+        f"KEEP_REAL_SLOPE guards={len(r17_keep_slope_pts)}"
+    )
+
     # 6. POST-CONSTRUCTION CIVIL-ENGINEERING SITE GRADING (`대지 평탄화 / 부지 정지`)!
     print("[6/10] Applying post-construction civil-engineering site grading (parcels, roads & building pads)...")
     grading_parcels: list[tuple[Polygon, float, float]] = []
@@ -3981,9 +4554,9 @@ def main() -> None:
         if r["isTunnel"] or r["cls"] == "footway" or (r.get("layer") or 0) >= 1:
             continue
         rln = r["line"]
-        if water_union.is_empty or not rln.intersects(water_union.buffer(32.0)):
+        if water_union.is_empty or not rln.intersects(water_union.buffer(70.0)):
             continue
-        hw = r["width"] * 0.5 + 8.0
+        hw = r["width"] * 0.5 + 12.0
         minx, minz, maxx, maxz = rln.bounds
         c0 = max(0, int(math.floor((minx - hw - dem["minX"]) / dx_dem)))
         c1 = min(dem["cols"], int(math.ceil((maxx + hw - dem["minX"]) / dx_dem)) + 1)
@@ -4825,6 +5398,248 @@ def main() -> None:
             over_road_flags = new_or
             final_layers = new_ly
 
+    # Round 17 Pass-2A: Extend pure over-water vehicle bridge abutments back onto the flat plateau
+    # (dist >= 20m from water, max 24m extension along collinear connected ground road only — NEVER parallel roads!)
+    # Eliminates ground road stubs plunging down 22m-cell carved riverbank cliffs!
+    r17_abut_extended = 0
+    if not water_union.is_empty:
+        # Spatial index of non-bridge, non-tunnel ground road endpoints
+        ep_buckets: dict[tuple[int, int], list[tuple[int, bool]]] = {}
+        for g_i, g_r in enumerate(roads_out):
+            if g_r.get("isTunnel") or g_r.get("isBridge") or (g_r.get("layer") or 0) != 0 or g_r["cls"] == "footway":
+                continue
+            gp = g_r["pts"]
+            if len(gp) < 2:
+                continue
+            for is_s, pt_e in ((True, gp[0]), (False, gp[-1])):
+                kb = (int(round(pt_e[0] / 3.0)), int(round(pt_e[1] / 3.0)))
+                ep_buckets.setdefault(kb, []).append((g_i, is_s))
+
+        def _find_collinear_ground(br_idx: int, br_is_start: bool) -> tuple[int, bool] | None:
+            br = roads_out[br_idx]
+            bpts = br["pts"]
+            ep = bpts[0] if br_is_start else bpts[-1]
+            adj = bpts[1] if br_is_start else bpts[-2]
+            ox, oz = ep[0] - adj[0], ep[1] - adj[1]
+            ol = math.hypot(ox, oz) or 1.0
+            ox /= ol
+            oz /= ol
+            kx, kz = int(round(ep[0] / 3.0)), int(round(ep[1] / 3.0))
+            cands = []
+            for dx_k in (-1, 0, 1):
+                for dz_k in (-1, 0, 1):
+                    for g_i, g_is_s in ep_buckets.get((kx + dx_k, kz + dz_k), ()):
+                        if g_i == br_idx:
+                            continue
+                        gr = roads_out[g_i]
+                        if gr.get("isBridge") or gr.get("isTunnel") or gr["cls"] != br["cls"]:
+                            continue
+                        gpts = gr["pts"]
+                        if len(gpts) < 2:
+                            continue
+                        gep = gpts[0] if g_is_s else gpts[-1]
+                        if math.hypot(gep[0] - ep[0], gep[1] - ep[1]) > 1.8:
+                            continue
+                        gadj = gpts[1] if g_is_s else gpts[-2]
+                        gx, gz = gadj[0] - gep[0], gadj[1] - gep[1]
+                        gl = math.hypot(gx, gz) or 1.0
+                        dot = (ox * gx + oz * gz) / gl
+                        if dot > 0.62:
+                            cands.append((math.hypot(gep[0] - ep[0], gep[1] - ep[1]), g_i, g_is_s))
+            if len(cands) != 1:
+                return None
+            return (cands[0][1], cands[0][2])
+
+        target_bank_d = 21.0
+        for b_i, br in enumerate(roads_out):
+            if br.get("isTunnel") or not br.get("isBridge") or not roads_out_over_water[b_i] or over_road_flags[b_i] or (final_layers[b_i] or 0) != 0 or br["cls"] == "footway":
+                continue
+            for br_is_start in (True, False):
+                bpts = br["pts"]
+                ep = bpts[0] if br_is_start else bpts[-1]
+                if Point(ep[0], ep[1]).distance(water_union) >= target_bank_d - 1.5:
+                    continue
+                hit_g = _find_collinear_ground(b_i, br_is_start)
+                if hit_g is None:
+                    continue
+                g_i, g_is_s = hit_g
+                gr = roads_out[g_i]
+                gpts = gr["pts"]
+                gln = LineString(gpts)
+                if gln.length < 4.0:
+                    continue
+                # Walk away from bridge along ground road up to min(24m, gln.length - 4m) until dist_to_water >= 21m
+                max_walk = min(24.0, gln.length - 4.0) if gln.length >= 12.0 else gln.length
+                walk_s = 0.0
+                for step_d in range(3, int(math.ceil(max_walk)) + 1, 3):
+                    ds_use = min(float(step_d), max_walk)
+                    s_pos = ds_use if g_is_s else (gln.length - ds_use)
+                    pt_w = gln.interpolate(s_pos)
+                    walk_s = ds_use
+                    if pt_w.distance(water_union) >= target_bank_d:
+                        break
+                if walk_s < 2.5:
+                    continue
+                if walk_s >= gln.length - 3.5:
+                    # Entire tiny canyon-wall stub (<24m) absorbed cleanly into bridge span!
+                    ext_pts = list(gpts) if g_is_s else list(reversed(gpts))
+                    gr["pts"] = []
+                    gr["cls"] = "footway"  # mark empty for skip below
+                    gr["_r17_drop"] = True
+                else:
+                    if g_is_s:
+                        sub_ext = substring(gln, 0.0, walk_s)
+                        sub_rem = substring(gln, walk_s, gln.length)
+                    else:
+                        sub_ext = substring(gln, gln.length - walk_s, gln.length)
+                        sub_rem = substring(gln, 0.0, gln.length - walk_s)
+                    if not isinstance(sub_ext, LineString) or not isinstance(sub_rem, LineString) or sub_rem.length < 3.0:
+                        continue
+                    ext_pts = [[round(x, 1), round(z, 1)] for x, z in (sub_ext.coords if g_is_s else reversed(sub_ext.coords))]
+                    gr["pts"] = [[round(x, 1), round(z, 1)] for x, z in sub_rem.coords]
+                if br_is_start:
+                    br["pts"] = list(reversed(ext_pts[1:])) + br["pts"]
+                else:
+                    br["pts"] = br["pts"] + ext_pts[1:]
+                r17_abut_extended += 1
+
+        # Drop absorbed micro stubs cleanly while preserving parallel arrays
+        if r17_abut_extended > 0:
+            keep_r, keep_ow, keep_or, keep_ly = [], [], [], []
+            for rr, ow, orc, ly in zip(roads_out, roads_out_over_water, over_road_flags, final_layers):
+                if rr.get("_r17_drop") or len(rr["pts"]) < 2:
+                    continue
+                keep_r.append(rr)
+                keep_ow.append(ow)
+                keep_or.append(orc)
+                keep_ly.append(ly)
+            roads_out, roads_out_over_water, over_road_flags, final_layers = keep_r, keep_ow, keep_or, keep_ly
+
+    # Round 17 Pass-2B: Post-trimming STITCH_NODE snap on finalized ground roads_out
+    # (catches false-bridge-demoted segments like 211<->321 and raycasts 이택지길 ends cleanly to perimeter!)
+    r17_post_dangling = 0
+    r17_post_synth = 0
+    _ro_nt_idxs = [i for i, r in enumerate(roads_out) if not r.get("isTunnel") and r["cls"] != "footway" and len(r["pts"]) >= 2]
+    _ro_nt_lns = [LineString(roads_out[i]["pts"]) for i in _ro_nt_idxs]
+    _ro_nt_tree = STRtree(_ro_nt_lns) if _ro_nt_lns else None
+
+    def _snap_roads_out_ep(ri: int, is_s: bool, allow_synth: bool, max_gap: float, raycast_len: float = 0.0) -> bool:
+        if _ro_nt_tree is None:
+            return False
+        rr = roads_out[ri]
+        if rr.get("isTunnel") or rr.get("isBridge") or (final_layers[ri] or 0) != 0 or rr["cls"] == "footway":
+            return False
+        pts_c = rr["pts"]
+        if len(pts_c) < 2:
+            return False
+        ep = pts_c[0] if is_s else pts_c[-1]
+        adj = pts_c[1] if is_s else pts_c[-2]
+        if _near_any((ep[0], ep[1]), r17_keep_slope_pts, 14.0):
+            return False
+        tx, tz = ep[0] - adj[0], ep[1] - adj[1]
+        tl = math.hypot(tx, tz) or 1.0
+        tx /= tl
+        tz /= tl
+        ep_pt = Point(ep[0], ep[1])
+        is_self_synth = "이택지길" in (rr.get("name") or "")
+
+        # Optional forward axial raycast for straight grid streets (hits perimeter road cleanly!)
+        best_xy: tuple[float, float] | None = None
+        best_d = 999.0
+        if raycast_len > 0.0:
+            ray = LineString([(ep[0] + tx * 0.5, ep[1] + tz * 0.5), (ep[0] + tx * raycast_len, ep[1] + tz * raycast_len)])
+            for ci in _ro_nt_tree.query(ray):
+                ti = _ro_nt_idxs[int(ci)]
+                if ti == ri:
+                    continue
+                t_ln = _ro_nt_lns[int(ci)]
+                hit = ray.intersection(t_ln)
+                if hit.is_empty:
+                    continue
+                h_pt = hit if isinstance(hit, Point) else (list(hit.geoms)[0].centroid if hasattr(hit, "geoms") else hit.centroid)
+                d_h = ep_pt.distance(h_pt)
+                if 0.8 <= d_h < best_d and not _near_any((h_pt.x, h_pt.y), r17_keep_slope_pts, 10.0):
+                    best_d = d_h
+                    best_xy = (h_pt.x, h_pt.y)
+
+        if best_xy is None:
+            for ci in _ro_nt_tree.query(ep_pt.buffer(max_gap)):
+                ti = _ro_nt_idxs[int(ci)]
+                if ti == ri:
+                    continue
+                rt = roads_out[ti]
+                if not allow_synth and not is_self_synth and "이택지길" in (rt.get("name") or ""):
+                    continue
+                t_ln = _ro_nt_lns[int(ci)]
+                d = ep_pt.distance(t_ln)
+                if d < 0.8 or d > max_gap or d >= best_d:
+                    continue
+                ps = t_ln.project(ep_pt)
+                ph = t_ln.interpolate(ps)
+                pa = t_ln.interpolate(max(0.0, ps - 2.0))
+                pb = t_ln.interpolate(min(t_ln.length, ps + 2.0))
+                ttx, ttz = pb.x - pa.x, pb.y - pa.y
+                ttl = math.hypot(ttx, ttz) or 1.0
+                ang_dot = abs((tx * ttx + tz * ttz) / ttl)
+                vx, vz = ph.x - ep[0], ph.y - ep[1]
+                vl = math.hypot(vx, vz) or 1.0
+                vx /= vl
+                vz /= vl
+                if ang_dot > 0.82 and abs(tx * vx + tz * vz) < 0.55 and d >= 2.2:
+                    continue
+                if not is_self_synth and (tx * vx + tz * vz) < -0.35 and d > 4.0:
+                    continue
+                if _near_any((ph.x, ph.y), r17_keep_slope_pts, 10.0):
+                    continue
+                best_d = d
+                best_xy = (ph.x, ph.y)
+        if best_xy is None or math.hypot(best_xy[0] - adj[0], best_xy[1] - adj[1]) < 1.5:
+            return False
+        # Never extend a ground road across a carved river/stream/lake!
+        if not water_union.is_empty and LineString([ep, best_xy]).intersects(water_union.buffer(0.8)):
+            return False
+        new_ep = [round(best_xy[0], 1), round(best_xy[1], 1)]
+        if is_s:
+            pts_c[0] = new_ep
+        else:
+            pts_c[-1] = new_ep
+        return True
+
+    for qx, qz in r17_stitch_pts:
+        if _near_any((qx, qz), r17_keep_slope_pts, 14.0):
+            continue
+        best_ri = None
+        best_is_s = True
+        best_ed = 6.0
+        for ri in _ro_nt_idxs:
+            rr = roads_out[ri]
+            if rr.get("isBridge") or (final_layers[ri] or 0) != 0:
+                continue
+            pts_c = rr["pts"]
+            d0 = math.hypot(pts_c[0][0] - qx, pts_c[0][1] - qz)
+            if d0 < best_ed:
+                best_ed, best_ri, best_is_s = d0, ri, True
+            d1 = math.hypot(pts_c[-1][0] - qx, pts_c[-1][1] - qz)
+            if d1 < best_ed:
+                best_ed, best_ri, best_is_s = d1, ri, False
+        if best_ri is not None and _snap_roads_out_ep(best_ri, best_is_s, allow_synth=False, max_gap=24.0):
+            r17_post_dangling += 1
+
+    # Also raycast/snap any remaining unconnected 이택지길 endpoint cleanly to its block perimeter road
+    for ri in _ro_nt_idxs:
+        rr = roads_out[ri]
+        if "이택지길" not in (rr.get("name") or ""):
+            continue
+        for is_s in (True, False):
+            ep = rr["pts"][0] if is_s else rr["pts"][-1]
+            pt_e = Point(ep[0], ep[1])
+            already_conn = any(pt_e.distance(_ro_nt_lns[int(ci)]) <= 1.8 for ci in _ro_nt_tree.query(pt_e.buffer(2.0)) if _ro_nt_idxs[int(ci)] != ri)
+            if not already_conn:
+                if _snap_roads_out_ep(ri, is_s, allow_synth=True, max_gap=32.0, raycast_len=45.0):
+                    r17_post_synth += 1
+
+    print(f"      R17 Pass-2 topology: bridge_abutments_extended={r17_abut_extended} | post_trim_stitched dangling={r17_post_dangling}, synth_raycast={r17_post_synth}")
+
     # Build finalized Vehicle Bridge footprints so footways NEVER slice through vehicle bridges and get tagged underBridge=True!
     veh_br_exact_polys = [
         LineString(r["pts"]).buffer(r["width"] * 0.5 + 0.6, cap_style=2)
@@ -5041,6 +5856,18 @@ def main() -> None:
                 "name": rec["name"],
                 "pts": pts_sub,
             })
+
+    # Round 17 Global Civil-Engineered Straight-Grade Longitudinal Solver (`종단선형 평탄화`)
+    # Runs BEFORE riverbed deepening + road-clamp retry loop so riverbeds stay strictly carved (0 pokes)
+    # and road asphalt stays 0-poke while erasing carved-valley V-dips and pre-2013 hill undulations!
+    r17_grade_stats = smooth_civil_road_grades(
+        dem, roads_out, bridges_out, water_items, water_union, bld_polys_all=bld_polys_all, tunnels_out=tunnels_out
+    )
+    print(
+        f"      R17 civil grade solver: corridors={r17_grade_stats['corridorsSmoothed']} | "
+        f"stream_crossings_linearized={r17_grade_stats['streamCrossingsLinearized']} | "
+        f"bridges_restamped={r17_grade_stats['bridgesRestamped']}"
+    )
 
     # Run Dense 3m Barycentric Water-Bed Deepening -> Exact Barycentric Road Corridor Clearance (respecting water_ceil_grid!)
     # Guarantees BOTH road_pokes_rem == 0 AND water_bed_pokes == 0 simultaneously!
@@ -6604,7 +7431,11 @@ def main() -> None:
 
     # === STRICT POST-CONSTRUCTION GRADING, RIVER-BRIDGE & TERRAIN-ON-ROAD AUDIT ===
     veh_asphalt_prep = prep(
-        unary_union([r["line"].buffer(r["width"] * 0.5) for r in raw_roads if not r["isTunnel"] and r["cls"] != "footway"])
+        unary_union([
+            LineString(r["pts"]).buffer(r["width"] * 0.5)
+            for r in roads_out
+            if not r.get("isTunnel") and r["cls"] != "footway" and len(r["pts"]) >= 2
+        ])
     )
     bld_exact_prep = prep(unary_union(bld_polys_all))
     tree_road_collisions = sum(1 for t in trees_out if veh_asphalt_prep.contains(Point(t["x"], t["z"])))
@@ -6878,7 +7709,7 @@ def main() -> None:
         dem.pop(priv_key, None)
 
     dataset = {
-        "version": 16,
+        "version": 17,
         "originWgs84": [ORIGIN_LAT, ORIGIN_LON],
         "epsg": "EPSG:5179",
         "chunkSize": CHUNK_SIZE,
