@@ -215,7 +215,12 @@ async function bootstrap(): Promise<void> {
   const traffic = new AmbientTrafficSystem(roadsAndWater.trafficSplines);
   scene.add(traffic.group);
 
-  const skyLighting = new SkyAndLightingSystem(scene, renderer, isMobile);
+  const skyLighting = new SkyAndLightingSystem(scene, renderer, isMobile, dataset);
+  terrain.setNightLightField?.(skyLighting.nightLightUniforms);
+  roadsAndWater.setNightLightField?.(skyLighting.nightLightUniforms);
+  danjiLandscape.setNightLightField?.(skyLighting.nightLightUniforms);
+  stationMasterplan.setNightLightField(skyLighting.nightLightUniforms);
+
   const locomotion = new LocomotionManager(
     camera,
     renderer.domElement,
@@ -296,11 +301,11 @@ async function bootstrap(): Promise<void> {
     locomotion.getFocusPosition(focusPos);
     skyLighting.setTimeOfDay(currentHour, focusPos);
     const nightMix = skyLighting.nightMix;
-    scene.environmentIntensity = THREE.MathUtils.lerp(0.32, 0.14, nightMix);
-    renderer.toneMappingExposure = THREE.MathUtils.lerp(0.78, 0.84, nightMix);
+    scene.environmentIntensity = THREE.MathUtils.lerp(0.32, 0.24, nightMix);
+    renderer.toneMappingExposure = THREE.MathUtils.lerp(0.78, 0.90, nightMix);
     bloomPass.enabled = nightMix > 0.08;
-    bloomPass.threshold = THREE.MathUtils.lerp(1.25, 1.08, nightMix);
-    bloomPass.strength = THREE.MathUtils.lerp(0.06, 0.22, nightMix);
+    bloomPass.threshold = THREE.MathUtils.lerp(1.25, 1.12, nightMix);
+    bloomPass.strength = THREE.MathUtils.lerp(0.06, 0.24, nightMix);
     distanceBlurPass.setNightMix(nightMix);
     locomotion.setNightHeadlights(nightMix);
     scheduleShadowBake();

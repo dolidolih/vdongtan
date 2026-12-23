@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { BuildingRecord, TreePlacementRecord } from '../types/world';
 import type { TerrainSystem } from './TerrainSampler';
+import type { NightLightFieldUniforms } from './SkyAndLightingSystem';
 import tramAndStationSpec from '../../docs/dongtan_tram_and_station_exits_spec.json';
 
 interface StationEntranceSpec {
@@ -121,6 +122,8 @@ export class DongtanStationMasterplanBuilder {
     nightIntensity: number;
     isOfficeWindow?: boolean;
   }> = [];
+  private nightLightFieldRef: NightLightFieldUniforms | null = null;
+  private readonly nightLightMats: THREE.MeshStandardMaterial[] = [];
   private readonly aviationBeacons: THREE.MeshStandardMaterial[] = [];
   private readonly animatedMediaTextures: THREE.CanvasTexture[] = [];
   private readonly rotatingSculptures: THREE.Object3D[] = [];
@@ -184,6 +187,66 @@ export class DongtanStationMasterplanBuilder {
         this.shadowCasters.push(obj);
       }
     });
+  }
+
+  /** Wires the shared baked urban streetlight field onto Upper Park decks, promenades, lawns & plazas */
+  public setNightLightField(uniforms: NightLightFieldUniforms): void {
+    this.nightLightFieldRef = uniforms;
+    const targets = [
+      this.granitePromenadeMat,
+      this.graniteDarkBandMat,
+      this.graniteCurbMat,
+      this.lawnMat,
+      this.woodDeckMat,
+      this.limestoneMat,
+    ];
+    for (const mat of targets) {
+      if (!mat || this.nightLightMats.includes(mat)) continue;
+      this.nightLightMats.push(mat);
+      const isParkFloor = mat === this.granitePromenadeMat || mat === this.woodDeckMat || mat === this.lawnMat;
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uNightLightMap = uniforms.uNightLightMap;
+        shader.uniforms.uNightLightBounds = uniforms.uNightLightBounds;
+        shader.uniforms.uNightLightIntensity = uniforms.uNightLightIntensity;
+        shader.vertexShader = shader.vertexShader
+          .replace(
+            '#include <common>',
+            '#include <common>\nvarying vec3 vMasterplanWorldPos;'
+          )
+          .replace(
+            '#include <worldpos_vertex>',
+            '#include <worldpos_vertex>\nvMasterplanWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;'
+          );
+        shader.fragmentShader = shader.fragmentShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+            uniform sampler2D uNightLightMap;
+            uniform vec4 uNightLightBounds;
+            uniform float uNightLightIntensity;
+            varying vec3 vMasterplanWorldPos;`
+          )
+          .replace(
+            '#include <emissivemap_fragment>',
+            `#include <emissivemap_fragment>
+            if (uNightLightIntensity > 0.001) {
+              vec2 nUv = vec2(
+                (vMasterplanWorldPos.x - uNightLightBounds.x) * uNightLightBounds.z,
+                (vMasterplanWorldPos.z - uNightLightBounds.y) * uNightLightBounds.w
+              );
+              vec3 pool = texture2D(uNightLightMap, clamp(nUv, 0.001, 0.999)).rgb;
+              vec3 spill =
+                pool.r * vec3(1.0, 0.78, 0.46) * 0.45 +
+                pool.g * vec3(1.0, 0.70, 0.36) * 0.42 +
+                pool.b * vec3(0.86, 0.92, 1.0) * 0.28;
+              ${isParkFloor ? 'spill += vec3(1.0, 0.76, 0.44) * 0.22;' : ''}
+              totalEmissiveRadiance += spill * (diffuseColor.rgb + 0.10) * uNightLightIntensity;
+            }`
+          );
+      };
+      mat.customProgramCacheKey = () => (isParkFloor ? 'mp-nightfield-floor-v1' : 'mp-nightfield-v1');
+      mat.needsUpdate = true;
+    }
   }
 
   /**

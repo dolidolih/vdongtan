@@ -142,6 +142,12 @@ export interface TunnelRecord {
   width: number;
   lanes: number;
   isOneWay: boolean;
+  /** True when two opposing parallel bores were merged into a monolithic unified twin-cell box underpass/tunnel */
+  isUnifiedTwin?: boolean;
+  /** Single-direction carriageway cell width (m) when isUnifiedTwin is true */
+  cellWidth?: number;
+  /** Central structural concrete divider pier thickness (m) separating opposing cells (default 0.85m) */
+  centerPierWidth?: number;
   /** Recessed tunnel roadway floor elevation (m) */
   floorY: number;
   /** Interior ceiling clearance height above floorY (m) */

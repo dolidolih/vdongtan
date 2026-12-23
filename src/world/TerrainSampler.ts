@@ -101,19 +101,47 @@ function distToSegmentSq(
   return (px - cx) * (px - cx) + (pz - cz) * (pz - cz);
 }
 
+export interface NightLightFieldUniforms {
+  uNightLightMap: { value: THREE.DataTexture };
+  uNightLightBounds: { value: THREE.Vector4 };
+  uNightLightIntensity: { value: number };
+}
+
 export class TerrainSystem {
   public readonly meta: TerrainGridMeta;
   public readonly mesh: THREE.Mesh;
   private readonly heights: Float32Array;
   private readonly waterDistGrid: Float32Array;
   private readonly portalCuts: PortalCutRect[];
+  private readonly nightLightDummyTex: THREE.DataTexture;
+  private readonly nightLightUniforms: NightLightFieldUniforms;
+  private readonly compiledNightShaders: Array<Record<string, THREE.IUniform>> = [];
 
   constructor(dataset: WorldDataset, aerialTexture?: THREE.Texture | null) {
     this.meta = dataset.terrain;
     this.heights = new Float32Array(this.meta.heights);
     this.waterDistGrid = this.computeWaterDistanceField(dataset.waterAndZones ?? []);
     this.portalCuts = this.extractPortalCuts(dataset.tunnels ?? [], dataset.roads ?? []);
+    this.nightLightDummyTex = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, THREE.RGBAFormat);
+    this.nightLightDummyTex.needsUpdate = true;
+    this.nightLightUniforms = {
+      uNightLightMap: { value: this.nightLightDummyTex },
+      uNightLightBounds: { value: new THREE.Vector4(0, 0, 0.0001, 0.0001) },
+      uNightLightIntensity: { value: 0 },
+    };
     this.mesh = this.buildTerrainMesh(dataset.bounds, aerialTexture ?? null);
+  }
+
+  /** Connects the shared baked urban streetlight field (zero GPU point lights) for warm night parks & turf. */
+  public setNightLightField(uniforms: NightLightFieldUniforms): void {
+    this.nightLightUniforms.uNightLightMap = uniforms.uNightLightMap;
+    this.nightLightUniforms.uNightLightBounds = uniforms.uNightLightBounds;
+    this.nightLightUniforms.uNightLightIntensity = uniforms.uNightLightIntensity;
+    for (const s of this.compiledNightShaders) {
+      s.uNightLightMap = uniforms.uNightLightMap;
+      s.uNightLightBounds = uniforms.uNightLightBounds;
+      s.uNightLightIntensity = uniforms.uNightLightIntensity;
+    }
   }
 
   /**
@@ -434,6 +462,10 @@ export class TerrainSystem {
       };
       shader.uniforms.uPortalCutTex = { value: portalCutTex };
       shader.uniforms.uPortalCutCount = { value: portalCutCount };
+      shader.uniforms.uNightLightMap = this.nightLightUniforms.uNightLightMap;
+      shader.uniforms.uNightLightBounds = this.nightLightUniforms.uNightLightBounds;
+      shader.uniforms.uNightLightIntensity = this.nightLightUniforms.uNightLightIntensity;
+      this.compiledNightShaders.push(shader.uniforms);
 
       shader.vertexShader = shader.vertexShader
         .replace(
@@ -462,6 +494,9 @@ export class TerrainSystem {
           uniform vec4 uUrbanBounds;
           uniform sampler2D uPortalCutTex;
           uniform int uPortalCutCount;
+          uniform sampler2D uNightLightMap;
+          uniform vec4 uNightLightBounds;
+          uniform float uNightLightIntensity;
           varying vec3 vWorldPos;
           varying vec3 vWorldNorm;
           varying float vWaterDist;
@@ -575,6 +610,24 @@ export class TerrainSystem {
 
           diffuseColor.rgb *= baseGround;
           `
+        )
+        .replace(
+          '#include <emissivemap_fragment>',
+          `#include <emissivemap_fragment>
+          if (uNightLightIntensity > 0.001) {
+            vec2 nlUv = vec2(
+              (vWorldPos.x - uNightLightBounds.x) * uNightLightBounds.z,
+              (vWorldPos.z - uNightLightBounds.y) * uNightLightBounds.w
+            );
+            if (nlUv.x >= 0.0 && nlUv.x <= 1.0 && nlUv.y >= 0.0 && nlUv.y <= 1.0) {
+              vec3 nlPool = texture2D(uNightLightMap, nlUv).rgb;
+              vec3 nlLight =
+                nlPool.r * vec3(1.0, 0.78, 0.46) * 0.42 +
+                nlPool.g * vec3(1.0, 0.68, 0.34) * 0.34 +
+                nlPool.b * vec3(0.86, 0.92, 1.0) * 0.24;
+              totalEmissiveRadiance += nlLight * (diffuseColor.rgb + 0.08) * uNightLightIntensity;
+            }
+          }`
         );
     };
 

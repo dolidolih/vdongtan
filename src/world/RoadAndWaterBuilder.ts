@@ -376,6 +376,96 @@ export class RoadAndWaterBuilder {
     string,
     Array<{ ax: number; az: number; ay: number; bx: number; bz: number; by: number; tx: number; tz: number; halfW: number }>
   >();
+  private readonly nightLightDummyTex = (() => {
+    const t = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, THREE.RGBAFormat);
+    t.needsUpdate = true;
+    return t;
+  })();
+  private readonly nightLightUniforms = {
+    uNightLightMap: { value: this.nightLightDummyTex },
+    uNightLightBounds: { value: new THREE.Vector4(0, 0, 0.0001, 0.0001) },
+    uNightLightIntensity: { value: 0 },
+  };
+  private readonly compiledNightShaders: Array<Record<string, THREE.IUniform>> = [];
+
+  /** Connects the shared baked urban streetlight field across roads, crosswalks, pads, sidewalks, zones & embankments. */
+  public setNightLightField(uniforms: {
+    uNightLightMap: { value: THREE.DataTexture };
+    uNightLightBounds: { value: THREE.Vector4 };
+    uNightLightIntensity: { value: number };
+  }): void {
+    this.nightLightUniforms.uNightLightMap = uniforms.uNightLightMap;
+    this.nightLightUniforms.uNightLightBounds = uniforms.uNightLightBounds;
+    this.nightLightUniforms.uNightLightIntensity = uniforms.uNightLightIntensity;
+    for (const s of this.compiledNightShaders) {
+      s.uNightLightMap = uniforms.uNightLightMap;
+      s.uNightLightBounds = uniforms.uNightLightBounds;
+      s.uNightLightIntensity = uniforms.uNightLightIntensity;
+    }
+  }
+
+  private attachNightLightField(
+    mat: THREE.MeshStandardMaterial,
+    cacheTag: string,
+    rScale: number,
+    gScale: number,
+    bScale: number,
+    baseLift: number
+  ): void {
+    const prevCompile = mat.onBeforeCompile;
+    mat.customProgramCacheKey = () => `rwb_nl_${cacheTag}`;
+    mat.onBeforeCompile = (shader, renderer) => {
+      if (prevCompile) prevCompile(shader, renderer);
+      shader.uniforms.uNightLightMap = this.nightLightUniforms.uNightLightMap;
+      shader.uniforms.uNightLightBounds = this.nightLightUniforms.uNightLightBounds;
+      shader.uniforms.uNightLightIntensity = this.nightLightUniforms.uNightLightIntensity;
+      this.compiledNightShaders.push(shader.uniforms);
+
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          varying vec3 vNlWorld;`
+        )
+        .replace(
+          '#include <worldpos_vertex>',
+          `#include <worldpos_vertex>
+          vec4 nlWp = vec4(transformed, 1.0);
+          #ifdef USE_INSTANCING
+            nlWp = instanceMatrix * nlWp;
+          #endif
+          vNlWorld = (modelMatrix * nlWp).xyz;`
+        );
+
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          uniform sampler2D uNightLightMap;
+          uniform vec4 uNightLightBounds;
+          uniform float uNightLightIntensity;
+          varying vec3 vNlWorld;`
+        )
+        .replace(
+          '#include <emissivemap_fragment>',
+          `#include <emissivemap_fragment>
+          if (uNightLightIntensity > 0.001) {
+            vec2 nlUv = vec2(
+              (vNlWorld.x - uNightLightBounds.x) * uNightLightBounds.z,
+              (vNlWorld.z - uNightLightBounds.y) * uNightLightBounds.w
+            );
+            if (nlUv.x >= 0.0 && nlUv.x <= 1.0 && nlUv.y >= 0.0 && nlUv.y <= 1.0) {
+              vec3 nlPool = texture2D(uNightLightMap, nlUv).rgb;
+              vec3 nlLight =
+                nlPool.r * vec3(1.0, 0.78, 0.46) * ${rScale.toFixed(3)} +
+                nlPool.g * vec3(1.0, 0.68, 0.34) * ${gScale.toFixed(3)} +
+                nlPool.b * vec3(0.86, 0.92, 1.0) * ${bScale.toFixed(3)};
+              totalEmissiveRadiance += nlLight * (diffuseColor.rgb + ${baseLift.toFixed(3)}) * uNightLightIntensity;
+            }
+          }`
+        );
+    };
+  }
 
   /** Returns exact rendered road or bridge asphalt height (m) near (x, z) for tram rails & station platforms */
   public getRoadElevationAt(x: number, z: number, maxDist = 28.0): number | null {
@@ -1566,6 +1656,21 @@ export class RoadAndWaterBuilder {
     return false;
   }
 
+  /** True if a surface road shard sits inside an open tunnel U-trough mouth below groundY - 0.8m (never clips true overpasses!) */
+  private isDepressedInPortalApproach(x: number, z: number, y: number): boolean {
+    for (let i = 0; i < this.portalApproachZones.length; i++) {
+      const pz = this.portalApproachZones[i];
+      const dx = x - pz.x;
+      const dz = z - pz.z;
+      const along = dx * pz.outX + dz * pz.outZ;
+      if (along < -2.0 || along > pz.approachLen - 0.5) continue;
+      const across = Math.abs(-dx * pz.outZ + dz * pz.outX);
+      if (across > pz.halfW + 0.5) continue;
+      if (y < pz.groundY - 0.8) return true;
+    }
+    return false;
+  }
+
   private isNearAnyPortal(x: number, z: number, radius = 85.0): boolean {
     const rSq = radius * radius;
     for (let i = 0; i < this.portalApproachZones.length; i++) {
@@ -1959,6 +2064,7 @@ export class RoadAndWaterBuilder {
         polygonOffsetUnits: buf.polyOffset,
       });
       applyZoneShader(mat);
+      this.attachNightLightField(mat, 'zone', 0.48, 0.42, 0.28, 0.065);
 
       const mesh = new THREE.Mesh(geom, mat);
       mesh.receiveShadow = true;
@@ -2359,6 +2465,7 @@ export class RoadAndWaterBuilder {
             `
           );
       };
+      this.attachNightLightField(stoneMat, 'stone', 0.42, 0.38, 0.24, 0.055);
       const stoneMesh = new THREE.Mesh(stoneBuilder.toGeometry(), stoneMat);
       stoneMesh.castShadow = true;
       stoneMesh.receiveShadow = true;
@@ -2367,26 +2474,24 @@ export class RoadAndWaterBuilder {
     }
 
     if (!trailBuilder.isEmpty) {
-      const trailMesh = new THREE.Mesh(
-        trailBuilder.toGeometry(),
-        new THREE.MeshStandardMaterial({
-          vertexColors: true,
-          roughness: 0.86,
-          polygonOffset: true,
-          polygonOffsetFactor: -1,
-          polygonOffsetUnits: -1,
-        })
-      );
+      const trailMat = new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: 0.86,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
+      });
+      this.attachNightLightField(trailMat, 'trail', 0.48, 0.46, 0.26, 0.065);
+      const trailMesh = new THREE.Mesh(trailBuilder.toGeometry(), trailMat);
       trailMesh.receiveShadow = true;
       trailMesh.name = 'RiversideTrails';
       this.group.add(trailMesh);
     }
 
     if (!deckBuilder.isEmpty) {
-      const deckMesh = new THREE.Mesh(
-        deckBuilder.toGeometry(),
-        new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0.08 })
-      );
+      const deckMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0.08 });
+      this.attachNightLightField(deckMat, 'deck', 0.48, 0.46, 0.26, 0.065);
+      const deckMesh = new THREE.Mesh(deckBuilder.toGeometry(), deckMat);
       deckMesh.castShadow = true;
       deckMesh.receiveShadow = true;
       deckMesh.name = 'RiversideWoodenDecks';
@@ -2505,22 +2610,33 @@ export class RoadAndWaterBuilder {
       }
       if (totalLen < 12.0) continue;
 
+      const tTwin = t as TunnelRecord & { isUnifiedTwin?: boolean; cellWidth?: number; centerPierWidth?: number };
+      const isUnifiedTwin = Boolean(tTwin.isUnifiedTwin);
+      const centerPierW = isUnifiedTwin ? (tTwin.centerPierWidth ?? 0.85) : 0;
+      const centerPierHalfW = centerPierW * 0.5;
       const isMotorway = t.cls === 'motorway';
       const rawRoadHalfW = t.width * 0.5;
       const walkW = isMotorway ? 0.95 : 0.75;
       const rawBoreHalfW = rawRoadHalfW + walkW;
 
-      // Clamp twin-bore tube width cleanly when parallel sibling bores (e.g. 동부대로 지하차도, 8-11m apart) run side by side!
+      // Clamp twin-bore tube width cleanly when parallel sibling bores (e.g. wide dual-bore mountain tunnels) run side by side!
       const startClear = this.computePortalSiblingClearance(t, t.startPortal, tunnels, rawBoreHalfW);
       const endClear = this.computePortalSiblingClearance(t, t.endPortal, tunnels, rawBoreHalfW);
-      const boreHalfW = Math.min(
-        rawBoreHalfW,
-        startClear.leftBoreW,
-        startClear.rightBoreW,
-        endClear.leftBoreW,
-        endClear.rightBoreW
-      );
-      const roadHalfW = Math.min(rawRoadHalfW, Math.max(2.4, boreHalfW - 0.45));
+      const boreHalfW = isUnifiedTwin
+        ? rawBoreHalfW
+        : Math.min(
+            rawBoreHalfW,
+            startClear.leftBoreW,
+            startClear.rightBoreW,
+            endClear.leftBoreW,
+            endClear.rightBoreW
+          );
+      const roadHalfW = isUnifiedTwin
+        ? rawRoadHalfW
+        : Math.min(rawRoadHalfW, Math.max(2.4, boreHalfW - 0.45));
+      const cellRoadW = isUnifiedTwin
+        ? (tTwin.cellWidth ?? Math.max(3.5, (t.width - centerPierW) * 0.5))
+        : 0;
       const wallThick = 0.50;
       const clr = t.clearanceHeight || (isMotorway ? 6.5 : 5.4);
       const startFloorY = t.startPortal.floorY;
@@ -2591,31 +2707,101 @@ export class RoadAndWaterBuilder {
 
         // Crisp lane stripes inside tunnel
         const edgeInset = roadHalfW - 0.45;
-        for (const side of [-1, 1]) {
-          const stripeC = side === -1 && t.isOneWay ? laneYellow : laneWhite;
-          const sOff = side * edgeInset;
-          const sw = 0.14;
-          asphaltBuilder.addQuad(
-            x0 + nx0 * (sOff - sw), y0 + 0.03, z0 + nz0 * (sOff - sw),
-            x0 + nx0 * (sOff + sw), y0 + 0.03, z0 + nz0 * (sOff + sw),
-            x1 + nx1 * (sOff + sw), y1 + 0.03, z1 + nz1 * (sOff + sw),
-            x1 + nx1 * (sOff - sw), y1 + 0.03, z1 + nz1 * (sOff - sw),
-            stripeC, 0, 1, 0
-          );
-        }
-        // Dashed interior lane dividers
-        if (t.lanes >= 2 && i % 2 === 0) {
-          for (let l = 1; l < t.lanes; l++) {
-            const frac = l / t.lanes;
-            const lat = THREE.MathUtils.lerp(-edgeInset, edgeInset, frac);
-            const sw = 0.10;
+        if (isUnifiedTwin) {
+          const halfLanes = Math.max(1, Math.round(t.lanes / 2));
+          for (const side of [-1, 1]) {
+            const innerLat = side * (centerPierHalfW + 0.35);
+            const outerLat = side * edgeInset;
+            const swEdge = 0.14;
+            // Solid yellow inner median edge line alongside central divider pier
             asphaltBuilder.addQuad(
-              x0 + nx0 * (lat - sw), y0 + 0.03, z0 + nz0 * (lat - sw),
-              x0 + nx0 * (lat + sw), y0 + 0.03, z0 + nz0 * (lat + sw),
-              x1 + nx1 * (lat + sw), y1 + 0.03, z1 + nz1 * (lat + sw),
-              x1 + nx1 * (lat - sw), y1 + 0.03, z1 + nz1 * (lat - sw),
+              x0 + nx0 * (innerLat - swEdge), y0 + 0.03, z0 + nz0 * (innerLat - swEdge),
+              x0 + nx0 * (innerLat + swEdge), y0 + 0.03, z0 + nz0 * (innerLat + swEdge),
+              x1 + nx1 * (innerLat + swEdge), y1 + 0.03, z1 + nz1 * (innerLat + swEdge),
+              x1 + nx1 * (innerLat - swEdge), y1 + 0.03, z1 + nz1 * (innerLat - swEdge),
+              laneYellow, 0, 1, 0
+            );
+            // Solid white outer edge line
+            asphaltBuilder.addQuad(
+              x0 + nx0 * (outerLat - swEdge), y0 + 0.03, z0 + nz0 * (outerLat - swEdge),
+              x0 + nx0 * (outerLat + swEdge), y0 + 0.03, z0 + nz0 * (outerLat + swEdge),
+              x1 + nx1 * (outerLat + swEdge), y1 + 0.03, z1 + nz1 * (outerLat + swEdge),
+              x1 + nx1 * (outerLat - swEdge), y1 + 0.03, z1 + nz1 * (outerLat - swEdge),
               laneWhite, 0, 1, 0
             );
+            // Dashed white lane dividers inside each cell
+            if (halfLanes >= 2 && i % 2 === 0) {
+              for (let l = 1; l < halfLanes; l++) {
+                const frac = l / halfLanes;
+                const lat = THREE.MathUtils.lerp(innerLat, outerLat, frac);
+                const sw = 0.10;
+                asphaltBuilder.addQuad(
+                  x0 + nx0 * (lat - sw), y0 + 0.03, z0 + nz0 * (lat - sw),
+                  x0 + nx0 * (lat + sw), y0 + 0.03, z0 + nz0 * (lat + sw),
+                  x1 + nx1 * (lat + sw), y1 + 0.03, z1 + nz1 * (lat + sw),
+                  x1 + nx1 * (lat - sw), y1 + 0.03, z1 + nz1 * (lat - sw),
+                  laneWhite, 0, 1, 0
+                );
+              }
+            }
+          }
+
+          // Monolithic central structural concrete divider pier (dado + fireproof upper + yellow base curbs)
+          concreteBuilder.addSlopedWallSegment(
+            x0, z0, y0, y0 + dadoH,
+            x1, z1, y1, y1 + dadoH,
+            nx0, nz0, centerPierHalfW, dadoLower
+          );
+          concreteBuilder.addSlopedWallSegment(
+            x0, z0, y0 + dadoH, y0 + clr,
+            x1, z1, y1 + dadoH, y1 + clr,
+            nx0, nz0, centerPierHalfW, fireproofUpper
+          );
+          for (const side of [-1, 1]) {
+            const pLat = side * (centerPierHalfW + 0.03);
+            const px0 = x0 + nx0 * pLat, pz0 = z0 + nz0 * pLat;
+            const px1 = x1 + nx1 * pLat, pz1 = z1 + nz1 * pLat;
+            if (side < 0) {
+              concreteBuilder.addQuad(
+                px1, y1, pz1, px0, y0, pz0,
+                px0, y0 + 0.42, pz0, px1, y1 + 0.42, pz1,
+                curbYellow, -nx0, 0, -nz0
+              );
+            } else {
+              concreteBuilder.addQuad(
+                px0, y0, pz0, px1, y1, pz1,
+                px1, y1 + 0.42, pz1, px0, y0 + 0.42, pz0,
+                curbYellow, nx0, 0, nz0
+              );
+            }
+          }
+        } else {
+          for (const side of [-1, 1]) {
+            const stripeC = side === -1 && t.isOneWay ? laneYellow : laneWhite;
+            const sOff = side * edgeInset;
+            const sw = 0.14;
+            asphaltBuilder.addQuad(
+              x0 + nx0 * (sOff - sw), y0 + 0.03, z0 + nz0 * (sOff - sw),
+              x0 + nx0 * (sOff + sw), y0 + 0.03, z0 + nz0 * (sOff + sw),
+              x1 + nx1 * (sOff + sw), y1 + 0.03, z1 + nz1 * (sOff + sw),
+              x1 + nx1 * (sOff - sw), y1 + 0.03, z1 + nz1 * (sOff - sw),
+              stripeC, 0, 1, 0
+            );
+          }
+          // Dashed interior lane dividers
+          if (t.lanes >= 2 && i % 2 === 0) {
+            for (let l = 1; l < t.lanes; l++) {
+              const frac = l / t.lanes;
+              const lat = THREE.MathUtils.lerp(-edgeInset, edgeInset, frac);
+              const sw = 0.10;
+              asphaltBuilder.addQuad(
+                x0 + nx0 * (lat - sw), y0 + 0.03, z0 + nz0 * (lat - sw),
+                x0 + nx0 * (lat + sw), y0 + 0.03, z0 + nz0 * (lat + sw),
+                x1 + nx1 * (lat + sw), y1 + 0.03, z1 + nz1 * (lat + sw),
+                x1 + nx1 * (lat - sw), y1 + 0.03, z1 + nz1 * (lat - sw),
+                laneWhite, 0, 1, 0
+              );
+            }
           }
         }
 
@@ -2706,9 +2892,16 @@ export class RoadAndWaterBuilder {
           outerShellCol, nx0, 0, nz0
         );
 
-        // Continuous dual rows of glowing cool-white ceiling LED light strips
-        for (const side of [-1, 1]) {
-          const ledLat = side * (roadHalfW * 0.72);
+        // Continuous rows of glowing cool-white ceiling LED light strips (2 per cell on unified twin-cell!)
+        const ledLats = isUnifiedTwin
+          ? [
+              -(centerPierHalfW + cellRoadW * 0.28),
+              -(centerPierHalfW + cellRoadW * 0.72),
+              centerPierHalfW + cellRoadW * 0.28,
+              centerPierHalfW + cellRoadW * 0.72,
+            ]
+          : [-roadHalfW * 0.72, roadHalfW * 0.72];
+        for (const ledLat of ledLats) {
           const lw = 0.24;
           const ledY0 = y0 + clr - 0.08;
           const ledY1 = y1 + clr - 0.08;
@@ -2823,10 +3016,9 @@ export class RoadAndWaterBuilder {
     }
 
     if (!asphaltBuilder.isEmpty) {
-      const m = new THREE.Mesh(
-        asphaltBuilder.toGeometry(),
-        new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0.04 })
-      );
+      const tunnelDeckMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0.04 });
+      this.attachNightLightField(tunnelDeckMat, 'tunnel_deck', 0.62, 0.36, 0.40, 0.05);
+      const m = new THREE.Mesh(asphaltBuilder.toGeometry(), tunnelDeckMat);
       m.receiveShadow = true;
       m.name = 'TunnelRoadDecks';
       tunnelGroup.add(m);
@@ -3392,7 +3584,26 @@ export class RoadAndWaterBuilder {
     const totalPortalW = boreHalfW * 2 + leftPierW + rightPierW;
     const portalCenterShift = (rightPierW - leftPierW) * 0.5;
 
-    // 1. Sculpted Architectural Concrete Portal Headwall (Left Pier, Right Pier, Overhead Lintel, Top Cornice)
+    // 1. Sculpted Architectural Concrete Portal Headwall (Left Pier, Right Pier, [Central Pier for Unified Twin], Overhead Lintel, Top Cornice)
+    const tTwin = t as TunnelRecord & { isUnifiedTwin?: boolean; cellWidth?: number; centerPierWidth?: number };
+    const isUnifiedTwin = Boolean(tTwin.isUnifiedTwin);
+    const centerPierW = isUnifiedTwin ? (tTwin.centerPierWidth ?? 0.85) : 0;
+    const centerPierHalfW = centerPierW * 0.5;
+    const cellRoadW = isUnifiedTwin ? (tTwin.cellWidth ?? Math.max(3.5, (t.width - centerPierW) * 0.5)) : 0;
+    if (isUnifiedTwin) {
+      // Slim central structural divider pier cleanly separating the twin box cells right at the portal mouth!
+      concreteBuilder.addYawBox(
+        px,
+        fy + clr * 0.5,
+        pz,
+        centerPierW,
+        clr + 0.6,
+        headDepth + 0.15,
+        outX,
+        outZ,
+        portalConcrete
+      );
+    }
     // Left pier (slim central divider pier if shared with sibling twin bore!)
     concreteBuilder.addYawBox(
       px - rightX * (boreHalfW + leftPierW * 0.5),
@@ -3447,9 +3658,11 @@ export class RoadAndWaterBuilder {
     const portalRotY = Math.atan2(outX, outZ);
     const faceOff = headDepth * 0.5 + 0.24;
 
-    // Tunnel nameboard (동탄터널 / 동부대로 지하차도)
-    const signW = Math.min(totalPortalW * 0.60, isMotorway ? 10.6 : 7.4);
-    const signH = isMotorway ? 2.15 : 1.50;
+    // Tunnel nameboard (ONE centered wide Korean sign on unified twin-cell: 동탄순환대로 지하차도 L=106m!)
+    const signW = isUnifiedTwin
+      ? Math.min(totalPortalW * 0.56, isMotorway ? 14.0 : 10.6)
+      : Math.min(totalPortalW * 0.60, isMotorway ? 10.6 : 7.4);
+    const signH = isUnifiedTwin ? (isMotorway ? 2.35 : 1.75) : (isMotorway ? 2.15 : 1.50);
     const signTex = this.getPortalNameboardTexture(t.portalLabel || t.name, isMotorway, Math.round(totalLen));
     portalSignItems.push({
       tex: signTex,
@@ -3461,7 +3674,7 @@ export class RoadAndWaterBuilder {
       h: signH,
     });
 
-    // Yellow/black diagonal hazard chevron strips on left & right portal piers
+    // Yellow/black diagonal hazard chevron strips on outer piers (+ central divider pier on unified twin!)
     const chevH = Math.min(clr - 0.6, 4.4);
     const pQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, portalRotY, 0));
     for (const side of [-1, 1]) {
@@ -3480,31 +3693,63 @@ export class RoadAndWaterBuilder {
         )
       );
     }
-
-    // Glowing overhead Lane Control Signals (LCS ↓ green downward arrows over every lane!)
-    const laneCount = Math.max(1, Math.min(6, t.lanes));
-    const unitScale = new THREE.Vector3(1, 1, 1);
-    for (let l = 0; l < laneCount; l++) {
-      const frac = (l + 0.5) / laneCount;
-      const lat = THREE.MathUtils.lerp(-roadHalfW + 0.7, roadHalfW - 0.7, frac);
-      portalLcsMatrices.push(
+    if (isUnifiedTwin) {
+      portalChevMatrices.push(
         new THREE.Matrix4().compose(
-          new THREE.Vector3(
-            px + rightX * lat + outX * (faceOff + 0.04),
-            fy + clr + 0.52,
-            pz + rightZ * lat + outZ * (faceOff + 0.04)
-          ),
+          new THREE.Vector3(px + outX * (faceOff + 0.02), fy + 0.45 + chevH * 0.5, pz + outZ * (faceOff + 0.02)),
           pQuat,
-          unitScale
+          new THREE.Vector3(Math.max(0.55, centerPierW * 0.78), chevH, 1)
         )
       );
     }
 
-    // 3. Recessed Cut-and-Cover Approach Ramp (U-Trough Roadway + Concrete Retaining Walls + Louver Canopy + Sound Barriers)
+    // Glowing overhead Lane Control Signals (LCS ↓ green downward arrows cleanly centered over EVERY lane of BOTH cells!)
+    const unitScale = new THREE.Vector3(1, 1, 1);
+    if (isUnifiedTwin) {
+      const halfLanes = Math.max(1, Math.min(4, Math.round(t.lanes / 2)));
+      for (const side of [-1, 1]) {
+        const innerLat = side * (centerPierHalfW + 0.65);
+        const outerLat = side * Math.max(centerPierHalfW + 1.2, centerPierHalfW + cellRoadW - 0.65);
+        for (let l = 0; l < halfLanes; l++) {
+          const frac = (l + 0.5) / halfLanes;
+          const lat = THREE.MathUtils.lerp(innerLat, outerLat, frac);
+          portalLcsMatrices.push(
+            new THREE.Matrix4().compose(
+              new THREE.Vector3(
+                px + rightX * lat + outX * (faceOff + 0.04),
+                fy + clr + 0.52,
+                pz + rightZ * lat + outZ * (faceOff + 0.04)
+              ),
+              pQuat,
+              unitScale
+            )
+          );
+        }
+      }
+    } else {
+      const laneCount = Math.max(1, Math.min(6, t.lanes));
+      for (let l = 0; l < laneCount; l++) {
+        const frac = (l + 0.5) / laneCount;
+        const lat = THREE.MathUtils.lerp(-roadHalfW + 0.7, roadHalfW - 0.7, frac);
+        portalLcsMatrices.push(
+          new THREE.Matrix4().compose(
+            new THREE.Vector3(
+              px + rightX * lat + outX * (faceOff + 0.04),
+              fy + clr + 0.52,
+              pz + rightZ * lat + outZ * (faceOff + 0.04)
+            ),
+            pQuat,
+            unitScale
+          )
+        );
+      }
+    }
+
+    // 3. Recessed Cut-and-Cover Approach Ramp (Smooth Parabolic U-Trough Roadway + Retaining Walls + Coping Rail + Central Jersey Barrier)
     const endX = px + outX * approachLen;
     const endZ = pz + outZ * approachLen;
     const endGroundY = approachZone?.endRampY ?? (this.terrain.getHeightAt(endX, endZ) + 0.34);
-    const rampSteps = 9;
+    const rampSteps = isUnifiedTwin ? 14 : 9;
 
     for (let s = 0; s < rampSteps; s++) {
       const u0 = s / rampSteps;
@@ -3536,17 +3781,60 @@ export class RoadAndWaterBuilder {
         retainWallConcrete, 0, 1, 0
       );
 
-      // Approach road edge markings
-      for (const side of [-1, 1]) {
-        const edgeC = side === -1 && t.isOneWay ? laneYellow : laneWhite;
-        const lat = side * (roadHalfW - 0.45);
-        asphaltBuilder.addQuad(
-          ax + rightX * (lat - 0.14), ry0 + 0.03, az + rightZ * (lat - 0.14),
-          ax + rightX * (lat + 0.14), ry0 + 0.03, az + rightZ * (lat + 0.14),
-          bx + rightX * (lat + 0.14), ry1 + 0.03, bz + rightZ * (lat + 0.14),
-          bx + rightX * (lat - 0.14), ry1 + 0.03, bz + rightZ * (lat - 0.14),
-          edgeC, 0, 1, 0
+      // Approach road edge markings (+ per-cell yellow median & dashed lanes + tapered central Jersey barrier on unified twin-cell!)
+      if (isUnifiedTwin) {
+        const halfLanes = Math.max(1, Math.round(t.lanes / 2));
+        for (const side of [-1, 1]) {
+          const innerLat = side * (centerPierHalfW + 0.35);
+          const outerLat = side * (roadHalfW - 0.45);
+          asphaltBuilder.addQuad(
+            ax + rightX * (innerLat - 0.14), ry0 + 0.03, az + rightZ * (innerLat - 0.14),
+            ax + rightX * (innerLat + 0.14), ry0 + 0.03, az + rightZ * (innerLat + 0.14),
+            bx + rightX * (innerLat + 0.14), ry1 + 0.03, bz + rightZ * (innerLat + 0.14),
+            bx + rightX * (innerLat - 0.14), ry1 + 0.03, bz + rightZ * (innerLat - 0.14),
+            laneYellow, 0, 1, 0
+          );
+          asphaltBuilder.addQuad(
+            ax + rightX * (outerLat - 0.14), ry0 + 0.03, az + rightZ * (outerLat - 0.14),
+            ax + rightX * (outerLat + 0.14), ry0 + 0.03, az + rightZ * (outerLat + 0.14),
+            bx + rightX * (outerLat + 0.14), ry1 + 0.03, bz + rightZ * (outerLat + 0.14),
+            bx + rightX * (outerLat - 0.14), ry1 + 0.03, bz + rightZ * (outerLat - 0.14),
+            laneWhite, 0, 1, 0
+          );
+          if (halfLanes >= 2 && s % 2 === 0) {
+            for (let l = 1; l < halfLanes; l++) {
+              const frac = l / halfLanes;
+              const lat = THREE.MathUtils.lerp(innerLat, outerLat, frac);
+              asphaltBuilder.addQuad(
+                ax + rightX * (lat - 0.10), ry0 + 0.03, az + rightZ * (lat - 0.10),
+                ax + rightX * (lat + 0.10), ry0 + 0.03, az + rightZ * (lat + 0.10),
+                bx + rightX * (lat + 0.10), ry1 + 0.03, bz + rightZ * (lat + 0.10),
+                bx + rightX * (lat - 0.10), ry1 + 0.03, bz + rightZ * (lat - 0.10),
+                laneWhite, 0, 1, 0
+              );
+            }
+          }
+        }
+        // Tapered central concrete Jersey barrier continuing smoothly from central divider pier out along U-trough!
+        const bH0 = THREE.MathUtils.lerp(1.05, 0.55, u0);
+        const bH1 = THREE.MathUtils.lerp(1.05, 0.55, u1);
+        concreteBuilder.addSlopedWallSegment(
+          ax, az, ry0 - 0.25, ry0 + bH0,
+          bx, bz, ry1 - 0.25, ry1 + bH1,
+          rightX, rightZ, Math.min(0.32, centerPierHalfW * 0.78), retainWallConcrete
         );
+      } else {
+        for (const side of [-1, 1]) {
+          const edgeC = side === -1 && t.isOneWay ? laneYellow : laneWhite;
+          const lat = side * (roadHalfW - 0.45);
+          asphaltBuilder.addQuad(
+            ax + rightX * (lat - 0.14), ry0 + 0.03, az + rightZ * (lat - 0.14),
+            ax + rightX * (lat + 0.14), ry0 + 0.03, az + rightZ * (lat + 0.14),
+            bx + rightX * (lat + 0.14), ry1 + 0.03, bz + rightZ * (lat + 0.14),
+            bx + rightX * (lat - 0.14), ry1 + 0.03, bz + rightZ * (lat - 0.14),
+            edgeC, 0, 1, 0
+          );
+        }
       }
 
       // Flanking Retaining Walls (outer edge) OR sleek low concrete median Jersey barrier (shared twin-bore median!)
@@ -3583,6 +3871,14 @@ export class RoadAndWaterBuilder {
           wx1, wz1, ry1 - 0.5, top1,
           rightX, rightZ, wallThickHalf, retainWallConcrete
         );
+        // Smooth architectural concrete coping rail crowning the parabolic U-trough retaining wall
+        if (isUnifiedTwin) {
+          concreteBuilder.addSlopedWallSegment(
+            wx0, wz0, top0, top0 + 0.34,
+            wx1, wz1, top1, top1 + 0.34,
+            rightX, rightZ, wallThickHalf + 0.14, wingWallConcrete
+          );
+        }
 
         // Translucent blue-grey acoustic soundproof panels atop outer expressway retaining walls
         // (Omit when this portal feeds directly into a full-enclosure semicircular soundproof arch tunnel!)
@@ -3874,6 +4170,7 @@ export class RoadAndWaterBuilder {
       roughness: 0.86,
       metalness: 0.04,
     });
+    this.attachNightLightField(concreteMat, 'bridge_conc', 0.44, 0.38, 0.28, 0.04);
     const steelMat = new THREE.MeshStandardMaterial({
       vertexColors: true,
       roughness: 0.45,
@@ -5723,8 +6020,11 @@ export class RoadAndWaterBuilder {
           const dx = resampled[i + 1][0] - resampled[i][0];
           const dz = resampled[i + 1][1] - resampled[i][1];
           const dl = Math.hypot(dx, dz) || 1;
-          // Skip quads inside tunnel approach ramps (drawn seamlessly by buildTunnels!) so no floating slab overlaps the ramp
-          if (this.isAlignedInPortalApproach(mx, mz, dx / dl, dz / dl, Boolean(r.isLink))) continue;
+          // Skip quads inside tunnel approach ramps (drawn seamlessly by buildTunnels!) so no floating/crossing slab slices into the mouth
+          if (
+            this.isAlignedInPortalApproach(mx, mz, dx / dl, dz / dl, Boolean(r.isLink)) ||
+            this.isDepressedInPortalApproach(mx, mz, (sampleYs[i] + sampleYs[i + 1]) * 0.5)
+          ) continue;
 
           const [nx0, nz0] = sampleNorm[i];
           const [nx1, nz1] = sampleNorm[i + 1];
@@ -6326,6 +6626,7 @@ export class RoadAndWaterBuilder {
           );
       };
 
+      this.attachNightLightField(roadMat, 'road', 0.68, 0.42, 0.44, 0.055);
       const roadMesh = new THREE.Mesh(geom, roadMat);
       roadMesh.receiveShadow = true;
       roadMesh.name = 'DongtanVehicleRoads';
@@ -6417,6 +6718,7 @@ export class RoadAndWaterBuilder {
       });
       // Match road shader's exact linear aggregate asphalt color (vec3(0.036, 0.039, 0.044))
       padMat.color.setRGB(0.036, 0.039, 0.044);
+      this.attachNightLightField(padMat, 'pad', 0.68, 0.42, 0.44, 0.055);
       const padInst = new THREE.InstancedMesh(disc, padMat, junctions.length);
       const dummy = new THREE.Object3D();
       junctions.forEach((j, idx) => {
@@ -6450,6 +6752,7 @@ export class RoadAndWaterBuilder {
         polygonOffsetFactor: -2,
         polygonOffsetUnits: -2,
       });
+      this.attachNightLightField(fMat, 'foot', 0.52, 0.46, 0.30, 0.065);
       const footMesh = new THREE.Mesh(fGeom, fMat);
       footMesh.receiveShadow = true;
       footMesh.name = 'DongtanFootpaths';
@@ -6457,10 +6760,9 @@ export class RoadAndWaterBuilder {
     }
 
     if (!roadSkirtBuilder.isEmpty) {
-      const skirtMesh = new THREE.Mesh(
-        roadSkirtBuilder.toGeometry(),
-        new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.90, metalness: 0.02 })
-      );
+      const skirtMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.90, metalness: 0.02 });
+      this.attachNightLightField(skirtMat, 'skirt', 0.46, 0.40, 0.28, 0.055);
+      const skirtMesh = new THREE.Mesh(roadSkirtBuilder.toGeometry(), skirtMat);
       skirtMesh.receiveShadow = true;
       skirtMesh.name = 'RoadCurbEmbankmentSkirts';
       this.group.add(skirtMesh);
@@ -6605,6 +6907,7 @@ export class RoadAndWaterBuilder {
       polygonOffsetFactor: -5,
       polygonOffsetUnits: -5,
     });
+    this.attachNightLightField(mat, 'crosswalk', 0.62, 0.38, 0.40, 0.04);
 
     const inst = new THREE.InstancedMesh(plane, mat, crosswalks.length);
     const dummy = new THREE.Object3D();

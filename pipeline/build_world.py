@@ -3239,6 +3239,494 @@ def smooth_danji_interiors(
     }
 
 
+def _smooth_chaikin_open(pts: list[tuple[float, float]], passes: int = 2) -> list[tuple[float, float]]:
+    """Open-polyline Chaikin smoothing keeping start and end portal coordinates fixed."""
+    cur = list(pts)
+    for _ in range(passes):
+        if len(cur) < 3:
+            break
+        nxt = [cur[0]]
+        for k in range(len(cur) - 1):
+            ax, az = cur[k]
+            bx, bz = cur[k + 1]
+            nxt.append((0.75 * ax + 0.25 * bx, 0.75 * az + 0.25 * bz))
+            nxt.append((0.25 * ax + 0.75 * bx, 0.25 * az + 0.75 * bz))
+        nxt.append(cur[-1])
+        cur = nxt
+    return cur
+
+
+def _resample_polyline(pts: list[tuple[float, float]], n_samp: int) -> list[tuple[float, float]]:
+    ln = LineString(pts)
+    if ln.length < 1e-3 or n_samp <= 2:
+        return [pts[0], pts[-1]]
+    return [(float(ln.interpolate(k / (n_samp - 1), normalized=True).x), float(ln.interpolate(k / (n_samp - 1), normalized=True).y)) for k in range(n_samp)]
+
+
+def unify_and_align_twin_tunnels(tunnels_in: list[dict], dem: dict) -> tuple[list[dict], dict]:
+    """
+    Round 29 Twin-Bore Underpass & Tunnel Unifier:
+    - Pairs opposing parallel box tunnels (dot < -0.90, 5<=lat<=28m, overlap>=35%).
+    - lat <= 20.0m: merges into ONE monolithic unified twin-cell TunnelRecord
+      (`isUnifiedTwin=True`, `cellWidth=avg`, `centerPierWidth=0.85`, `width=2*cell+pier`)
+      along a dead-smooth shared spline (straight <220m & <4m dev -> razor-straight!)
+      with flush perpendicular portals (`0.00m` longitudinal stagger).
+    - 20.0m < lat <= 28.0m: keeps 2 bores strictly parallel and snaps BOTH portals onto
+      exact flush perpendicular planes (`0.00m` longitudinal stagger).
+    """
+    n = len(tunnels_in)
+    cands: list[tuple[float, float, int, int, float]] = []  # (lat, stag, i, j, dot)
+    for i in range(n):
+        ta = tunnels_in[i]
+        if ta.get("tunnelType") == "soundproof_arch" or len(ta.get("pts") or []) < 2:
+            continue
+        pa0, pa1 = ta["pts"][0], ta["pts"][-1]
+        ax, az = pa1[0] - pa0[0], pa1[1] - pa0[1]
+        al = math.hypot(ax, az) or 1.0
+        ax /= al
+        az /= al
+        nx, nz = -az, ax
+        for j in range(i + 1, n):
+            tb = tunnels_in[j]
+            if tb.get("tunnelType") == "soundproof_arch" or len(tb.get("pts") or []) < 2:
+                continue
+            if (ta.get("name") or "") != (tb.get("name") or ""):
+                continue
+            pb0, pb1 = tb["pts"][0], tb["pts"][-1]
+            bx, bz = pb1[0] - pb0[0], pb1[1] - pb0[1]
+            bl = math.hypot(bx, bz) or 1.0
+            bx /= bl
+            bz /= bl
+            dot = ax * bx + az * bz
+            if dot > -0.90:
+                continue  # strictly antiparallel opposing bores only!
+            s0 = (pb0[0] - pa0[0]) * ax + (pb0[1] - pa0[1]) * az
+            s1 = (pb1[0] - pa0[0]) * ax + (pb1[1] - pa0[1]) * az
+            if s0 > s1:
+                s0, s1 = s1, s0
+            ov = max(0.0, min(al, s1) - max(0.0, s0))
+            if ov < 0.35 * min(al, bl):
+                continue
+            lat = abs(((pb0[0] + pb1[0]) * 0.5 - (pa0[0] + pa1[0]) * 0.5) * nx + ((pb0[1] + pb1[1]) * 0.5 - (pa0[1] + pa1[1]) * 0.5) * nz)
+            if not (5.0 <= lat <= 28.0):
+                continue
+            stag = max(abs(s0), abs(s1 - al))
+            cands.append((lat, stag, i, j, dot))
+
+    cands.sort(key=lambda x: (x[0], x[1]))
+    used: set[int] = set()
+    unified_out: list[dict] = []
+    unified_cnt = 0
+    aligned_dual_cnt = 0
+
+    def _build_smooth_shared_axis(ta: dict, tb: dict) -> tuple[list[tuple[float, float]], float, float, float]:
+        pa_raw = [(float(p[0]), float(p[1])) for p in ta["pts"]]
+        pb_raw = [(float(p[0]), float(p[1])) for p in reversed(tb["pts"])]  # orient B with A
+        ax, az = pa_raw[-1][0] - pa_raw[0][0], pa_raw[-1][1] - pa_raw[0][1]
+        al = math.hypot(ax, az) or 1.0
+        bx, bz = pb_raw[-1][0] - pb_raw[0][0], pb_raw[-1][1] - pb_raw[0][1]
+        bl = math.hypot(bx, bz) or 1.0
+        ux, uz = ax / al + bx / bl, az / al + bz / bl
+        ul = math.hypot(ux, uz) or 1.0
+        ux /= ul
+        uz /= ul
+        nx, nz = -uz, ux
+        # Reference origin at mean midpoint
+        ox = 0.25 * (pa_raw[0][0] + pa_raw[-1][0] + pb_raw[0][0] + pb_raw[-1][0])
+        oz = 0.25 * (pa_raw[0][1] + pa_raw[-1][1] + pb_raw[0][1] + pb_raw[-1][1])
+        sA0 = (pa_raw[0][0] - ox) * ux + (pa_raw[0][1] - oz) * uz
+        sA1 = (pa_raw[-1][0] - ox) * ux + (pa_raw[-1][1] - oz) * uz
+        sB0 = (pb_raw[0][0] - ox) * ux + (pb_raw[0][1] - oz) * uz
+        sB1 = (pb_raw[-1][0] - ox) * ux + (pb_raw[-1][1] - oz) * uz
+        # Use full outer span when stagger <= 55m (eliminates open pit gaps under crossing intersections!);
+        # use balanced mean for extreme mountain-portal differences (>55m) so portals stay seated in slopes!
+        s_start = min(sA0, sB0) if abs(sA0 - sB0) <= 55.0 else 0.5 * (sA0 + sB0)
+        s_end = max(sA1, sB1) if abs(sA1 - sB1) <= 55.0 else 0.5 * (sA1 + sB1)
+        tot_l = max(10.0, s_end - s_start)
+        n_samp = max(4, min(60, int(math.ceil(tot_l / 12.0)) + 1))
+
+        # Project lateral offset of each resampled point onto smooth shared centerline
+        def _interp_along(pts_r: list[tuple[float, float]], s_q: float) -> float:
+            # Find nearest segment along chord projection; clamp ends
+            best_lat = 0.0
+            best_ds = 1e9
+            for px, pz in pts_r:
+                sp = (px - ox) * ux + (pz - oz) * uz
+                ds = abs(sp - s_q)
+                if ds < best_ds:
+                    best_ds = ds
+                    best_lat = (px - ox) * nx + (pz - oz) * nz
+            return best_lat
+
+        # Smooth midpoint curve across overlapping interior using exact linear-interpolated resampling
+        sa_r = _resample_polyline(pa_raw, n_samp)
+        sb_r = _resample_polyline(pb_raw, n_samp)
+        m_pts: list[tuple[float, float]] = []
+        for k in range(n_samp):
+            t = k / (n_samp - 1)
+            s_q = s_start + tot_l * t
+            la = _interp_along(sa_r, s_q)
+            lb = _interp_along(sb_r, s_q)
+            lat_mid = 0.5 * (la + lb)
+            m_pts.append((ox + ux * s_q + nx * lat_mid, oz + uz * s_q + nz * lat_mid))
+
+        # Check lateral curvature relative to straight chord between M[0] and M[-1]
+        cx0, cz0 = m_pts[0]
+        cx1, cz1 = m_pts[-1]
+        clx, clz = cx1 - cx0, cz1 - cz0
+        cl_len = math.hypot(clx, clz) or 1.0
+        cnx, cnz = -clz / cl_len, clx / cl_len
+        max_dev = max(abs((px - cx0) * cnx + (pz - cz0) * cnz) for px, pz in m_pts)
+        if tot_l < 220.0 and max_dev < 4.0:
+            # Straight urban underpass -> razor-straight!
+            m_smooth = [(cx0, cz0), (cx1, cz1)]
+        else:
+            m_smooth = _smooth_chaikin_open(m_pts, passes=2)
+            # Keep compact clean vertex count
+            if len(m_smooth) > 24:
+                m_smooth = _resample_polyline(m_smooth, 24)
+        # Signed lateral offset of A vs M (for aligned dual bores)
+        mean_lat_a = float(np.mean([(px - ox) * nx + (pz - oz) * nz for px, pz in pa_raw]))
+        mean_lat_b = float(np.mean([(px - ox) * nx + (pz - oz) * nz for px, pz in pb_raw]))
+        half_sep = 0.5 * abs(mean_lat_a - mean_lat_b)
+        sign_a = 1.0 if mean_lat_a >= mean_lat_b else -1.0
+        return m_smooth, half_sep, sign_a, tot_l
+
+    def _make_portals(pts_f: list[list[float]], ref_tun: dict, force_floor: float | None = None, force_gy: float | None = None) -> tuple[dict, dict, float]:
+        p_s, p_s1 = pts_f[0], pts_f[1]
+        p_e, p_e1 = pts_f[-1], pts_f[-2]
+        yaw_s = math.atan2(p_s1[1] - p_s[1], p_s1[0] - p_s[0])
+        yaw_e = math.atan2(p_e1[1] - p_e[1], p_e1[0] - p_e[0])
+        clr = float(ref_tun.get("clearanceHeight", 5.8))
+        plab = ref_tun.get("portalLabel") or ""
+        if plab == "영천지하차도":
+            gy_s = gy_e = 6.70
+            fl_s = fl_e = fl_y = 1.20
+        elif plab == "동탄숲 생태터널":
+            d0x, d0z = p_s[0] - p_s1[0], p_s[1] - p_s1[1]
+            l0 = math.hypot(d0x, d0z) or 1.0
+            d1x, d1z = p_e[0] - p_e1[0], p_e[1] - p_e1[1]
+            l1 = math.hypot(d1x, d1z) or 1.0
+            fl_s = round(sample_pre_dem(dem, p_s[0] + d0x / l0 * 110.0, p_s[1] + d0z / l0 * 110.0), 2)
+            fl_e = round(sample_pre_dem(dem, p_e[0] + d1x / l1 * 110.0, p_e[1] + d1z / l1 * 110.0), 2)
+            fl_y = round(0.5 * (fl_s + fl_e), 2)
+            gy_s = round(sample_pre_dem(dem, p_s[0], p_s[1]), 2)
+            gy_e = round(sample_pre_dem(dem, p_e[0], p_e[1]), 2)
+        else:
+            gy_s = round(sample_pre_dem(dem, p_s[0], p_s[1]), 2) if force_gy is None else round(force_gy, 2)
+            gy_e = round(sample_pre_dem(dem, p_e[0], p_e[1]), 2) if force_gy is None else round(force_gy, 2)
+            if force_floor is not None:
+                fl_s = fl_e = fl_y = round(force_floor, 2)
+            else:
+                fl_s = round(gy_s - (clr + 1.25), 2)
+                fl_e = round(gy_e - (clr + 1.25), 2)
+                fl_y = round(min(fl_s, fl_e), 2)
+        sp = {"x": p_s[0], "z": p_s[1], "yaw": round(yaw_s, 3), "groundY": gy_s, "floorY": fl_s}
+        ep = {"x": p_e[0], "z": p_e[1], "yaw": round(yaw_e, 3), "groundY": gy_e, "floorY": fl_e}
+        return sp, ep, fl_y
+
+    for lat, _stag, i, j, _dot in cands:
+        if i in used or j in used:
+            continue
+        used.add(i)
+        used.add(j)
+        ta, tb = tunnels_in[i], tunnels_in[j]
+        m_smooth, half_sep, sign_a, _tot_l = _build_smooth_shared_axis(ta, tb)
+
+        if lat <= 20.0:
+            # A) Close Urban Underpass / Twin-Cell Box -> ONE monolithic unified twin-cell TunnelRecord!
+            pts_f = [[round(px, 1), round(pz, 1)] for px, pz in m_smooth]
+            cell_w = round(0.5 * (float(ta["width"]) + float(tb["width"])), 2)
+            pier_w = 0.85
+            tot_w = round(2.0 * cell_w + pier_w, 2)
+            sp, ep, fl_y = _make_portals(pts_f, ta)
+            merged_rec = dict(ta)
+            merged_rec["pts"] = pts_f
+            merged_rec["width"] = tot_w
+            merged_rec["lanes"] = int(ta["lanes"]) + int(tb["lanes"])
+            merged_rec["isOneWay"] = False
+            merged_rec["isUnifiedTwin"] = True
+            merged_rec["cellWidth"] = cell_w
+            merged_rec["centerPierWidth"] = pier_w
+            merged_rec["floorY"] = fl_y
+            merged_rec["startPortal"] = sp
+            merged_rec["endPortal"] = ep
+            unified_out.append(merged_rec)
+            unified_cnt += 1
+        else:
+            # B) Wide Dual-Bore Mountain/Expressway Tunnel -> 2 strictly parallel bores, flush perpendicular portals!
+            n_m = len(m_smooth)
+            pts_a: list[list[float]] = []
+            pts_b: list[list[float]] = []
+            for k in range(n_m):
+                pa = m_smooth[max(0, k - 1)]
+                pb = m_smooth[min(n_m - 1, k + 1)]
+                tx, tz = pb[0] - pa[0], pb[1] - pa[1]
+                tl = math.hypot(tx, tz) or 1.0
+                nx, nz = -tz / tl, tx / tl
+                mx, mz = m_smooth[k]
+                off_a = sign_a * half_sep
+                pts_a.append([round(mx + nx * off_a, 2), round(mz + nz * off_a, 2)])
+                pts_b.append([round(mx - nx * off_a, 2), round(mz - nz * off_a, 2)])
+            pts_b_rev = list(reversed(pts_b))
+            spa, epa, fya = _make_portals(pts_a, ta)
+            spb, epb, fyb = _make_portals(pts_b_rev, tb)
+            ra = dict(ta)
+            ra["pts"] = pts_a
+            ra["floorY"] = fya
+            ra["startPortal"] = spa
+            ra["endPortal"] = epa
+            rb = dict(tb)
+            rb["pts"] = pts_b_rev
+            rb["floorY"] = fyb
+            rb["startPortal"] = spb
+            rb["endPortal"] = epb
+            unified_out.append(ra)
+            unified_out.append(rb)
+            aligned_dual_cnt += 1
+
+    # Keep all unpaired tunnels (incl. soundproof_arch & single-bore tunnels) cleanly
+    for i, t in enumerate(tunnels_in):
+        if i not in used:
+            unified_out.append(t)
+
+    # Renumber IDs cleanly
+    for idx_u, t in enumerate(unified_out, 1):
+        t["id"] = f"tunnel-{idx_u}"
+
+    # Verify max longitudinal stagger across any remaining opposing parallel pair
+    # using exact local portal-plane tangent (so curved dual-bore tunnels are measured
+    # flush perpendicular to their actual road mouth rather than the chord!).
+    max_stag = 0.0
+    max_chord_stag = 0.0
+    staggered_pairs = 0
+    for i in range(len(unified_out)):
+        ta = unified_out[i]
+        if ta.get("tunnelType") == "soundproof_arch" or len(ta["pts"]) < 2:
+            continue
+        pa0, pa1 = ta["pts"][0], ta["pts"][-1]
+        ax, az = pa1[0] - pa0[0], pa1[1] - pa0[1]
+        al = math.hypot(ax, az) or 1.0
+        ax /= al
+        az /= al
+        nx, nz = -az, ax
+        for j in range(i + 1, len(unified_out)):
+            tb = unified_out[j]
+            if tb.get("tunnelType") == "soundproof_arch" or len(tb["pts"]) < 2:
+                continue
+            if (ta.get("name") or "") != (tb.get("name") or ""):
+                continue
+            pb0, pb1 = tb["pts"][0], tb["pts"][-1]
+            bx, bz = pb1[0] - pb0[0], pb1[1] - pb0[1]
+            bl = math.hypot(bx, bz) or 1.0
+            if (ax * bx + az * bz) / bl > -0.90:
+                continue
+            s0 = (pb0[0] - pa0[0]) * ax + (pb0[1] - pa0[1]) * az
+            s1 = (pb1[0] - pa0[0]) * ax + (pb1[1] - pa0[1]) * az
+            if s0 > s1:
+                s0, s1 = s1, s0
+            ov = max(0.0, min(al, s1) - max(0.0, s0))
+            if ov < 0.35 * min(al, bl):
+                continue
+            lat = abs(((pb0[0] + pb1[0]) * 0.5 - (pa0[0] + pa1[0]) * 0.5) * nx + ((pb0[1] + pb1[1]) * 0.5 - (pa0[1] + pa1[1]) * 0.5) * nz)
+            if not (5.0 <= lat <= 28.0):
+                continue
+            chord_stag = max(abs(s0), abs(s1 - al))
+            max_chord_stag = max(max_chord_stag, chord_stag)
+            # Local portal-plane tangent (mean inward tangent cancels ±off curvature term)
+            vasx, vasz = ta["pts"][1][0] - pa0[0], ta["pts"][1][1] - pa0[1]
+            vasl = math.hypot(vasx, vasz) or 1.0
+            vbsx, vbsz = tb["pts"][-2][0] - pb1[0], tb["pts"][-2][1] - pb1[1]
+            vbsl = math.hypot(vbsx, vbsz) or 1.0
+            tsx, tsz = vasx / vasl + vbsx / vbsl, vasz / vasl + vbsz / vbsl
+            tsl = math.hypot(tsx, tsz) or 1.0
+            stag0 = abs((pb1[0] - pa0[0]) * (tsx / tsl) + (pb1[1] - pa0[1]) * (tsz / tsl))
+
+            vaex, vaez = ta["pts"][-2][0] - pa1[0], ta["pts"][-2][1] - pa1[1]
+            vael = math.hypot(vaex, vaez) or 1.0
+            vbex, vbez = tb["pts"][1][0] - pb0[0], tb["pts"][1][1] - pb0[1]
+            vbel = math.hypot(vbex, vbez) or 1.0
+            tex, tez = vaex / vael + vbex / vbel, vaez / vael + vbez / vbel
+            tel = math.hypot(tex, tez) or 1.0
+            stag1 = abs((pb0[0] - pa1[0]) * (tex / tel) + (pb0[1] - pa1[1]) * (tez / tel))
+
+            stag = max(stag0, stag1)
+            max_stag = max(max_stag, stag)
+            if stag > 0.15:
+                staggered_pairs += 1
+                print(f"      [WARN] staggered pair [{ta['id']}, {tb['id']}] {ta.get('name')} lat={lat:.1f}m stag={stag:.3f}m (s0={stag0:.3f}, s1={stag1:.3f})")
+
+    return unified_out, {
+        "before": n,
+        "after": len(unified_out),
+        "unifiedTwin": unified_cnt,
+        "alignedDual": aligned_dual_cnt,
+        "maxPortalStagger": round(max_stag, 3),
+        "maxChordStagger": round(max_chord_stag, 3),
+        "staggeredPairs": staggered_pairs,
+    }
+
+
+def _trim_roads_intruding_tunnels(
+    roads_list: list[dict],
+    tunnels_list: list[dict],
+    is_raw: bool = False,
+) -> tuple[int, int]:
+    """
+    Round 29b: Trim surface roads that still intrude inside newly unified/aligned
+    tunnel boxes (e.g., staggered old approach remnants like ROAD[1198] extending
+    18.4m past tunnel-10's flush west portal) AND pull back minor residential/
+    service/unclassified T-junction stubs that terminate inside an open U-trough
+    mouth (so no floating slab slices across a portal opening).
+    """
+    from shapely.geometry import Polygon as _Poly
+    from shapely.ops import unary_union as _uunion
+
+    box_tuns = [
+        t for t in tunnels_list
+        if t.get("tunnelType") != "soundproof_arch" and len(t.get("pts") or []) >= 2
+    ]
+    if not box_tuns:
+        return 0, 0
+
+    def _u_trough_poly(tun: dict, pk: str, app_len: float = 42.0, pad: float = 2.5):
+        pt = tun[pk]
+        px, pz, pyaw = float(pt["x"]), float(pt["z"]), float(pt["yaw"])
+        ox, oz = -math.cos(pyaw), -math.sin(pyaw)
+        tx, tz = -oz, ox
+        hw = float(tun["width"]) * 0.5 + pad
+        return _Poly([
+            (px + ox * -2.0 + tx * -hw, pz + oz * -2.0 + tz * -hw),
+            (px + ox * app_len + tx * -hw, pz + oz * app_len + tz * -hw),
+            (px + ox * app_len + tx * hw, pz + oz * app_len + tz * hw),
+            (px + ox * -2.0 + tx * hw, pz + oz * -2.0 + tz * hw),
+        ])
+
+    entries = []
+    for t in box_tuns:
+        tln = LineString(t["pts"])
+        hw_b = float(t["width"]) * 0.5 + 0.6
+        box_poly = tln.buffer(hw_b, cap_style=2)
+        if t.get("isUnifiedTwin") or t.get("cls") in ("motorway", "trunk", "primary", "secondary"):
+            u_guard = _uunion([box_poly, _u_trough_poly(t, "startPortal"), _u_trough_poly(t, "endPortal")])
+        else:
+            u_guard = box_poly
+        base_nm = (t.get("name") or "").replace(" 지하차도", "").replace("지하차도", "").replace(" 터널", "").replace("터널", "").strip()
+        entries.append((t, tln, box_poly, u_guard, base_nm))
+
+    e_tree = STRtree([e[2] for e in entries])
+    u_tree = STRtree([e[3] for e in entries])
+
+    def _interp_ys(orig_pts: list, orig_ys: list, new_coords: list[tuple[float, float]]) -> list[float]:
+        cum = [0.0]
+        for k in range(1, len(orig_pts)):
+            cum.append(cum[-1] + math.hypot(orig_pts[k][0] - orig_pts[k - 1][0], orig_pts[k][1] - orig_pts[k - 1][1]))
+        orig_ln = LineString(orig_pts)
+        out_ys = []
+        for cx, cz in new_coords:
+            s_q = float(orig_ln.project(Point(cx, cz)))
+            out_ys.append(round(float(np.interp(s_q, cum, orig_ys)), 2))
+        return out_ys
+
+    def _apply_trim(r: dict, diff_ln) -> bool:
+        if diff_ln.is_empty:
+            return False
+        kept = None
+        if isinstance(diff_ln, LineString):
+            if diff_ln.length >= 4.0:
+                kept = diff_ln
+        elif hasattr(diff_ln, "geoms"):
+            lparts = [g for g in diff_ln.geoms if isinstance(g, LineString) and g.length >= 4.0]
+            if lparts:
+                kept = max(lparts, key=lambda g: g.length)
+        if kept is None:
+            return False
+        new_coords = [(round(float(x), 1), round(float(z), 1)) for x, z in kept.coords]
+        if len(new_coords) < 2:
+            return False
+        orig_pts = r.get("pts")
+        orig_ys = r.get("ptYs")
+        if orig_ys and orig_pts and len(orig_ys) == len(orig_pts):
+            new_ys = _interp_ys(orig_pts, orig_ys, new_coords)
+            r["ptYs"] = new_ys
+            r["startY"] = new_ys[0]
+            r["endY"] = new_ys[-1]
+        r["pts"] = [[cx, cz] for cx, cz in new_coords]
+        if is_raw:
+            r["line"] = kept
+        return True
+
+    def _local_tan(tln: LineString, pt_xy: tuple[float, float]) -> tuple[float, float]:
+        s = float(tln.project(Point(pt_xy[0], pt_xy[1])))
+        d = min(2.0, max(0.25, tln.length * 0.05))
+        p0 = tln.interpolate(max(0.0, s - d))
+        p1 = tln.interpolate(min(tln.length, s + d))
+        tx, tz = p1.x - p0.x, p1.y - p0.y
+        tl = math.hypot(tx, tz) or 1.0
+        return tx / tl, tz / tl
+
+    approach_trimmed = 0
+    stub_trimmed = 0
+    for r in roads_list:
+        if r.get("isTunnel") or r.get("isBridge") or r["cls"] == "footway" or (r.get("layer") or 0) != 0:
+            continue
+        rln = r["line"] if is_raw and "line" in r else LineString(r["pts"])
+        if rln.length < 4.0:
+            continue
+        p0 = (rln.coords[0][0], rln.coords[0][1])
+        p1 = (rln.coords[-1][0], rln.coords[-1][1])
+        # Protect 치동천5교교차로 tabletop
+        if (2440.0 <= p0[0] <= 2555.0 and -480.0 <= p0[1] <= -340.0) or (2440.0 <= p1[0] <= 2555.0 and -480.0 <= p1[1] <= -340.0):
+            continue
+
+        # 1) Same-axis approach remnant extending inside a unified/aligned tunnel box
+        r_cls = r["cls"]
+        r_nm = r.get("name") or ""
+        if r_cls in ("motorway", "trunk", "primary", "secondary") or r_nm:
+            for ti in e_tree.query(rln):
+                t, tln, box_poly, _ug, base_nm = entries[int(ti)]
+                # Require an endpoint inside the tunnel box (never clip continuous elevated frontage roads!)
+                p0_in = box_poly.contains(Point(p0))
+                p1_in = box_poly.contains(Point(p1))
+                if not (p0_in or p1_in):
+                    continue
+                ref_p = p0 if p0_in else p1
+                ttx, ttz = _local_tan(tln, ref_p)
+                rtx, rtz = p1[0] - p0[0], p1[1] - p0[1]
+                rtl = math.hypot(rtx, rtz) or 1.0
+                if abs((rtx / rtl) * ttx + (rtz / rtl) * ttz) < 0.72:
+                    continue
+                if r_cls not in ("motorway", "trunk", "primary", "secondary"):
+                    if not (base_nm and base_nm in r_nm):
+                        continue
+                # Never slice a road into pieces on a minor overhang — trim cleanly from box_poly
+                diff_ln = rln.difference(box_poly)
+                if _apply_trim(r, diff_ln):
+                    rln = r["line"] if is_raw and "line" in r else LineString(r["pts"])
+                    p0 = (rln.coords[0][0], rln.coords[0][1])
+                    p1 = (rln.coords[-1][0], rln.coords[-1][1])
+                    approach_trimmed += 1
+
+        # 2) Minor residential/service/unclassified T-junction stubs terminating inside a box or open U-trough
+        if r_cls in ("residential", "service", "unclassified"):
+            for ti in u_tree.query(rln):
+                t, _tln, _bp, u_guard, _base_nm = entries[int(ti)]
+                if not t.get("isUnifiedTwin") and t.get("cls") not in ("motorway", "trunk", "primary", "secondary"):
+                    continue
+                p0_in = u_guard.contains(Point(p0))
+                p1_in = u_guard.contains(Point(p1))
+                if not (p0_in or p1_in):
+                    continue
+                diff_ln = rln.difference(u_guard)
+                if _apply_trim(r, diff_ln):
+                    rln = r["line"] if is_raw and "line" in r else LineString(r["pts"])
+                    p0 = (rln.coords[0][0], rln.coords[0][1])
+                    p1 = (rln.coords[-1][0], rln.coords[-1][1])
+                    stub_trimmed += 1
+
+    return approach_trimmed, stub_trimmed
+
+
 def carve_tunnel_portal_approaches(
     dem: dict,
     tunnels: list[dict],
@@ -6053,6 +6541,19 @@ def main() -> None:
                             longest = max(lparts, key=lambda g: g.length)
                             r["line"] = longest
                             r["pts"] = [[round(x, 1), round(z, 1)] for x, z in longest.coords]
+
+    # Round 29: Auto-pair, smooth & flush-align ALL parallel opposing twin-bore underpasses & tunnels!
+    tunnels_out, r29_tun_stats = unify_and_align_twin_tunnels(tunnels_out, dem)
+    print(
+        f"      Round 29 twin-tunnel unifier: {r29_tun_stats['before']} -> {r29_tun_stats['after']} tunnels | "
+        f"unifiedTwin={r29_tun_stats['unifiedTwin']}, alignedDual={r29_tun_stats['alignedDual']} | "
+        f"maxPortalStagger={r29_tun_stats['maxPortalStagger']:.3f}m, staggeredPairs={r29_tun_stats['staggeredPairs']}"
+    )
+    assert r29_tun_stats["staggeredPairs"] == 0, f"FATAL: {r29_tun_stats['staggeredPairs']} staggered tunnel pairs remain (max {r29_tun_stats['maxPortalStagger']:.3f}m)!"
+
+    # Round 29b Pass 1: Trim co-aligned approach remnants & minor T-junction stubs inside unified tunnel boxes/U-troughs
+    _r29b_app1, _r29b_stb1 = _trim_roads_intruding_tunnels(raw_roads, tunnels_out, is_raw=True)
+    print(f"      Round 29b portal trim (Pass 1 raw): approach_trimmed={_r29b_app1}, stub_trimmed={_r29b_stb1}")
 
     carve_tunnel_portal_approaches(
         dem,
@@ -9227,8 +9728,81 @@ def main() -> None:
     for priv_key in ("_source", "_array", "_pre_array", "_xs", "_zs", "_dev_mask", "_stream_profiles"):
         dem.pop(priv_key, None)
 
+    # Round 29: Ensure overhead crossing surface roads stay strictly >= tunnelRoofY + 0.35m above box tunnels
+    # and co-aligned surface approaches ramp cleanly along a smooth cosine curve into portal mouths!
+    if tunnels_out:
+        _r29b_app2, _r29b_stb2 = _trim_roads_intruding_tunnels(roads_out, tunnels_out, is_raw=False)
+        print(f"      Round 29b portal trim (Pass 2 final): approach_trimmed={_r29b_app2}, stub_trimmed={_r29b_stb2}")
+        _r29_ov_fixed = 0
+        _r29_app_fixed = 0
+        _box_tuns = [t for t in tunnels_out if t.get("tunnelType") != "soundproof_arch" and len(t.get("pts") or []) >= 2]
+        _bt_lns = [LineString(t["pts"]) for t in _box_tuns]
+        _bt_tree = STRtree(_bt_lns) if _bt_lns else None
+        if _bt_tree is not None:
+            for _rr in roads_out:
+                if _rr.get("isTunnel") or _rr["cls"] == "footway" or (_rr.get("layer") or 0) != 0:
+                    continue
+                _pts_r = _rr["pts"]
+                _ys_r = _rr.get("ptYs")
+                if not _ys_r or len(_pts_r) < 2:
+                    continue
+                _rln = LineString(_pts_r)
+                for _ti in _bt_tree.query(_rln.buffer(16.0)):
+                    _ti = int(_ti)
+                    _tun = _box_tuns[_ti]
+                    _tln = _bt_lns[_ti]
+                    _t_roof = float(_tun["floorY"]) + float(_tun.get("clearanceHeight", 5.8)) + 0.85
+                    _hw_t = float(_tun["width"]) * 0.5 + 1.5
+                    # Crossing overhead surface road guard
+                    _pa0, _pa1 = _tun["pts"][0], _tun["pts"][-1]
+                    _tax, _taz = _pa1[0] - _pa0[0], _pa1[1] - _pa0[1]
+                    _tal = math.hypot(_tax, _taz) or 1.0
+                    _tax /= _tal
+                    _taz /= _tal
+                    _ra0, _ra1 = _pts_r[0], _pts_r[-1]
+                    _rax, _raz = _ra1[0] - _ra0[0], _ra1[1] - _ra0[1]
+                    _ral = math.hypot(_rax, _raz) or 1.0
+                    _dot_rt = abs((_rax / _ral) * _tax + (_raz / _ral) * _taz)
+                    if _dot_rt < 0.55:
+                        for _vk, (_vx, _vz) in enumerate(_pts_r):
+                            if 2440.0 <= _vx <= 2555.0 and -480.0 <= _vz <= -340.0:
+                                continue
+                            if Point(_vx, _vz).distance(_tln) <= _hw_t:
+                                if _ys_r[_vk] < _t_roof + 0.35:
+                                    _ys_r[_vk] = round(_t_roof + 0.35, 2)
+                                    if _vk == 0:
+                                        _rr["startY"] = _ys_r[_vk]
+                                    elif _vk == len(_pts_r) - 1:
+                                        _rr["endY"] = _ys_r[_vk]
+                                    _r29_ov_fixed += 1
+                    elif _dot_rt >= 0.72 and not _rr.get("isBridge"):
+                        # Smooth co-aligned approach road vertices within 0..48m outside portal mouth
+                        for _pk in ("startPortal", "endPortal"):
+                            _pt = _tun[_pk]
+                            _px_p, _pz_p = float(_pt["x"]), float(_pt["z"])
+                            _ox, _oz = -math.cos(float(_pt["yaw"])), -math.sin(float(_pt["yaw"]))
+                            _pgy = float(_pt["groundY"])
+                            for _vk, (_vx, _vz) in enumerate(_pts_r):
+                                if 2440.0 <= _vx <= 2555.0 and -480.0 <= _vz <= -340.0:
+                                    continue
+                                _dxp, _dzp = _vx - _px_p, _vz - _pz_p
+                                _along = _dxp * _ox + _dzp * _oz
+                                _lat_p = abs(-_dxp * _oz + _dzp * _ox)
+                                if 0.0 <= _along <= 48.0 and _lat_p <= _hw_t:
+                                    _u = _along / 48.0
+                                    _sm = _u * _u * (3.0 - 2.0 * _u)
+                                    _tgt = _pgy * (1.0 - _sm) + _ys_r[_vk] * _sm
+                                    if abs(_tgt - _ys_r[_vk]) > 0.08:
+                                        _ys_r[_vk] = round(_tgt, 2)
+                                        if _vk == 0:
+                                            _rr["startY"] = _ys_r[_vk]
+                                        elif _vk == len(_pts_r) - 1:
+                                            _rr["endY"] = _ys_r[_vk]
+                                        _r29_app_fixed += 1
+        print(f"      Round 29 tunnel clearance sync: overhead_raised={_r29_ov_fixed}, approach_smoothed={_r29_app_fixed}")
+
     dataset = {
-        "version": 21,
+        "version": 22,
         "originWgs84": [ORIGIN_LAT, ORIGIN_LON],
         "epsg": "EPSG:5179",
         "chunkSize": CHUNK_SIZE,

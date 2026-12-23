@@ -12,6 +12,7 @@ import type {
 } from '../types/world';
 import { getBrandPalette } from './BrandPalettes';
 import type { TerrainSystem } from './TerrainSampler';
+import type { NightLightFieldUniforms } from './SkyAndLightingSystem';
 
 export interface DanjiExtraData {
   danjiPlazas?: DanjiSubZoneRecord[];
@@ -479,6 +480,96 @@ export class DanjiLandscapeBuilder {
     this.lodChunks.push({ object, box, maxVisibleDist, maxShadowDist });
   }
 
+  private readonly nightLightDummyTex = (() => {
+    const t = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, THREE.RGBAFormat);
+    t.needsUpdate = true;
+    return t;
+  })();
+  private readonly nightLightUniforms = {
+    uNightLightMap: { value: this.nightLightDummyTex as THREE.DataTexture },
+    uNightLightBounds: { value: new THREE.Vector4(0, 0, 0.0001, 0.0001) },
+    uNightLightIntensity: { value: 0 },
+  };
+  private readonly compiledNightShaders: Array<Record<string, THREE.IUniform>> = [];
+
+  /** Connects the shared baked urban streetlight field to courtyard plazas, walkways, fire lanes, garden mounds & rooftop sky-gardens. */
+  public setNightLightField(uniforms: NightLightFieldUniforms): void {
+    this.nightLightUniforms.uNightLightMap = uniforms.uNightLightMap;
+    this.nightLightUniforms.uNightLightBounds = uniforms.uNightLightBounds;
+    this.nightLightUniforms.uNightLightIntensity = uniforms.uNightLightIntensity;
+    for (const s of this.compiledNightShaders) {
+      s.uNightLightMap = uniforms.uNightLightMap;
+      s.uNightLightBounds = uniforms.uNightLightBounds;
+      s.uNightLightIntensity = uniforms.uNightLightIntensity;
+    }
+  }
+
+  /**
+   * Adds baked streetlamp/courtyard light pools (zero GPU point lights) plus a gentle warm bollard-glow ambient
+   * to an existing standard material. Zero effect in daytime (`uNightLightIntensity === 0`).
+   */
+  private attachNightLightField(
+    mat: THREE.MeshStandardMaterial,
+    cacheTag: string,
+    rScale: number,
+    gScale: number,
+    bScale: number,
+    baseLift: number,
+    warmAmbient: number
+  ): void {
+    const prevCompile = mat.onBeforeCompile;
+    const prevCacheKey = mat.customProgramCacheKey?.bind(mat);
+    mat.customProgramCacheKey = () => `${prevCacheKey ? prevCacheKey() : ''}_dnl_${cacheTag}`;
+    mat.onBeforeCompile = (shader, renderer) => {
+      if (prevCompile) prevCompile(shader, renderer);
+      shader.uniforms.uNightLightMap = this.nightLightUniforms.uNightLightMap;
+      shader.uniforms.uNightLightBounds = this.nightLightUniforms.uNightLightBounds;
+      shader.uniforms.uNightLightIntensity = this.nightLightUniforms.uNightLightIntensity;
+      this.compiledNightShaders.push(shader.uniforms);
+
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vDnlWorld;')
+        .replace(
+          '#include <worldpos_vertex>',
+          `#include <worldpos_vertex>
+          vec4 dnlWp = vec4(transformed, 1.0);
+          #ifdef USE_INSTANCING
+            dnlWp = instanceMatrix * dnlWp;
+          #endif
+          vDnlWorld = (modelMatrix * dnlWp).xyz;`
+        );
+
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          uniform sampler2D uNightLightMap;
+          uniform vec4 uNightLightBounds;
+          uniform float uNightLightIntensity;
+          varying vec3 vDnlWorld;`
+        )
+        .replace(
+          '#include <emissivemap_fragment>',
+          `#include <emissivemap_fragment>
+          if (uNightLightIntensity > 0.001) {
+            vec3 dnlLight = vec3(1.0, 0.72, 0.38) * ${warmAmbient.toFixed(3)};
+            vec2 dnlUv = vec2(
+              (vDnlWorld.x - uNightLightBounds.x) * uNightLightBounds.z,
+              (vDnlWorld.z - uNightLightBounds.y) * uNightLightBounds.w
+            );
+            if (dnlUv.x >= 0.0 && dnlUv.x <= 1.0 && dnlUv.y >= 0.0 && dnlUv.y <= 1.0) {
+              vec3 dnlPool = texture2D(uNightLightMap, dnlUv).rgb;
+              dnlLight +=
+                dnlPool.r * vec3(1.0, 0.78, 0.46) * ${rScale.toFixed(3)} +
+                dnlPool.g * vec3(1.0, 0.68, 0.34) * ${gScale.toFixed(3)} +
+                dnlPool.b * vec3(0.86, 0.92, 1.0) * ${bScale.toFixed(3)};
+            }
+            totalEmissiveRadiance += dnlLight * (diffuseColor.rgb + ${baseLift.toFixed(3)}) * uNightLightIntensity;
+          }`
+        );
+    };
+  }
+
   public update(nightMix: number, elapsedSec?: number, cameraPos?: THREE.Vector3): void {
     if (elapsedSec !== undefined) {
       this.waterUniforms.uTime.value = elapsedSec;
@@ -698,6 +789,7 @@ export class DanjiLandscapeBuilder {
           );
       };
 
+      this.attachNightLightField(mat, 'plaza', 0.36, 0.50, 0.18, 0.08, 0.28);
       const mesh = new THREE.Mesh(geom, mat);
       mesh.receiveShadow = true;
       mesh.name = 'DanjiGranitePlazas';
@@ -829,6 +921,7 @@ export class DanjiLandscapeBuilder {
           );
       };
 
+      this.attachNightLightField(mat, 'fireLane', 0.38, 0.34, 0.20, 0.07, 0.16);
       const mesh = new THREE.Mesh(geom, mat);
       mesh.receiveShadow = true;
       mesh.name = 'DanjiFireLanes';
@@ -1105,6 +1198,7 @@ export class DanjiLandscapeBuilder {
         );
     };
 
+    this.attachNightLightField(mat, 'walkway', 0.40, 0.46, 0.20, 0.08, 0.30);
     const mesh = new THREE.Mesh(geom, mat);
     mesh.receiveShadow = true;
     mesh.name = 'DanjiWalkways';
@@ -1463,6 +1557,8 @@ export class DanjiLandscapeBuilder {
         );
     };
 
+    this.attachNightLightField(curbMat, 'bedCurb', 0.30, 0.38, 0.14, 0.05, 0.14);
+    this.attachNightLightField(sMat, 'bedMound', 0.26, 0.34, 0.12, 0.05, 0.12);
     for (let ci = 0; ci < numCells; ci++) {
       if (curbBufs[ci].idx.length > 0) {
         const cMesh = this.finalizeBuf(curbBufs[ci], curbMat, `DanjiPlantingCurbs_c${ci}`, true);
@@ -2655,6 +2751,7 @@ export class DanjiLandscapeBuilder {
         );
     };
 
+    this.attachNightLightField(solidMat, 'facSolid', 0.30, 0.42, 0.14, 0.06, 0.10);
     const metalMat = new THREE.MeshStandardMaterial({
       vertexColors: true,
       roughness: 0.34,
@@ -4108,6 +4205,7 @@ export class DanjiLandscapeBuilder {
             diffuseColor.rgb = clamp(mix(tileSand * 0.92, col, 0.35 + 0.65 * fade), 0.0, 1.0);`
           );
       };
+      this.attachNightLightField(dMat, 'roofDeck', 0.34, 0.52, 0.16, 0.08, 0.32);
       const dMesh = new THREE.Mesh(dGeom, dMat);
       dMesh.receiveShadow = true;
       dMesh.name = 'PodiumRooftopDesignerDecks';
@@ -4144,6 +4242,7 @@ export class DanjiLandscapeBuilder {
             diffuseColor.rgb = clamp(mix(diffuseColor.rgb, turf, 0.72), 0.0, 1.0);`
           );
       };
+      this.attachNightLightField(lMat, 'roofLawn', 0.30, 0.46, 0.16, 0.06, 0.30);
       this.group.add(this.finalizeBuf(lawnBuf, lMat, 'PodiumRooftopLawns', false));
     }
 
