@@ -724,8 +724,8 @@ export class DanjiLandscapeBuilder {
         roughness: 0.84,
         metalness: 0.03,
         polygonOffset: true,
-        polygonOffsetFactor: -2,
-        polygonOffsetUnits: -2,
+        polygonOffsetFactor: -2.5,
+        polygonOffsetUnits: -2.5,
       });
 
       // Procedural Korean Multi-Tone Designer Plaza Tiles (warm sandstone + clay-taupe + dark slate frame bands!)
@@ -749,7 +749,7 @@ export class DanjiLandscapeBuilder {
             '#include <map_fragment>',
             `#include <map_fragment>
             float dCam = length(cameraPosition - vPlazaWorld);
-            float fade = 1.0 - smoothstep(120.0, 520.0, dCam);
+            float fade = 1.0 - smoothstep(550.0, 1650.0, dCam);
             // Multi-tone Korean designer plaza tile palette (calibrated in linear space!)
             vec3 tileSand = vec3(0.36, 0.31, 0.24);     // Warm cream-sandstone (#d4c9b6)
             vec3 tileGranite = vec3(0.25, 0.235, 0.21); // Soft warm granite (#b8b3aa)
@@ -873,8 +873,8 @@ export class DanjiLandscapeBuilder {
         roughness: 0.86,
         metalness: 0.03,
         polygonOffset: true,
-        polygonOffsetFactor: -2.5,
-        polygonOffsetUnits: -2.5,
+        polygonOffsetFactor: -3,
+        polygonOffsetUnits: -3,
       });
 
       // Korean Eco-Grass Paver Fire Lanes (`잔디블록 / 패턴 투수블록 소방차 동선`) with granite curbs!
@@ -904,7 +904,7 @@ export class DanjiLandscapeBuilder {
             vec3 grassCell  = vec3(0.085, 0.165, 0.052); // Lush turf inside concrete paver grid!
             vec3 curbTone   = vec3(0.31, 0.295, 0.265); // Natural granite curb strip
             float curb = smoothstep(0.84, 0.88, absU);
-            float fade = 1.0 - smoothstep(120.0, 520.0, length(cameraPosition - vFireWorld));
+            float fade = 1.0 - smoothstep(550.0, 1650.0, length(cameraPosition - vFireWorld));
 
             // 0.36m concrete grid cells with grass centers
             vec2 gpUv = fract(vec2(vFireUv.x * 8.0, vFireUv.y * 2.8));
@@ -952,9 +952,9 @@ export class DanjiLandscapeBuilder {
         padGeom,
         padMat,
         'FireTruckDedicatedZones',
-        3000,
-        0,
-        6.5,
+         4800,
+         0,
+         6.5,
         false,
         (inst, p, idxInChunk, box) => {
           const cy = Math.cos(-p.yaw);
@@ -1106,8 +1106,8 @@ export class DanjiLandscapeBuilder {
       roughness: 0.84,
       metalness: 0.02,
       polygonOffset: true,
-      polygonOffsetFactor: -3,
-      polygonOffsetUnits: -3,
+      polygonOffsetFactor: -3.5,
+      polygonOffsetUnits: -3.5,
     });
 
     // Procedural Korean Designer Interlocking Tiles (`디자인 보도블럭` / Herringbone Clay Brick / Granite Entry Carpet)!
@@ -1137,7 +1137,7 @@ export class DanjiLandscapeBuilder {
           `#include <map_fragment>
           float absU = abs(vWalkUv.x);
           float along = vWalkUv.y;
-          float fade = 1.0 - smoothstep(120.0, 520.0, length(cameraPosition - vWalkWorld));
+          float fade = 1.0 - smoothstep(550.0, 1650.0, length(cameraPosition - vWalkWorld));
 
           // Calibrated linear Korean designer paver palette
           vec3 sandTile   = vec3(0.37, 0.32, 0.245); // Warm sandstone-beige (#d4c9b6)
@@ -1503,7 +1503,7 @@ export class DanjiLandscapeBuilder {
         .replace(
           '#include <map_fragment>',
           `#include <map_fragment>
-          float fade = 1.0 - smoothstep(60.0, 280.0, length(cameraPosition - vCurbWorld));
+          float fade = 1.0 - smoothstep(320.0, 1050.0, length(cameraPosition - vCurbWorld));
           if (fade > 0.01) {
             float joint = step(0.94, fract((vCurbWorld.x + vCurbWorld.z) * 1.0));
             float speck = (cHash(floor((vCurbWorld.xz + vCurbWorld.y) * 18.0)) - 0.5) * 0.06;
@@ -1537,7 +1537,7 @@ export class DanjiLandscapeBuilder {
         .replace(
           '#include <map_fragment>',
           `#include <map_fragment>
-          float fade = 1.0 - smoothstep(120.0, 520.0, length(cameraPosition - vBedWorld));
+          float fade = 1.0 - smoothstep(550.0, 1650.0, length(cameraPosition - vBedWorld));
           // Natural sunlit Korean Zoysia lawn variation + subtle shaded mulch pockets (calibrated linear space!)
           float macro = sin(vBedWorld.x * 0.22 + cos(vBedWorld.z * 0.18)) * 0.5 + 0.5;
           float mid = sin(vBedWorld.x * 0.65 - vBedWorld.z * 0.58) * 0.5 + 0.5;
@@ -1563,7 +1563,7 @@ export class DanjiLandscapeBuilder {
       if (curbBufs[ci].idx.length > 0) {
         const cMesh = this.finalizeBuf(curbBufs[ci], curbMat, `DanjiPlantingCurbs_c${ci}`, true);
         cMesh.geometry.computeBoundingBox();
-        this.registerLodChunk(cMesh, cMesh.geometry.boundingBox!.clone(), 3200, 420);
+        this.registerLodChunk(cMesh, cMesh.geometry.boundingBox!.clone(), 4800, 1400);
       }
       const sc = soilChunks[ci];
       if (sc.idx.length > 0) {
@@ -1578,7 +1578,7 @@ export class DanjiLandscapeBuilder {
         const sMesh = new THREE.Mesh(sGeom, sMat);
         sMesh.receiveShadow = true;
         sMesh.name = `DanjiPlantingMounds_c${ci}`;
-        this.registerLodChunk(sMesh, sGeom.boundingBox!.clone(), 3200, 0);
+        this.registerLodChunk(sMesh, sGeom.boundingBox!.clone(), 4800, 0);
       }
     }
 
@@ -1613,7 +1613,7 @@ export class DanjiLandscapeBuilder {
           .replace(
             '#include <map_fragment>',
             `#include <map_fragment>
-            float fade = 1.0 - smoothstep(60.0, 280.0, length(cameraPosition - vShrubWorld));
+            float fade = 1.0 - smoothstep(320.0, 1050.0, length(cameraPosition - vShrubWorld));
             if (fade > 0.01) {
               float leaf = (sHash(floor((vShrubWorld.xz + vShrubWorld.y * 1.3) * 16.0)) - 0.5) * 0.34;
               diffuseColor.rgb = clamp(diffuseColor.rgb * (1.0 + leaf * fade), 0.0, 1.0);
@@ -1626,8 +1626,8 @@ export class DanjiLandscapeBuilder {
         shrubGeom,
         shrubMat,
         'DanjiLayeredShrubs',
-        2800,
-        420,
+         2800,
+         1000,
         2.0,
         true,
         (inst, s, idxInChunk, box) => {
@@ -1690,8 +1690,8 @@ export class DanjiLandscapeBuilder {
         rockGeom,
         rockMat,
         'DanjiGardenBoulders',
-        2800,
-        420,
+         2800,
+         1000,
         1.8,
         true,
         (inst, r, idxInChunk, box) => {
@@ -2743,7 +2743,7 @@ export class DanjiLandscapeBuilder {
         .replace(
           '#include <map_fragment>',
           `#include <map_fragment>
-          float fade = 1.0 - smoothstep(60.0, 280.0, length(cameraPosition - vArchWorld));
+          float fade = 1.0 - smoothstep(320.0, 1050.0, length(cameraPosition - vArchWorld));
           if (fade > 0.01) {
             float g = (aHash(floor((vArchWorld.xz + vArchWorld.y * 0.7) * 14.0)) - 0.5) * 0.055;
             diffuseColor.rgb = clamp(diffuseColor.rgb + g * fade, 0.0, 1.0);
@@ -2812,8 +2812,8 @@ export class DanjiLandscapeBuilder {
       }
     };
 
-    emitChunkSet(majorChunks, 'DanjiMajorFac', 3200, 520);
-    emitChunkSet(microChunks, 'DanjiMicroFac', 2600, 420);
+    emitChunkSet(majorChunks, 'DanjiMajorFac', 4800, 1400);
+    emitChunkSet(microChunks, 'DanjiMicroFac', 2600, 1000);
 
     // Build ALL backlit complex Munju signs in a SINGLE 2048x2048 CanvasTexture Atlas (1 draw call!)
     if (signEntries.length > 0) {
@@ -2974,8 +2974,8 @@ export class DanjiLandscapeBuilder {
         inst.setMatrixAt(idxInChunk, dummy.matrix);
         box.expandByPoint(dummy.position);
       };
-      this.buildChunkedInstancedMesh(streetLamps, (l) => [l.x, l.z], poleGeom, poleMat, 'BoulevardStreetLampPoles', 3200, 0, 8.5, false, applyStreet);
-      this.buildChunkedInstancedMesh(streetLamps, (l) => [l.x, l.z], bulbGeom, this.streetBulbMat, 'BoulevardStreetLampBulbs', 3200, 0, 8.5, false, applyStreet);
+      this.buildChunkedInstancedMesh(streetLamps, (l) => [l.x, l.z], poleGeom, poleMat, 'BoulevardStreetLampPoles', 4800, 0, 8.5, false, applyStreet);
+      this.buildChunkedInstancedMesh(streetLamps, (l) => [l.x, l.z], bulbGeom, this.streetBulbMat, 'BoulevardStreetLampBulbs', 4800, 0, 8.5, false, applyStreet);
     }
 
     // Courtyard Bollard Garden Lamps (`잔디등`, 0.9m) + Tall Sleek Pedestrian Walkway Lamps (3.6m on every 4th)
@@ -3016,8 +3016,8 @@ export class DanjiLandscapeBuilder {
         const headGeom = new THREE.CylinderGeometry(0.075, 0.075, 0.24, 8);
         headGeom.translate(0, 0.80, 0);
 
-        this.buildChunkedInstancedMesh(lowBollards, (l) => [l.x, l.z], postGeom, bronzeMat, 'DanjiBollardPosts', 2800, 0, 1.5, false, applyBollard);
-        this.buildChunkedInstancedMesh(lowBollards, (l) => [l.x, l.z], headGeom, this.bollardGlowMat, 'DanjiBollardLanterns', 2800, 0, 1.5, false, applyBollard);
+        this.buildChunkedInstancedMesh(lowBollards, (l) => [l.x, l.z], postGeom, bronzeMat, 'DanjiBollardPosts', 4800, 0, 1.5, false, applyBollard);
+        this.buildChunkedInstancedMesh(lowBollards, (l) => [l.x, l.z], headGeom, this.bollardGlowMat, 'DanjiBollardLanterns', 4800, 0, 1.5, false, applyBollard);
       }
 
       if (tallWalkLamps.length > 0) {
@@ -3028,8 +3028,8 @@ export class DanjiLandscapeBuilder {
         const tallHeadGeom = new THREE.CylinderGeometry(0.16, 0.12, 0.28, 8);
         tallHeadGeom.translate(0, 3.49, 0);
 
-        this.buildChunkedInstancedMesh(tallWalkLamps, (l) => [l.x, l.z], tallPostGeom, bronzeMat, 'DanjiWalkwayLampPosts', 2800, 0, 4.0, false, applyBollard);
-        this.buildChunkedInstancedMesh(tallWalkLamps, (l) => [l.x, l.z], tallHeadGeom, this.bollardGlowMat, 'DanjiWalkwayLampLanterns', 2800, 0, 4.0, false, applyBollard);
+        this.buildChunkedInstancedMesh(tallWalkLamps, (l) => [l.x, l.z], tallPostGeom, bronzeMat, 'DanjiWalkwayLampPosts', 4800, 0, 4.0, false, applyBollard);
+        this.buildChunkedInstancedMesh(tallWalkLamps, (l) => [l.x, l.z], tallHeadGeom, this.bollardGlowMat, 'DanjiWalkwayLampLanterns', 4800, 0, 4.0, false, applyBollard);
       }
     }
   }
@@ -4162,8 +4162,8 @@ export class DanjiLandscapeBuilder {
         roughness: 0.82,
         metalness: 0.03,
         polygonOffset: true,
-        polygonOffsetFactor: -2,
-        polygonOffsetUnits: -2,
+        polygonOffsetFactor: -3,
+        polygonOffsetUnits: -3,
       });
       // Modular warm travertine/sandstone rooftop designer tile + charcoal accent grid!
       dMat.onBeforeCompile = (shader) => {
@@ -4185,7 +4185,7 @@ export class DanjiLandscapeBuilder {
           .replace(
             '#include <map_fragment>',
             `#include <map_fragment>
-            float fade = 1.0 - smoothstep(120.0, 520.0, length(cameraPosition - vRoofDeckWorld));
+            float fade = 1.0 - smoothstep(550.0, 1650.0, length(cameraPosition - vRoofDeckWorld));
             vec3 tileSand = vec3(0.36, 0.31, 0.24);
             vec3 tileStone = vec3(0.26, 0.245, 0.22);
             vec3 tileSlate = vec3(0.10, 0.105, 0.115);
@@ -4235,7 +4235,7 @@ export class DanjiLandscapeBuilder {
           .replace(
             '#include <map_fragment>',
             `#include <map_fragment>
-            float fade = 1.0 - smoothstep(60.0, 280.0, length(cameraPosition - vRLawnW));
+            float fade = 1.0 - smoothstep(320.0, 1050.0, length(cameraPosition - vRLawnW));
             float m = sin(vRLawnW.x * 0.35 + cos(vRLawnW.z * 0.30)) * 0.5 + 0.5;
             vec3 turf = mix(vec3(0.065, 0.145, 0.042), vec3(0.118, 0.232, 0.062), m);
             if (fade > 0.01) turf += (rlHash(floor(vRLawnW.xz * 10.0)) - 0.5) * 0.028 * fade;

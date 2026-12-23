@@ -1375,17 +1375,21 @@ export class RoadAndWaterBuilder {
       }
     }
 
-    // Store final per-road lift profile and index lower-level carriageways for Portal Straddle Bent detection
+    // Store final per-road lift profile and index lower-level carriageways for Portal Straddle Bent detection.
+    // Round 31 Single Source of Truth: roads with authoritative `ptYs` from build_world.py NEVER get double-lifted by roadLiftProfiles!
     for (let i = 0; i < edges.length; i++) {
       const e = edges[i];
+      const hasAuthPtYs = Boolean(e.road.ptYs && e.road.ptYs.length === e.road.pts.length);
       if (e.effLayer >= 1) {
-        const sLift = nodeIsPortal[e.u] || nodeHasApproach[e.u] < 2 ? 0 : Math.max(e.segLift, nodeLift[e.u]);
-        const eLift = nodeIsPortal[e.v] || nodeHasApproach[e.v] < 2 ? 0 : Math.max(e.segLift, nodeLift[e.v]);
-        this.roadLiftProfiles.set(e.road, {
-          startLift: sLift,
-          endLift: eLift,
-          segLift: e.segLift,
-        });
+        if (!hasAuthPtYs) {
+          const sLift = nodeIsPortal[e.u] || nodeHasApproach[e.u] < 2 ? 0 : Math.max(e.segLift, nodeLift[e.u]);
+          const eLift = nodeIsPortal[e.v] || nodeHasApproach[e.v] < 2 ? 0 : Math.max(e.segLift, nodeLift[e.v]);
+          this.roadLiftProfiles.set(e.road, {
+            startLift: sLift,
+            endLift: eLift,
+            segLift: e.segLift,
+          });
+        }
         // Register layer=1 elevated carriageways too so layer=2+ piers straddle over them cleanly!
         for (let k = 0; k < e.road.pts.length - 1; k++) {
           addGroundSeg(
@@ -1400,7 +1404,7 @@ export class RoadAndWaterBuilder {
       } else {
         let sLift = 0;
         let eLift = 0;
-        if (e.canPropagate) {
+        if (!hasAuthPtYs && e.canPropagate) {
           sLift = !nodeIsPortal[e.u] && isAlignedWithNode(e.u, e.dirStart, e.road.isLink) ? nodeLift[e.u] : 0;
           eLift = !nodeIsPortal[e.v] && isAlignedWithNode(e.v, e.dirEnd, e.road.isLink) ? nodeLift[e.v] : 0;
           if (sLift > 0.1 || eLift > 0.1) {
@@ -1462,12 +1466,10 @@ export class RoadAndWaterBuilder {
       const rawEndZ = pz.z + pz.outZ * pz.approachLen;
       const brEnd = this.findNearbyBridgeEndpoint(rawEndX, rawEndZ, 26.0);
       if (brEnd) {
-        const exactAlong = (brEnd.x - pz.x) * pz.outX + (brEnd.z - pz.z) * pz.outZ;
-        if (exactAlong > 18.0 && exactAlong < 74.0) {
-          pz.approachLen = exactAlong;
-          this.terrain.syncPortalCutLength(pz.x, pz.z, pz.approachLen);
+        const expectedY = pz.groundY + 0.44;
+        if (Math.abs(brEnd.deckY - expectedY) <= 1.2) {
+          pz.endRampY = THREE.MathUtils.clamp(brEnd.deckY, pz.groundY - 0.5, pz.groundY + 0.9);
         }
-        pz.endRampY = brEnd.deckY;
       }
     }
   }
@@ -1617,15 +1619,11 @@ export class RoadAndWaterBuilder {
         const rawEndX = p.x + outX * approachLen;
         const rawEndZ = p.z + outZ * approachLen;
 
-        // If a highway bridge (like 치동천 경부고속도로 교량) meets the approach ramp, snap endRampY & length directly to the bridge abutment!
+        // Keep exact 36.0m U-trough length aligned with build_world.py's -36.0m road trim (zero clipped surface roads or white holes!)
         const brEnd = this.findNearbyBridgeEndpoint(rawEndX, rawEndZ, 16.0);
         let endRampY: number;
-        if (brEnd) {
-          const exactAlong = (brEnd.x - p.x) * outX + (brEnd.z - p.z) * outZ;
-          if (exactAlong > 18.0 && exactAlong < 68.0) {
-            approachLen = exactAlong;
-          }
-          endRampY = brEnd.deckY;
+        if (brEnd && Math.abs(brEnd.deckY - (p.groundY + 0.44)) <= 1.2) {
+          endRampY = THREE.MathUtils.clamp(brEnd.deckY, p.groundY - 0.5, p.groundY + 0.9);
         } else {
           endRampY = this.terrain.getHeightAt(rawEndX, rawEndZ) + 0.34;
           // Never allow a tunnel portal approach ending near a stream (e.g. 동탄터널 North Portal at 치동천) to drag a river bridge underwater!
@@ -1684,7 +1682,7 @@ export class RoadAndWaterBuilder {
       const dx = x - pz.x;
       const dz = z - pz.z;
       const along = dx * pz.outX + dz * pz.outZ;
-      if (along < -2.0 || along > pz.approachLen - 0.25) continue;
+      if (along < -2.0 || along > pz.approachLen - 0.5) continue;
       const across = Math.abs(-dx * pz.outZ + dz * pz.outX);
       const lateralCap = isLink ? Math.max(1.2, pz.halfW - 1.6) : Math.max(1.8, pz.halfW - 0.15);
       if (across > lateralCap) continue;
@@ -2030,7 +2028,7 @@ export class RoadAndWaterBuilder {
                 : ''
             }
             float dCam = length(cameraPosition - vZoneWorld);
-            float fade = 1.0 - smoothstep(90.0, 480.0, dCam);
+            float fade = 1.0 - smoothstep(550.0, 1650.0, dCam);
             if (vSurfaceKind > 6.5) {
               // Sculpted Riviera CC golf sand bunker: bright warm-cream silica sand with subtle concentric rake ridges
               vec2 bp = vZoneWorld.xz;
@@ -2555,7 +2553,7 @@ export class RoadAndWaterBuilder {
             '#include <map_fragment>',
             `
             float camD = length(cameraPosition - vStoneW);
-            float f = 1.0 - smoothstep(80.0, 420.0, camD);
+            float f = 1.0 - smoothstep(400.0, 1200.0, camD);
             if (f > 0.01) {
               float row = floor(vStoneW.y * 2.4);
               float hMortar = 1.0 - smoothstep(0.04, 0.10, abs(fract(vStoneW.y * 2.4) - 0.5));
@@ -4019,24 +4017,34 @@ export class RoadAndWaterBuilder {
       }
     }
 
-    // Solid entry lip cross-skirt wall (-3.2m) & flush asphalt lip feather quad at s=approachLen (zero white wedge!)
+    // Solid DOUBLE-SIDED entry lip cross-skirt wall (-12.0m) sealing both sides at s=approachLen (zero white skybox wedge!)
     const lipOut = boreHalfW + 1.65;
     concreteBuilder.addQuad(
-      endX - rightX * lipOut, endGroundY - 3.2, endZ - rightZ * lipOut,
-      endX + rightX * lipOut, endGroundY - 3.2, endZ + rightZ * lipOut,
+      endX - rightX * lipOut, endGroundY - 12.0, endZ - rightZ * lipOut,
+      endX + rightX * lipOut, endGroundY - 12.0, endZ + rightZ * lipOut,
       endX + rightX * lipOut, endGroundY + 0.02, endZ + rightZ * lipOut,
       endX - rightX * lipOut, endGroundY + 0.02, endZ - rightZ * lipOut,
       retainWallConcrete, outX, 0, outZ
     );
-    const lipA_x = endX - outX * 0.4, lipA_z = endZ - outZ * 0.4;
-    const lipB_x = endX + outX * 2.2, lipB_z = endZ + outZ * 2.2;
-    asphaltBuilder.addQuad(
-      lipA_x - rightX * boreHalfW, endGroundY + 0.008, lipA_z - rightZ * boreHalfW,
-      lipA_x + rightX * boreHalfW, endGroundY + 0.008, lipA_z + rightZ * boreHalfW,
-      lipB_x + rightX * boreHalfW, endGroundY + 0.008, lipB_z + rightZ * boreHalfW,
-      lipB_x - rightX * boreHalfW, endGroundY + 0.008, lipB_z - rightZ * boreHalfW,
-      tunnelAsphalt, 0, 1, 0
+    concreteBuilder.addQuad(
+      endX + rightX * lipOut, endGroundY - 12.0, endZ + rightZ * lipOut,
+      endX - rightX * lipOut, endGroundY - 12.0, endZ - rightZ * lipOut,
+      endX - rightX * lipOut, endGroundY + 0.02, endZ - rightZ * lipOut,
+      endX + rightX * lipOut, endGroundY + 0.02, endZ + rightZ * lipOut,
+      retainWallConcrete, -outX, 0, -outZ
     );
+    // Only emit flush asphalt lip feather quad when joined smoothly at ground level (never float across an elevated bridge gap!)
+    if (Math.abs(endGroundY - (gy + 0.44)) <= 1.0) {
+      const lipA_x = endX - outX * 0.4, lipA_z = endZ - outZ * 0.4;
+      const lipB_x = endX + outX * 2.2, lipB_z = endZ + outZ * 2.2;
+      asphaltBuilder.addQuad(
+        lipA_x - rightX * boreHalfW, endGroundY + 0.008, lipA_z - rightZ * boreHalfW,
+        lipA_x + rightX * boreHalfW, endGroundY + 0.008, lipA_z + rightZ * boreHalfW,
+        lipB_x + rightX * boreHalfW, endGroundY + 0.008, lipB_z + rightZ * boreHalfW,
+        lipB_x - rightX * boreHalfW, endGroundY + 0.008, lipB_z - rightZ * boreHalfW,
+        tunnelAsphalt, 0, 1, 0
+      );
+    }
 
     // 4. Overhead Perforated Daylight Transition Louver Canopy (광량조절 루버) clamped strictly inside safe approachLen!
     if ((isMotorway || t.cls === 'trunk') && !feedsSoundproofArch && approachLen > 12.0) {
@@ -4952,8 +4960,8 @@ export class RoadAndWaterBuilder {
           box: bkt.box.expandByScalar(15),
           meshes,
           shadowMeshes,
-          cullDist: 3500,
-          shadowDist: 480,
+          cullDist: 5500,
+          shadowDist: 950,
         });
       }
     }
@@ -4980,7 +4988,70 @@ export class RoadAndWaterBuilder {
     let footVert = 0;
 
     // Track road endpoints to detect 3+ way intersections for clean asphalt junction pads
-    const junctionMap = new Map<string, { x: number; z: number; maxW: number; count: number; maxLayer: number }>();
+    // Strict 2.0m ground-level intersection clustering (never smears discs across medians, portals, or elevated viaducts!)
+    interface JunctionCluster {
+      x: number;
+      z: number;
+      y: number;
+      maxW: number;
+      count: number;
+      maxLayer: number;
+      dirs: Array<[number, number]>;
+      minAbsDot: number;
+    }
+    const junctionClusters: JunctionCluster[] = [];
+    const junctionGrid = new Map<string, number[]>();
+    const registerJunctionEndpoint = (
+      x: number,
+      z: number,
+      y: number,
+      width: number,
+      layerOff: number,
+      dx: number,
+      dz: number
+    ) => {
+      if (this.isNearAnyPortal(x, z, 42.0)) return;
+      const tH = this.terrain.getHeightAt(x, z);
+      if (y - tH > 1.2) return;
+      const dl = Math.hypot(dx, dz) || 1;
+      const ux = dx / dl;
+      const uz = dz / dl;
+      const CELL = 4.0;
+      const cx = Math.floor(x / CELL);
+      const cz = Math.floor(z / CELL);
+      for (let oz = -1; oz <= 1; oz++) {
+        for (let ox = -1; ox <= 1; ox++) {
+          const list = junctionGrid.get(`${cx + ox}_${cz + oz}`);
+          if (!list) continue;
+          for (let i = 0; i < list.length; i++) {
+            const c = junctionClusters[list[i]];
+            if (Math.hypot(c.x - x, c.z - z) > 2.0) continue;
+            if (Math.abs(c.y - y) > 0.35) continue;
+            for (const [pdx, pdz] of c.dirs) {
+              const ad = Math.abs(ux * pdx + uz * pdz);
+              if (ad < c.minAbsDot) c.minAbsDot = ad;
+            }
+            c.x = (c.x * c.count + x) / (c.count + 1);
+            c.z = (c.z * c.count + z) / (c.count + 1);
+            c.y = (c.y * c.count + y) / (c.count + 1);
+            c.maxW = Math.max(c.maxW, width);
+            c.maxLayer = Math.max(c.maxLayer, layerOff);
+            c.dirs.push([ux, uz]);
+            c.count++;
+            return;
+          }
+        }
+      }
+      const id = junctionClusters.length;
+      junctionClusters.push({ x, z, y, maxW: width, count: 1, maxLayer: layerOff, dirs: [[ux, uz]], minAbsDot: 1.0 });
+      const key = `${cx}_${cz}`;
+      let list = junctionGrid.get(key);
+      if (!list) {
+        list = [];
+        junctionGrid.set(key, list);
+      }
+      list.push(id);
+    };
 
     // Translucent highway soundproof barriers (방음벽), grounded road curb skirts, elevated ramp viaducts & Korean unified medians
     const barrierSolidBuilder = new ColorMeshBuilder();
@@ -5450,27 +5521,35 @@ export class RoadAndWaterBuilder {
       const roadFlags =
         isOneWayFlag + hasBusLane + supLeftFlag + supRightFlag + curbMedLeftFlag + curbMedRightFlag;
 
-      // Register endpoints of ground-level non-bridge vehicle roads for clean intersection junction pads
-      if (!isFoot && !effBridge && effLayer === 0) {
-        const eps: Array<{ ep: [number, number]; lift: number }> = [
-          { ep: r.pts[0], lift: liftProf?.startLift ?? 0 },
-          { ep: r.pts[r.pts.length - 1], lift: liftProf?.endLift ?? 0 },
-        ];
-        for (const { ep, lift } of eps) {
-          if (lift > 0.25) continue;
-          const kx = Math.round(ep[0] / 7.0);
-          const kz = Math.round(ep[1] / 7.0);
-          const key = `${kx}_${kz}`;
-          const rec = junctionMap.get(key);
-          if (rec) {
-            rec.x = (rec.x * rec.count + ep[0]) / (rec.count + 1);
-            rec.z = (rec.z * rec.count + ep[1]) / (rec.count + 1);
-            rec.maxW = Math.max(rec.maxW, r.width);
-            rec.maxLayer = Math.max(rec.maxLayer, baseOffset);
-            rec.count++;
-          } else {
-            junctionMap.set(key, { x: ep[0], z: ep[1], maxW: r.width, count: 1, maxLayer: baseOffset });
-          }
+      // Register ground-level non-bridge vehicle road endpoints using strict <=2.0m, |dy|<=0.35m, portal-free clustering
+      if (!isFoot && !effBridge && effLayer === 0 && r.pts.length >= 2) {
+        const hasEpsY = Boolean(r.ptYs && r.ptYs.length === r.pts.length);
+        const y0 = hasEpsY ? r.ptYs![0] + baseOffset : this.terrain.getHeightAt(r.pts[0][0], r.pts[0][1]) + baseOffset;
+        const y1 = hasEpsY
+          ? r.ptYs![r.ptYs!.length - 1] + baseOffset
+          : this.terrain.getHeightAt(r.pts[r.pts.length - 1][0], r.pts[r.pts.length - 1][1]) + baseOffset;
+        if ((liftProf?.startLift ?? 0) <= 0.25) {
+          registerJunctionEndpoint(
+            r.pts[0][0],
+            r.pts[0][1],
+            y0,
+            r.width,
+            baseOffset,
+            r.pts[1][0] - r.pts[0][0],
+            r.pts[1][1] - r.pts[0][1]
+          );
+        }
+        const last = r.pts.length - 1;
+        if ((liftProf?.endLift ?? 0) <= 0.25) {
+          registerJunctionEndpoint(
+            r.pts[last][0],
+            r.pts[last][1],
+            y1,
+            r.width,
+            baseOffset,
+            r.pts[last - 1][0] - r.pts[last][0],
+            r.pts[last - 1][1] - r.pts[last][1]
+          );
         }
       }
 
@@ -5559,7 +5638,8 @@ export class RoadAndWaterBuilder {
           return y;
         };
         const solvedEnds = effLayer === 0 ? solvedFlushBridgeEnds.get(r) : undefined;
-        if (hasPtYs && effLayer === 0) {
+        if (hasPtYs) {
+          // Round 31 Single Source of Truth: bridge endpoints ALWAYS match authoritative `ptYs` (zero double-lift or bridge-joint tearing!)
           bridgeStartY = samplePtYs[0] + baseOffset;
           bridgeEndY = samplePtYs[samplePtYs.length - 1] + baseOffset;
         } else if (solvedEnds) {
@@ -5639,11 +5719,13 @@ export class RoadAndWaterBuilder {
             const baseO = hasPtYs ? Math.max(gH, samplePtYs[i]) : gH;
             roadY = baseO + 5.6;
             liftVal = 5.6;
-          } else if (hasPtYs && effLayer === 0) {
-            // Authoritative pre-carve civil elevation (`ptYs`) — NEVER pulled down by carved riverbed DEM!
+          } else if (hasPtYs) {
+            // Round 31 Single Source of Truth: ALL bridges (layer 0,1,2,3) use authoritative `ptYs` directly — ZERO camel-hump sin(u*PI)!
             const civilY = samplePtYs[i] + baseOffset;
-            const wY = this.getNearbyWaterY(px, pz, 9.5);
+            const wY = effLayer === 0 ? this.getNearbyWaterY(px, pz, 9.5) : null;
             roadY = wY !== null ? Math.max(civilY, wY + 0.78) : civilY;
+            const tCenter = this.terrain.getHeightAt(px, pz);
+            liftVal = Math.max(0, roadY - Math.min(tCenter, lh, rh));
           } else {
             // Strict linear bank-to-bank bridge grade from bridgeStartY -> bridgeEndY (ZERO V-shape dip & ZERO camel-back hump!)
             const linY = THREE.MathUtils.lerp(bridgeStartY, bridgeEndY, u);
@@ -5677,24 +5759,20 @@ export class RoadAndWaterBuilder {
             if (liftVal > 0.05) {
               roadY = civilY + liftVal;
             } else {
+              // Round 31 Single Source of Truth: NO double-lift from liftProf or overpass overrides on `hasPtYs` roads!
               const portalY = isFoot
                 ? civilY
                 : this.sampleRoadHeightWithPortalRamp(px, pz, civilY, Boolean(r.isLink));
-              let finalSurfaceY = portalY;
-              if (!isFoot) {
-                const ovY = this.sampleDongbuSunhwanOverpassY(px, pz, finalSurfaceY, Boolean(r.isLink));
-                if (ovY > finalSurfaceY + 0.05) {
-                  finalSurfaceY = ovY;
-                  liftVal = Math.max(liftVal, finalSurfaceY - civilY);
-                }
-              }
-              // Raise all non-tunnel surface vehicle roads cleanly >= +0.24m above center & outer terrain edges (ZERO sunken trenches!)
               const inPortal = !isFoot && portalY < civilY - 0.05;
+              const underElevVeh = !isFoot && !inPortal && this.isPointUnderVehicleBridge(px, pz, 2.5);
               roadY = inPortal
-                ? finalSurfaceY
+                ? portalY
                 : isFoot
-                  ? Math.max(finalSurfaceY, centerH + 0.18)
-                  : Math.max(finalSurfaceY, centerH + 0.24, lh + 0.24, rh + 0.24);
+                  ? Math.max(portalY, centerH + 0.18)
+                  : underElevVeh
+                    ? Math.max(portalY, centerH + 0.16)
+                    : Math.max(portalY, centerH + 0.24, lh + 0.24, rh + 0.24);
+              liftVal = Math.max(0, roadY - (centerH + baseOffset));
             }
           }
         } else {
@@ -6074,8 +6152,10 @@ export class RoadAndWaterBuilder {
       }
     }
 
-    // Pre-compute intersection pads for steel median opening check
-    const activeJunctions = [...junctionMap.values()].filter((j) => j.count >= 3 && j.maxW >= 6.0);
+    // Pre-compute strict intersection clusters for steel median opening check & asphalt pads
+    const activeJunctions = junctionClusters.filter(
+      (j) => j.count >= 3 && j.maxW >= 6.0 && j.minAbsDot < 0.85
+    );
     const isInsideJunction = (x: number, z: number, pad = 2.0): boolean => {
       for (let i = 0; i < activeJunctions.length; i++) {
         const j = activeJunctions[i];
@@ -6181,7 +6261,7 @@ export class RoadAndWaterBuilder {
               : 0;
           const segInnerExp = Math.max(0, (sampleInnerExp[i] + sampleInnerExp[i + 1]) * 0.5);
           const segHasUnifiedInner = hasUnifiedPair && segInnerExp > 0.02;
-          const needsGirderBridge = avgLift <= 0.35 && (hasRoadPtYs ? canyonGap > 0.45 : canyonGap > 0.75);
+          const needsGirderBridge = avgLift <= 0.35 && (hasRoadPtYs ? canyonGap > 1.25 : canyonGap > 0.75);
 
           if (avgLift > 0.35 || needsGirderBridge) {
             // Solid 3D concrete interchange sloped embankment OR open bridge-girder extension across deepened stream canyon rims / 영천지하차도 deck!
@@ -6683,7 +6763,7 @@ export class RoadAndWaterBuilder {
 
             // Fade road paint cleanly near segment junctions so intersections stay crisp
             float endClear = smoothstep(2.2, 6.0, along) * smoothstep(2.2, 6.0, totalLen - along);
-            float distFade = (1.0 - smoothstep(750.0, 1850.0, length(cameraPosition - vRoadWorld))) * endClear;
+            float distFade = (1.0 - smoothstep(1800.0, 4200.0, length(cameraPosition - vRoadWorld))) * endClear;
 
             if (distFade > 0.01 && curbMask < 0.5) {
               vec3 yellowPaint = vec3(0.76, 0.40, 0.025);
@@ -6842,8 +6922,8 @@ export class RoadAndWaterBuilder {
       return a.y;
     };
 
-    // Clean Dark-Asphalt Intersection Junction Pads matched to exact linear asphalt albedo & rendered road height
-    const junctions = [...junctionMap.values()].filter((j) => j.count >= 3 && j.maxW >= 6.0);
+    // Clean Dark-Asphalt Intersection Junction Pads (strictly ground-level, portal-free, multi-angle, capped radius!)
+    const junctions = activeJunctions;
     if (junctions.length > 0) {
       const disc = new THREE.CircleGeometry(1, 16);
       disc.rotateX(-Math.PI / 2);
@@ -6861,9 +6941,9 @@ export class RoadAndWaterBuilder {
       const padInst = new THREE.InstancedMesh(disc, padMat, junctions.length);
       const dummy = new THREE.Object3D();
       junctions.forEach((j, idx) => {
-        const renderedY = lookupSurfaceNodeY(j.x, j.z, false, 8.0);
-        const y = (renderedY !== null ? renderedY : this.terrain.getHeightAt(j.x, j.z) + j.maxLayer) + 0.008;
-        const rad = j.maxW * 0.48;
+        const renderedY = lookupSurfaceNodeY(j.x, j.z, false, 4.0);
+        const y = (renderedY !== null ? renderedY : j.y) + 0.008;
+        const rad = Math.min(j.maxW * 0.40, 5.5);
         dummy.position.set(j.x, y, j.z);
         dummy.rotation.set(0, 0, 0);
         dummy.scale.set(rad, 1, rad);
@@ -7205,8 +7285,8 @@ export class RoadAndWaterBuilder {
           box: box.expandByScalar(10),
           meshes: [frameInst, redInst, greenInst],
           shadowMeshes: [frameInst],
-          cullDist: 2800,
-          shadowDist: 480,
+          cullDist: 3800,
+          shadowDist: 900,
         });
       }
     };
@@ -7323,8 +7403,8 @@ export class RoadAndWaterBuilder {
         box: box.expandByScalar(8),
         meshes: [frameInst, glassInst, bisInst],
         shadowMeshes: [frameInst],
-        cullDist: 2800,
-        shadowDist: 480,
+        cullDist: 3800,
+        shadowDist: 900,
       });
     }
   }

@@ -147,6 +147,7 @@ export class DongtanStationMasterplanBuilder {
   private graniteDarkBandMat!: THREE.MeshStandardMaterial;
   private graniteCurbMat!: THREE.MeshStandardMaterial;
   private lawnMat!: THREE.MeshStandardMaterial;
+  private ovalLawnMat!: THREE.MeshStandardMaterial;
   private woodDeckMat!: THREE.MeshStandardMaterial;
   private whiteSteelMat!: THREE.MeshStandardMaterial;
   private titaniumSilverMat!: THREE.MeshStandardMaterial;
@@ -197,13 +198,18 @@ export class DongtanStationMasterplanBuilder {
       this.graniteDarkBandMat,
       this.graniteCurbMat,
       this.lawnMat,
+      this.ovalLawnMat,
       this.woodDeckMat,
       this.limestoneMat,
     ];
     for (const mat of targets) {
       if (!mat || this.nightLightMats.includes(mat)) continue;
       this.nightLightMats.push(mat);
-      const isParkFloor = mat === this.granitePromenadeMat || mat === this.woodDeckMat || mat === this.lawnMat;
+      const isParkFloor =
+        mat === this.granitePromenadeMat ||
+        mat === this.woodDeckMat ||
+        mat === this.lawnMat ||
+        mat === this.ovalLawnMat;
       mat.onBeforeCompile = (shader) => {
         shader.uniforms.uNightLightMap = uniforms.uNightLightMap;
         shader.uniforms.uNightLightBounds = uniforms.uNightLightBounds;
@@ -274,6 +280,7 @@ export class DongtanStationMasterplanBuilder {
       this.skRedMat,
       this.skOrangeMat,
       this.lawnMat,
+      this.ovalLawnMat,
       this.granitePromenadeMat,
     ]);
 
@@ -281,6 +288,7 @@ export class DongtanStationMasterplanBuilder {
       material: THREE.Material;
       castShadow: boolean;
       receiveShadow: boolean;
+      renderOrder: number;
       geos: THREE.BufferGeometry[];
       hasUv: boolean;
     }
@@ -332,8 +340,9 @@ export class DongtanStationMasterplanBuilder {
       }
 
       const wantRecv = obj.receiveShadow;
+      const rOrder = obj.renderOrder;
       const hasUv = Boolean(geo.attributes.uv);
-      const key = `${mat.uuid}|${wantCast ? 1 : 0}|${wantRecv ? 1 : 0}`;
+      const key = `${mat.uuid}|${wantCast ? 1 : 0}|${wantRecv ? 1 : 0}|${rOrder}`;
 
       // Build clean normalized world-space non-indexed geometry
       const cloned = geo.index ? geo.toNonIndexed() : geo.clone();
@@ -354,6 +363,7 @@ export class DongtanStationMasterplanBuilder {
           material: mat,
           castShadow: wantCast,
           receiveShadow: wantRecv,
+          renderOrder: rOrder,
           geos: [],
           hasUv,
         };
@@ -392,6 +402,7 @@ export class DongtanStationMasterplanBuilder {
       const batchMesh = new THREE.Mesh(merged, bucket.material);
       batchMesh.castShadow = bucket.castShadow;
       batchMesh.receiveShadow = bucket.receiveShadow;
+      batchMesh.renderOrder = bucket.renderOrder;
       batchedGroup.add(batchMesh);
     }
 
@@ -451,16 +462,16 @@ export class DongtanStationMasterplanBuilder {
   private getUpperParkDeckOffset(x: number, z: number): number {
     for (const zone of PARK_ZONES) {
       if (x >= zone.minX && x <= zone.maxX && z >= zone.minZ && z <= zone.maxZ) {
-        if (zone.isCentralPlaza) return 0.24;
+        if (zone.isCentralPlaza) return 0.36;
         const u = (x - zone.minX) / (zone.maxX - zone.minX);
         const v = (z - zone.minZ) / (zone.maxZ - zone.minZ);
         const edgeU = Math.sin(u * Math.PI);
         const edgeV = Math.sin(v * Math.PI);
         const mound = edgeU * edgeV * (0.55 + 0.25 * Math.sin(z * 0.032 + x * 0.04));
-        return 0.22 + mound;
+        return 0.24 + mound;
       }
     }
-    return 0.16;
+    return 0.24;
   }
 
   /**
@@ -515,13 +526,13 @@ export class DongtanStationMasterplanBuilder {
     this.waterUniforms.uSunDir.value.copy(sunDir);
     this.waterUniforms.uNightMix.value = nightMix;
 
-    // Distance LOD: disable shadows on Station Masterplan meshes when camera is > 1,050m away
+    // Distance LOD: keep Masterplan shadows & animations active far across the skyline
     let distToStation = 0;
     if (cameraPos) {
       const dx = cameraPos.x - 850;
       const dz = cameraPos.z - 40;
       distToStation = Math.hypot(dx, dz);
-      const wantShadows = distToStation < 1050;
+      const wantShadows = distToStation < 2800;
       if (wantShadows !== this.shadowsActive) {
         this.shadowsActive = wantShadows;
         for (const m of this.shadowCasters) {
@@ -550,8 +561,8 @@ export class DongtanStationMasterplanBuilder {
       }
     }
 
-    // Gentle animated fountain jets in Central Station Square (skip CPU work when far away)
-    if (distToStation < 1500) {
+    // Gentle animated fountain jets in Central Station Square (skip CPU work when very far away)
+    if (distToStation < 3400) {
       for (const jet of this.fountainJets) {
         const wave = 0.68 + 0.32 * Math.sin(elapsedSec * 2.6 + jet.phase);
         jet.mesh.scale.y = wave;
@@ -587,24 +598,45 @@ export class DongtanStationMasterplanBuilder {
       color: 0xffffff,
       roughness: 0.78,
       metalness: 0.05,
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+      polygonOffsetUnits: -3,
     });
 
     this.graniteDarkBandMat = new THREE.MeshStandardMaterial({
       color: 0x67645e,
       roughness: 0.84,
       metalness: 0.05,
+      polygonOffset: true,
+      polygonOffsetFactor: -3.2,
+      polygonOffsetUnits: -3.2,
     });
 
     this.graniteCurbMat = new THREE.MeshStandardMaterial({
       color: 0x99948b,
       roughness: 0.78,
       metalness: 0.04,
+      polygonOffset: true,
+      polygonOffsetFactor: -3.5,
+      polygonOffsetUnits: -3.5,
     });
 
     this.lawnMat = new THREE.MeshStandardMaterial({
       color: 0x3b6932,
       roughness: 0.94,
       metalness: 0.0,
+      polygonOffset: true,
+      polygonOffsetFactor: -2.2,
+      polygonOffsetUnits: -2.2,
+    });
+
+    this.ovalLawnMat = new THREE.MeshStandardMaterial({
+      color: 0x3b6932,
+      roughness: 0.94,
+      metalness: 0.0,
+      polygonOffset: true,
+      polygonOffsetFactor: -4,
+      polygonOffsetUnits: -4,
     });
 
     this.woodDeckMat = new THREE.MeshStandardMaterial({
@@ -612,6 +644,9 @@ export class DongtanStationMasterplanBuilder {
       roughness: 0.76,
       metalness: 0.03,
       side: THREE.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -3.5,
+      polygonOffsetUnits: -3.5,
     });
 
     this.whiteSteelMat = new THREE.MeshStandardMaterial({
@@ -1158,6 +1193,7 @@ export class DongtanStationMasterplanBuilder {
     geom.computeVertexNormals();
     const mesh = new THREE.Mesh(geom, mat);
     mesh.receiveShadow = true;
+    mesh.renderOrder = 2;
     this.group.add(mesh);
 
     if (addGraniteCurbs && curbIdx.length > 0) {
@@ -1196,6 +1232,7 @@ export class DongtanStationMasterplanBuilder {
         deckMat,
         zone.isCentralPlaza ? 0.09 : 0.05
       );
+      deck.renderOrder = zone.isCentralPlaza ? 2 : 1;
       parkGroup.add(deck);
 
       // Clean granite retaining wall curb framing all 4 edges of each Upper Park deck
@@ -1210,7 +1247,7 @@ export class DongtanStationMasterplanBuilder {
           Math.max(16, Math.round((zone.maxZ - zone.minZ) / 7)),
           5.2,
           (z) => cxMid + Math.sin(z * 0.018) * 14.5,
-          0.11,
+          0.22,
           this.granitePromenadeMat,
           true
         );
@@ -1222,7 +1259,7 @@ export class DongtanStationMasterplanBuilder {
           Math.max(14, Math.round((zone.maxZ - zone.minZ) / 9)),
           2.6,
           (z) => cxMid - Math.sin(z * 0.018 + 0.5) * 18.0,
-          0.09,
+          0.20,
           this.graniteDarkBandMat,
           false
         );
@@ -1241,10 +1278,11 @@ export class DongtanStationMasterplanBuilder {
         zBand + 4.5,
         12,
         2,
-        () => 0.29,
+        () => 0.41,
         this.graniteDarkBandMat,
         0.12
       );
+      band.renderOrder = 2;
       parkGroup.add(band);
     }
 
@@ -1305,7 +1343,7 @@ export class DongtanStationMasterplanBuilder {
         const a = (s / radialSegs) * Math.PI * 2;
         const wx = cx + Math.cos(a) * rx * rf;
         const wz = cz + Math.sin(a) * rz * rf;
-        const wy = this.terrain.getHeightAt(wx, wz) + 0.34 + dome;
+        const wy = this.terrain.getHeightAt(wx, wz) + 0.48 + dome;
         pos.push(wx, wy, wz);
       }
     }
@@ -1325,8 +1363,9 @@ export class DongtanStationMasterplanBuilder {
     lawnGeom.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     lawnGeom.setIndex(idx);
     lawnGeom.computeVertexNormals();
-    const lawnMesh = new THREE.Mesh(lawnGeom, this.lawnMat);
+    const lawnMesh = new THREE.Mesh(lawnGeom, this.ovalLawnMat);
     lawnMesh.receiveShadow = true;
+    lawnMesh.renderOrder = 3;
     parent.add(lawnMesh);
 
     // Curved tiered granite & teak stadium seating amphitheater along the West arc of the Event Lawn
@@ -2780,10 +2819,11 @@ export class DongtanStationMasterplanBuilder {
         blk.maxZ,
         10,
         Math.max(10, Math.round((blk.maxZ - blk.minZ) / 14)),
-        () => 0.16,
+        () => 0.28,
         this.granitePromenadeMat,
         0.1
       );
+      plaza.renderOrder = 2;
       cbdGroup.add(plaza);
     }
 

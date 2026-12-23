@@ -245,6 +245,18 @@ async function bootstrap(): Promise<void> {
   const stnGroundY = terrain.getHeightAt(stnSpawnX, stnSpawnZ);
   locomotion.setCameraPose(stnSpawnX, stnGroundY + 210, stnSpawnZ, 0.0, -0.22);
 
+  // Sync adaptive camera.near before first frame for optimal 24-bit depth precision
+  const syncAdaptiveNear = () => {
+    const camGround = terrain.getHeightAt(camera.position.x, camera.position.z);
+    const altAboveGround = Math.max(0, camera.position.y - camGround);
+    const targetNear = THREE.MathUtils.clamp(altAboveGround * 0.085, 0.8, 30.0);
+    if (Math.abs(targetNear - camera.near) > 0.08) {
+      camera.near = targetNear;
+      camera.updateProjectionMatrix();
+    }
+  };
+  syncAdaptiveNear();
+
   // Single-sample HDR render target WITH attached hardware DepthTexture (ZERO duplicate scene render!)
   let renderW = Math.max(64, Math.floor(window.innerWidth * pixelRatio));
   let renderH = Math.max(64, Math.floor(window.innerHeight * pixelRatio));
@@ -492,6 +504,7 @@ async function bootstrap(): Promise<void> {
 
     locomotion.update(dt);
     locomotion.getFocusPosition(focusPos);
+    syncAdaptiveNear();
 
     // Event-driven shadow baking: ONLY when entering a new 36m cell or periodically while walking/driving
     const crossedCell = skyLighting.trackFocus(focusPos);

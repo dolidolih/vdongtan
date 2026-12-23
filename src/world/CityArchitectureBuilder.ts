@@ -347,7 +347,7 @@ export class CityArchitectureBuilder {
       );
     }
 
-    const SIGN_DIST_SQ = 840 * 840;
+    const SIGN_DIST_SQ = 3200 * 3200;
     for (const child of this.signSpriteGroup.children) {
       const distSq = child.position.distanceToSquared(cameraPos);
       child.visible = distSq < SIGN_DIST_SQ;
@@ -665,7 +665,7 @@ export class CityArchitectureBuilder {
           vec3 baseWall = diffuseColor.rgb;
           float distCam = length(cameraPosition - vBldWorldPos);
           float detailFade = 1.0;
-          float closeFade = 1.0 - smoothstep(320.0, 880.0, distCam);
+          float closeFade = 1.0 - smoothstep(900.0, 2600.0, distCam);
           float occFade = smoothstep(0.04, 0.28, uNightMix);
 
           vec3 winGlow = vec3(0.0);
@@ -674,10 +674,10 @@ export class CityArchitectureBuilder {
           float customRough = 0.74;
           vec2 localBump = vec2(0.0);
 
-          // === FAST DISTANT LOD EARLY-OUT (> 1,850m, crystal-clear open horizon!) ===
+          // === FAST DISTANT LOD EARLY-OUT (> 3,800m, zero mid-range popping!) ===
           // Skips micro-detail texture fetches, 3D ray-box interior parallax & tangent normal perturbation
           // while preserving authentic complex wall/podium/brand accents and hourly nighttime skyline glow!
-          if (distCam > 1850.0) {
+          if (distCam > 3800.0) {
             if (role < 0.5) {
               // Textured macro roof concrete / gravel slab grid dimmed naturally at night
               float mBayX = smoothstep(0.92, 0.99, fract(vBldWorldPos.x * 0.10));
@@ -826,7 +826,7 @@ export class CityArchitectureBuilder {
             }
             diffuseColor.rgb = boostArchChroma(baseWall, glassMask, uNightMix);
           } else {
-          // === FULL-DETAIL FOREGROUND & MIDGROUND PBR PATH (<= 1,850m) ===
+          // === FULL-DETAIL FOREGROUND & MIDGROUND PBR PATH (<= 3,800m) ===
           vec4 micro = texture2D(uMicroDetailTex, vec2(uM, vM) * 0.22);
           vec4 roofMicro = texture2D(uMicroDetailTex, vBldWorldPos.xz * 0.14);
 
@@ -1376,7 +1376,7 @@ export class CityArchitectureBuilder {
                 float rHash = bHash(vec2(unitIdx * 4.0 + baySubId + floor(seed * 97.0), floorIdx + floor(seed * 53.0)));
                 vec3 roomEmissive = vec3(0.0);
                 vec3 interiorCol = vec3(0.10, 0.12, 0.14);
-                if (distCam < 950.0) {
+                if (distCam < 2000.0) {
                   interiorCol = traceKoreanRoomInterior(
                     wUV,
                     vBldWorldPos,

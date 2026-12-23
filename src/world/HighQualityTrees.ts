@@ -112,9 +112,9 @@ interface TreeSpatialChunk {
   leafShadow: boolean;
 }
 
-const TREE_CHUNK_CULL_DIST = 3050;
-const TREE_SHADOW_CULL_DIST = 460;
-const TREE_LEAF_SHADOW_CULL_DIST = 260;
+const TREE_CHUNK_CULL_DIST = 6000;
+const TREE_SHADOW_CULL_DIST = 1400;
+const TREE_LEAF_SHADOW_CULL_DIST = 580;
 const TREE_UPDATE_MOVE_THRESHOLD_SQ = 2.0 * 2.0;
 
 /** Deterministic PRNG (mulberry32) */
@@ -1404,7 +1404,7 @@ export class HighQualityTrees {
 
   /**
    * Injects organic GPU wind sway (whole-tree rolling breeze + outer leaf flutter)
-   * plus distance-aware wind ALU skip (>650m) & smooth far-edge dissolve (1220–1380m)
+   * plus distance-aware wind ALU skip (>1200m / flutter >700m) & smooth far-edge dissolve (5300–5920m)
    * cleanly at `#include <begin_vertex>`, preserving full compatibility with
    * `InstancedMesh`, `logarithmicDepthBuffer`, and `PCFSoftShadowMap`.
    */
@@ -1444,17 +1444,17 @@ export class HighQualityTrees {
           if (uTreeCullEnabled > 0.5) {
             treeCamDist = length(treeAnchor - uTreeCamPos);
           }
-          if (uTreeCullEnabled > 0.5 && treeCamDist > 3010.0) {
+          if (uTreeCullEnabled > 0.5 && treeCamDist > 5960.0) {
             transformed = vec3(0.0);
           } else {
-            if (uTreeCullEnabled < 0.5 || treeCamDist < 780.0) {
+            if (uTreeCullEnabled < 0.5 || treeCamDist < 1200.0) {
               float hBend = max(0.0, transformed.y);
               float bendWeight = pow(min(hBend * 0.14, 1.5), 1.45);
               float gustPhase = uTreeWindTime * 1.15 + dot(treeAnchor.xz, vec2(0.045, 0.032));
               float gust = sin(gustPhase) * 0.65 + sin(gustPhase * 2.13 + 1.4) * 0.35;
               transformed.x += gust * uWindAmp * bendWeight;
               transformed.z += cos(gustPhase * 0.87) * uWindAmp * 0.55 * bendWeight;
-              if (uFlutterAmp > 0.0001 && (uTreeCullEnabled < 0.5 || treeCamDist < 420.0)) {
+              if (uFlutterAmp > 0.0001 && (uTreeCullEnabled < 0.5 || treeCamDist < 700.0)) {
                 float fPhase = uTreeWindTime * 2.9 + transformed.x * 2.4 + transformed.z * 2.1 + treeAnchor.x * 0.31;
                 float fWeight = smoothstep(1.2, 4.5, hBend);
                 transformed.x += sin(fPhase) * uFlutterAmp * fWeight;
@@ -1462,8 +1462,8 @@ export class HighQualityTrees {
                 transformed.z += sin(fPhase * 0.93 + 1.1) * uFlutterAmp * fWeight;
               }
             }
-            if (uTreeCullEnabled > 0.5 && treeCamDist > 2600.0) {
-              float fadeScale = 1.0 - smoothstep(2600.0, 3000.0, treeCamDist);
+            if (uTreeCullEnabled > 0.5 && treeCamDist > 5300.0) {
+              float fadeScale = 1.0 - smoothstep(5300.0, 5920.0, treeCamDist);
               transformed *= fadeScale;
             }
           }`
@@ -1484,8 +1484,8 @@ export class HighQualityTrees {
    * Updates wind animation and performs fast zero-allocation per-chunk distance culling
    * against the 4×4 spatial chunk bounding boxes when `cameraPos` is supplied:
    * - Skips chunk distance checks whenever camera moved < 2.0m
-   * - Hides tree chunks whose nearest point is > 3,050m from `cameraPos`
-   * - Disables bark `castShadow` beyond 460m and expensive alpha-tested leaf `castShadow` beyond 260m
+   * - Hides tree chunks whose nearest point is > 6,000m from `cameraPos`
+   * - Disables bark `castShadow` beyond 1,400m and expensive alpha-tested leaf `castShadow` beyond 580m
    * - Skips wind uniform updates if all chunks are culled
    */
   public update(elapsedSec: number, cameraPos?: THREE.Vector3): void {

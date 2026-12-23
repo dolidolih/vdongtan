@@ -15,8 +15,8 @@ export function computeTunnelApproachLen(
   portal?: TunnelPortal,
   roads?: RoadSegmentRecord[]
 ): number {
-  const drop = Math.max(1.0, groundY - floorY);
-  let len = THREE.MathUtils.clamp(drop * 6.5, 22.0, 52.0);
+  // Exact 36.0m match with build_world.py's hard -36.0m portal approach trim (zero 10m road chopping across 75/88 portals!)
+  let len = 36.0;
   if (!portal || !roads || !roads.length) return len;
 
   const outX = -Math.cos(portal.yaw);
@@ -633,9 +633,9 @@ export class TerrainSystem {
             baseGround = mix(baseGround, channelMix, clamp(inBed + nearChannel * 0.85, 0.0, 1.0));
           }
 
-          // Fine organic grass/foliage blade micro-grain within 240m of camera (NO gray concrete paver grid on base terrain!)
+          // Fine organic grass/foliage blade micro-grain within 850m of camera (NO gray concrete paver grid on base terrain!)
           float camDist = length(cameraPosition - vWorldPos);
-          float microFade = 1.0 - smoothstep(30.0, 240.0, camDist);
+          float microFade = 1.0 - smoothstep(220.0, 850.0, camDist);
           if (microFade > 0.001) {
             float g = vnoise(vWorldPos.xz * 2.8) * 0.55 + vnoise(vWorldPos.xz * 11.5) * 0.45;
             float grassClump = (vnoise(vWorldPos.xz * 0.65) - 0.5) * 0.022;
