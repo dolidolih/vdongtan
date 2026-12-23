@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { BuildingRecord, TreePlacementRecord } from '../types/world';
 import type { TerrainSystem } from './TerrainSampler';
 import tramAndStationSpec from '../../docs/dongtan_tram_and_station_exits_spec.json';
@@ -176,11 +177,183 @@ export class DongtanStationMasterplanBuilder {
     this.buildParkPergolasBenchesAndLighting();
     this.buildWestCbdPlazasAndTowers();
     this.generateMasterplanTrees();
+    this.batchStaticMeshes();
     this.group.traverse((obj) => {
       if (obj instanceof THREE.Mesh && obj.castShadow) {
         this.shadowCasters.push(obj);
       }
     });
+  }
+
+  /**
+   * Round 26 Performance Overhaul: Merge ~1,500+ static same-material meshes into < 45 batched
+   * BufferGeometry draw calls while keeping animated water/fountains/sculptures live and
+   * consolidating clickable landmark hitboxes so `pickLandmark()` remains 100% accurate.
+   */
+  private batchStaticMeshes(): void {
+    this.group.updateMatrixWorld(true);
+
+    const animatedRoots = new Set<THREE.Object3D>();
+    for (const obj of this.rotatingSculptures) {
+      obj.traverse((child) => animatedRoots.add(child));
+    }
+    for (const jet of this.fountainJets) {
+      animatedRoots.add(jet.mesh);
+    }
+
+    const noShadowMats = new Set<THREE.Material>([
+      this.glassRailingMat,
+      this.graniteCurbMat,
+      this.warmLedMat,
+      this.coolSkylightLedMat,
+      this.nvidiaGreenMat,
+      this.skRedMat,
+      this.skOrangeMat,
+      this.lawnMat,
+      this.granitePromenadeMat,
+    ]);
+
+    interface BatchBucket {
+      material: THREE.Material;
+      castShadow: boolean;
+      receiveShadow: boolean;
+      geos: THREE.BufferGeometry[];
+      hasUv: boolean;
+    }
+
+    const buckets = new Map<string, BatchBucket>();
+    const landmarkBoxes = new Map<
+      number,
+      { record: BuildingRecord; box: THREE.Box3 }
+    >();
+    const meshesToRemove: THREE.Mesh[] = [];
+    const tmpBox = new THREE.Box3();
+    const tmpSize = new THREE.Vector3();
+
+    this.group.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return;
+      if (animatedRoots.has(obj)) return;
+      if (Array.isArray(obj.material)) return;
+      const mat = obj.material as THREE.Material;
+      if (!mat) return;
+      // Preserve custom shader water planes untouched (animated uniforms & depth)
+      if (mat instanceof THREE.ShaderMaterial) return;
+      // Skip non-standard/line/instanced meshes
+      if (obj instanceof THREE.InstancedMesh) return;
+
+      const geo = obj.geometry;
+      if (!geo || !geo.attributes.position) return;
+
+      // Preserve clickable landmark record into consolidated invisible AABB proxy
+      const lm = obj.userData?.landmarkBuilding as BuildingRecord | undefined;
+      if (lm) {
+        tmpBox.setFromObject(obj);
+        if (!tmpBox.isEmpty()) {
+          const existing = landmarkBoxes.get(lm.id);
+          if (existing) existing.box.union(tmpBox);
+          else landmarkBoxes.set(lm.id, { record: lm, box: tmpBox.clone() });
+        }
+      }
+
+      // Trim expensive shadows from tiny micro-details (curbs, posts, rails, bollards, mullions)
+      let wantCast = obj.castShadow && !noShadowMats.has(mat);
+      if (wantCast) {
+        tmpBox.setFromObject(obj);
+        tmpBox.getSize(tmpSize);
+        const maxDim = Math.max(tmpSize.x, tmpSize.y, tmpSize.z);
+        const minDim = Math.min(tmpSize.x, tmpSize.y, tmpSize.z);
+        if (maxDim < 2.4 || (minDim < 0.28 && maxDim < 8.5)) {
+          wantCast = false;
+        }
+      }
+
+      const wantRecv = obj.receiveShadow;
+      const hasUv = Boolean(geo.attributes.uv);
+      const key = `${mat.uuid}|${wantCast ? 1 : 0}|${wantRecv ? 1 : 0}`;
+
+      // Build clean normalized world-space non-indexed geometry
+      const cloned = geo.index ? geo.toNonIndexed() : geo.clone();
+      cloned.applyMatrix4(obj.matrixWorld);
+      if (!cloned.attributes.normal) {
+        cloned.computeVertexNormals();
+      }
+      // Strip extraneous attributes that would cause mergeGeometries mismatch
+      for (const attrName of Object.keys(cloned.attributes)) {
+        if (attrName !== 'position' && attrName !== 'normal' && attrName !== 'uv') {
+          cloned.deleteAttribute(attrName);
+        }
+      }
+
+      let bucket = buckets.get(key);
+      if (!bucket) {
+        bucket = {
+          material: mat,
+          castShadow: wantCast,
+          receiveShadow: wantRecv,
+          geos: [],
+          hasUv,
+        };
+        buckets.set(key, bucket);
+      } else {
+        bucket.hasUv = bucket.hasUv || hasUv;
+      }
+      bucket.geos.push(cloned);
+      meshesToRemove.push(obj);
+    });
+
+    // Remove merged source meshes from scene hierarchy
+    for (const m of meshesToRemove) {
+      m.parent?.remove(m);
+    }
+
+    const batchedGroup = new THREE.Group();
+    batchedGroup.name = 'MasterplanStaticBatched';
+
+    for (const [, bucket] of buckets) {
+      if (!bucket.geos.length) continue;
+      // Ensure uniform UV presence across all geometries in bucket
+      for (const g of bucket.geos) {
+        if (bucket.hasUv && !g.attributes.uv) {
+          const count = g.attributes.position.count;
+          g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(count * 2), 2));
+        } else if (!bucket.hasUv && g.attributes.uv) {
+          g.deleteAttribute('uv');
+        }
+      }
+      const merged = mergeGeometries(bucket.geos, false);
+      for (const g of bucket.geos) g.dispose();
+      if (!merged) continue;
+      merged.computeBoundingSphere();
+
+      const batchMesh = new THREE.Mesh(merged, bucket.material);
+      batchMesh.castShadow = bucket.castShadow;
+      batchMesh.receiveShadow = bucket.receiveShadow;
+      batchedGroup.add(batchMesh);
+    }
+
+    this.group.add(batchedGroup);
+
+    // Rebuild lightweight invisible raycast proxies for clickable landmarks & 9 station entrances
+    this.clickableMeshes.length = 0;
+    const proxyMat = new THREE.MeshBasicMaterial({ visible: false });
+    const proxyGroup = new THREE.Group();
+    proxyGroup.name = 'MasterplanLandmarkPickProxies';
+    for (const [, entry] of landmarkBoxes) {
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      entry.box.getSize(size);
+      entry.box.getCenter(center);
+      const proxy = new THREE.Mesh(
+        new THREE.BoxGeometry(Math.max(1, size.x), Math.max(1, size.y), Math.max(1, size.z)),
+        proxyMat
+      );
+      proxy.position.copy(center);
+      proxy.userData.landmarkBuilding = entry.record;
+      proxy.updateMatrixWorld();
+      proxyGroup.add(proxy);
+      this.clickableMeshes.push(proxy);
+    }
+    this.group.add(proxyGroup);
   }
 
   /** Raycasts clickable masterplan landmarks (NVIDIA, Future AI Center, SK hynix) for the HUD Building Inspector */

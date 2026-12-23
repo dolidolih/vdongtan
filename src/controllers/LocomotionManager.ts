@@ -25,15 +25,24 @@ export class LocomotionManager {
   private readonly keys = new Set<string>();
   private yaw = 0.2;
   private pitch = -0.22;
+  private targetYaw = 0.2;
+  private targetPitch = -0.22;
+  private readonly flyVel = new THREE.Vector3();
   private driveLookYawOffset = 0;
   private driveLookPitchOffset = 0;
 
-  // Smooth glide state (used for mobile double-tap movement & smooth focus travel)
+  // Smooth parabolic-arc glide state (double-tap, double-click, and landmark teleports)
   private glideActive = false;
   private glideElapsed = 0;
   private glideDuration = 0.65;
+  private glideArcHeight = 0;
   private readonly glideStartPos = new THREE.Vector3();
   private readonly glideTargetPos = new THREE.Vector3();
+  private glideHasTargetYawPitch = false;
+  private glideStartYaw = 0;
+  private glideStartPitch = -0.22;
+  private glideEndYaw = 0;
+  private glideEndPitch = -0.22;
 
   // Touch interaction state (1-finger drag look, double-tap glide, 2-finger pinch zoom)
   private touchActive = false;
@@ -151,12 +160,31 @@ export class LocomotionManager {
     if (this.mode !== 'fly') {
       this.setMode('fly');
     }
+    this.startParabolicGlide(dest, false, 0, 0);
+    if (this.mode === 'walk' || this.mode === 'drive') {
+      this.physics.updateBubble(dest.x, dest.z);
+    }
+  }
+
+  private startParabolicGlide(
+    dest: THREE.Vector3,
+    rotateToTarget: boolean,
+    endYaw: number,
+    endPitch: number
+  ): void {
+    const dist = this.camera.position.distanceTo(dest);
     this.glideStartPos.copy(this.camera.position);
     this.glideTargetPos.copy(dest);
     this.glideElapsed = 0;
-    this.glideDuration = 0.65;
+    this.glideDuration = THREE.MathUtils.clamp(0.45 + dist * 0.00055, 0.52, 1.35);
+    this.glideArcHeight = THREE.MathUtils.clamp(dist * 0.14, 14, 165);
+    this.glideHasTargetYawPitch = rotateToTarget;
+    this.glideStartYaw = this.yaw;
+    this.glideStartPitch = this.pitch;
+    this.glideEndYaw = endYaw;
+    this.glideEndPitch = endPitch;
+    this.flyVel.set(0, 0, 0);
     this.glideActive = true;
-    this.physics.updateBubble(dest.x, dest.z);
   }
 
   public onModeChanged(cb: (mode: LocomotionMode) => void): void {
@@ -215,36 +243,54 @@ export class LocomotionManager {
   /** Sets an exact camera pose in Fly mode (used for default Dongtan Station hero framing) */
   public setCameraPose(x: number, y: number, z: number, yaw: number, pitch: number): void {
     this.glideActive = false;
-    this.physics.updateBubble(x, z);
+    this.flyVel.set(0, 0, 0);
     this.yaw = yaw;
+    this.targetYaw = yaw;
     this.pitch = THREE.MathUtils.clamp(pitch, -Math.PI * 0.47, Math.PI * 0.47);
+    this.targetPitch = this.pitch;
     this.camera.position.set(x, y, z);
     this.applyLookEuler();
   }
 
   /** Teleports active player/camera/vehicle cleanly to a landmark or minimap coordinate */
   public teleportTo(x: number, z: number, heading = 0): void {
-    this.glideActive = false;
-    this.physics.updateBubble(x, z);
     const groundY = this.terrain.getHeightAt(x, z);
-    this.yaw = heading;
 
     if (this.mode === 'overview') {
+      this.glideActive = false;
+      this.yaw = heading;
+      this.targetYaw = heading;
       this.orbit.target.set(x, groundY + 10, z);
       this.camera.position.set(x - Math.sin(heading) * 520, groundY + 380, z + Math.cos(heading) * 520);
       this.orbit.update();
     } else if (this.mode === 'fly') {
-      this.pitch = -0.32;
-      this.camera.position.set(x - Math.sin(heading) * 150, groundY + 135, z + Math.cos(heading) * 150);
-      this.applyLookEuler();
+      const dest = new THREE.Vector3(
+        x - Math.sin(heading) * 150,
+        groundY + 135,
+        z + Math.cos(heading) * 150
+      );
+      if (this.camera.position.distanceTo(dest) < 4200 && this.camera.position.distanceTo(dest) > 8) {
+        this.startParabolicGlide(dest, true, heading, -0.32);
+      } else {
+        this.setCameraPose(dest.x, dest.y, dest.z, heading, -0.32);
+      }
     } else if (this.mode === 'walk') {
+      this.glideActive = false;
+      this.physics.updateBubble(x, z);
+      this.yaw = heading;
+      this.targetYaw = heading;
       this.pitch = -0.05;
+      this.targetPitch = -0.05;
       this.charBody.setNextKinematicTranslation({ x, y: groundY + 1.45, z });
       this.charBody.setTranslation({ x, y: groundY + 1.45, z }, true);
       this.walkVelY = 0;
       // Park car nearby so user can hop in anytime
       this.placeVehicleAt(x + 4.5, z + 2.5, heading);
     } else if (this.mode === 'drive') {
+      this.glideActive = false;
+      this.physics.updateBubble(x, z);
+      this.yaw = heading;
+      this.targetYaw = heading;
       this.placeVehicleAt(x, z, heading);
     }
   }
@@ -262,6 +308,9 @@ export class LocomotionManager {
 
     const prev = this.mode;
     this.mode = next;
+    this.flyVel.set(0, 0, 0);
+    this.targetYaw = this.yaw;
+    this.targetPitch = this.pitch;
     this.orbit.enabled = next === 'overview';
     this.avatarGroup.visible = next === 'walk' && this.walkThirdPerson;
 
@@ -360,6 +409,10 @@ export class LocomotionManager {
   }
 
   private updateOverview(dt: number): void {
+    const damp = 1.0 - Math.exp(-dt / 0.042);
+    this.yaw = THREE.MathUtils.lerp(this.yaw, this.targetYaw, damp);
+    this.pitch = THREE.MathUtils.lerp(this.pitch, this.targetPitch, damp);
+
     const locked = document.pointerLockElement === this.domElement;
     if (locked) {
       // Keep camera rotated smoothly in place & sync orbit target ahead so ESC release NEVER jumps
@@ -397,18 +450,34 @@ export class LocomotionManager {
   }
 
   private updateFly(dt: number): void {
-    this.applyLookEuler();
+    // Framerate-independent Namsan-grade exponential damping (1 - exp(-dt / 0.042))
+    const lookDamp = 1.0 - Math.exp(-dt / 0.038);
+    if (!this.glideActive || !this.glideHasTargetYawPitch) {
+      this.yaw = THREE.MathUtils.lerp(this.yaw, this.targetYaw, lookDamp);
+      this.pitch = THREE.MathUtils.lerp(this.pitch, this.targetPitch, lookDamp);
+    }
 
-    // Smooth double-tap glide animation (mobile & quick travel)
+    // Smooth parabolic-arc glide animation (double-tap, double-click, and landmark teleports)
     if (this.glideActive) {
       this.glideElapsed += dt;
       const t = Math.min(1, this.glideElapsed / this.glideDuration);
       const ease = 1 - Math.pow(1 - t, 3);
       this.camera.position.lerpVectors(this.glideStartPos, this.glideTargetPos, ease);
+      this.camera.position.y += Math.sin(t * Math.PI) * this.glideArcHeight;
+      if (this.glideHasTargetYawPitch) {
+        let dYaw = this.glideEndYaw - this.glideStartYaw;
+        while (dYaw > Math.PI) dYaw -= Math.PI * 2;
+        while (dYaw < -Math.PI) dYaw += Math.PI * 2;
+        this.yaw = this.glideStartYaw + dYaw * ease;
+        this.pitch = THREE.MathUtils.lerp(this.glideStartPitch, this.glideEndPitch, ease);
+        this.targetYaw = this.yaw;
+        this.targetPitch = this.pitch;
+      }
       if (t >= 1) {
         this.glideActive = false;
       }
     }
+    this.applyLookEuler();
 
     const boost = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') ? 2.8 : 1.0;
     const speed = this.flySpeed * boost;
@@ -425,12 +494,19 @@ export class LocomotionManager {
     if (this.keys.has('Space') || this.keys.has('KeyE')) move.y += 1;
     if (this.keys.has('KeyQ') || this.keys.has('KeyC')) move.y -= 1;
 
+    const targetVel = new THREE.Vector3();
     if (move.lengthSq() > 0) {
       this.glideActive = false;
-      move.normalize().multiplyScalar(speed * dt);
-      this.camera.position.add(move);
-      this.currentSpeedDisplay = Math.round(speed);
+      targetVel.copy(move).normalize().multiplyScalar(speed);
+    }
+
+    const velDamp = 1.0 - Math.exp(-dt / 0.042);
+    this.flyVel.lerp(targetVel, velDamp);
+    if (this.flyVel.lengthSq() > 0.002) {
+      this.camera.position.addScaledVector(this.flyVel, dt);
+      this.currentSpeedDisplay = Math.round(this.flyVel.length());
     } else {
+      this.flyVel.set(0, 0, 0);
       this.currentSpeedDisplay = Math.round(this.flySpeed);
     }
 
@@ -442,6 +518,9 @@ export class LocomotionManager {
   }
 
   private updateWalk(dt: number): void {
+    const lookDamp = 1.0 - Math.exp(-dt / 0.036);
+    this.yaw = THREE.MathUtils.lerp(this.yaw, this.targetYaw, lookDamp);
+    this.pitch = THREE.MathUtils.lerp(this.pitch, this.targetPitch, lookDamp);
     const isSprint = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
     const walkSpeed = isSprint ? 6.5 : 2.35;
 
@@ -931,6 +1010,8 @@ export class LocomotionManager {
         this.camera.getWorldDirection(dir);
         this.yaw = Math.atan2(-dir.x, -dir.z);
         this.pitch = Math.asin(THREE.MathUtils.clamp(dir.y, -0.95, 0.95));
+        this.targetYaw = this.yaw;
+        this.targetPitch = this.pitch;
       }
 
       if (document.pointerLockElement !== this.domElement) {
@@ -969,8 +1050,8 @@ export class LocomotionManager {
         );
         return;
       }
-      this.yaw -= e.movementX * sens;
-      this.pitch = THREE.MathUtils.clamp(this.pitch - e.movementY * sens, -Math.PI * 0.47, Math.PI * 0.47);
+      this.targetYaw -= e.movementX * sens;
+      this.targetPitch = THREE.MathUtils.clamp(this.targetPitch - e.movementY * sens, -Math.PI * 0.47, Math.PI * 0.47);
     });
 
     // Mobile Touch Controls:
@@ -1021,13 +1102,12 @@ export class LocomotionManager {
           }
 
           const touchSens = 0.0044;
-          this.yaw -= dx * touchSens;
-          this.pitch = THREE.MathUtils.clamp(
-            this.pitch - dy * touchSens,
+          this.targetYaw -= dx * touchSens;
+          this.targetPitch = THREE.MathUtils.clamp(
+            this.targetPitch - dy * touchSens,
             -Math.PI * 0.46,
             Math.PI * 0.46
           );
-          this.applyLookEuler();
         } else if (e.touches.length === 2) {
           e.preventDefault();
           const dx = e.touches[0].clientX - e.touches[1].clientX;

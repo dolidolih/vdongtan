@@ -104,14 +104,18 @@ interface TreeVariantGeometry {
 interface TreeSpatialChunk {
   group: THREE.Group;
   box: THREE.Box3;
-  meshes: THREE.InstancedMesh[];
+  barkMeshes: THREE.InstancedMesh[];
+  leafMeshes: THREE.InstancedMesh[];
   treeCount: number;
   visible: boolean;
-  castShadow: boolean;
+  barkShadow: boolean;
+  leafShadow: boolean;
 }
 
 const TREE_CHUNK_CULL_DIST = 1350;
 const TREE_SHADOW_CULL_DIST = 460;
+const TREE_LEAF_SHADOW_CULL_DIST = 260;
+const TREE_UPDATE_MOVE_THRESHOLD_SQ = 2.0 * 2.0;
 
 /** Deterministic PRNG (mulberry32) */
 function createRng(seed: number): () => number {
@@ -1007,77 +1011,76 @@ function buildVariantGeometry(species: number, variantIdx: number): TreeVariantG
 
 /**
  * Per-instance linear-space botanical tint multiplier!
- * Calibrated in linear space (< 0.80) so rich sunlit foliage NEVER bleaches or blooms white.
+ * Calibrated in linear space (< 0.80) with refined natural Korean sage-emerald/olive harmony
+ * so sunlit foliage blends seamlessly with Namsan-grade warm-sun/cool-sky lighting & SSAO.
  */
 function computeSpeciesInstanceColor(species: number, h1: number, h2: number, out: THREE.Color): void {
   switch (species) {
     case 0: {
-      // 느티나무 Zelkova: rich deep Korean summer emerald to warm sunlit olive-green
-      const r = THREE.MathUtils.lerp(0.56, 0.72, h1);
-      const g = THREE.MathUtils.lerp(0.64, 0.78, h2);
-      const b = THREE.MathUtils.lerp(0.52, 0.64, 1 - h1 * 0.5);
+      // 느티나무 Zelkova: natural Korean sage-emerald to warm sunlit olive-green (~14% softer saturation)
+      const r = THREE.MathUtils.lerp(0.56, 0.70, h1);
+      const g = THREE.MathUtils.lerp(0.60, 0.72, h2);
+      const b = THREE.MathUtils.lerp(0.52, 0.62, 1 - h1 * 0.5);
       out.setRGB(r, g, b);
       break;
     }
     case 1: {
-      // 조형 소나무 Korean Red Pine: velvety dark forest evergreen
-      const r = THREE.MathUtils.lerp(0.50, 0.64, h1);
-      const g = THREE.MathUtils.lerp(0.58, 0.72, h2);
-      const b = THREE.MathUtils.lerp(0.52, 0.64, h1 * 0.5 + 0.3);
+      // 조형 소나무 Korean Red Pine: velvety natural forest evergreen
+      const r = THREE.MathUtils.lerp(0.49, 0.62, h1);
+      const g = THREE.MathUtils.lerp(0.55, 0.66, h2);
+      const b = THREE.MathUtils.lerp(0.51, 0.61, h1 * 0.5 + 0.3);
       out.setRGB(r, g, b);
       break;
     }
     case 2: {
-      // 은행나무 Ginkgo: rich emerald-chartreuse to saturated Korean autumn gold!
+      // 은행나무 Ginkgo: natural sunlit olive-chartreuse to warm Korean autumn gold!
       if (h1 > 0.52) {
         const t = (h1 - 0.52) / 0.48;
         out.setRGB(
-          THREE.MathUtils.lerp(0.70, 0.84, t),
-          THREE.MathUtils.lerp(0.68, 0.72, h2),
-          THREE.MathUtils.lerp(0.46, 0.28, t)
+          THREE.MathUtils.lerp(0.68, 0.80, t),
+          THREE.MathUtils.lerp(0.64, 0.69, h2),
+          THREE.MathUtils.lerp(0.48, 0.34, t)
         );
       } else {
         out.setRGB(
-          THREE.MathUtils.lerp(0.56, 0.70, h1 / 0.52),
-          THREE.MathUtils.lerp(0.66, 0.74, h2),
-          THREE.MathUtils.lerp(0.54, 0.46, h1 / 0.52)
+          THREE.MathUtils.lerp(0.56, 0.68, h1 / 0.52),
+          THREE.MathUtils.lerp(0.62, 0.70, h2),
+          THREE.MathUtils.lerp(0.54, 0.48, h1 / 0.52)
         );
       }
       break;
     }
     case 3: {
-      // 왕벚나무 Cherry Blossom: soft rose-blush & fresh spring green (strictly < 0.72 linear so NEVER white!)
+      // 왕벚나무 Cherry Blossom: soft rose-blush & refined spring sage-green (strictly < 0.72 linear!)
       if (h1 < 0.45) {
-        // Softer rosy-blush blossom crown
         out.setRGB(
-          THREE.MathUtils.lerp(0.66, 0.74, h2),
-          THREE.MathUtils.lerp(0.56, 0.64, h2),
-          THREE.MathUtils.lerp(0.60, 0.68, h2)
+          THREE.MathUtils.lerp(0.65, 0.73, h2),
+          THREE.MathUtils.lerp(0.56, 0.63, h2),
+          THREE.MathUtils.lerp(0.59, 0.66, h2)
         );
       } else {
-        // Lush late-spring green-blush balance
         out.setRGB(
-          THREE.MathUtils.lerp(0.58, 0.68, h2),
-          THREE.MathUtils.lerp(0.64, 0.72, h2),
-          THREE.MathUtils.lerp(0.56, 0.64, h2)
+          THREE.MathUtils.lerp(0.58, 0.67, h2),
+          THREE.MathUtils.lerp(0.61, 0.68, h2),
+          THREE.MathUtils.lerp(0.55, 0.63, h2)
         );
       }
       break;
     }
     case 4: {
-      // 단풍나무 Korean Maple: rich crimson, fiery vermilion, and warm amber-gold
-      const r = THREE.MathUtils.lerp(0.68, 0.84, h1);
-      const g = THREE.MathUtils.lerp(0.52, 0.74, h2);
-      const b = THREE.MathUtils.lerp(0.46, 0.56, 1 - h1 * 0.4);
+      // 단풍나무 Korean Maple: refined crimson, warm vermilion, and muted amber-gold
+      const r = THREE.MathUtils.lerp(0.66, 0.80, h1);
+      const g = THREE.MathUtils.lerp(0.51, 0.70, h2);
+      const b = THREE.MathUtils.lerp(0.47, 0.56, 1 - h1 * 0.4);
       out.setRGB(r, g, b);
       break;
     }
     case 5:
     default: {
-      // 메타세쿼이아 Metasequoia: lush riparian emerald-sage to warm russet-green
-      const r = THREE.MathUtils.lerp(0.54, 0.72, h1);
-      const g = THREE.MathUtils.lerp(0.62, 0.76, h2);
-      const b = THREE.MathUtils.lerp(0.52, 0.48, h1);
+      // 메타세쿼이아 Metasequoia: natural riparian sage-emerald to warm russet-olive
+      const r = THREE.MathUtils.lerp(0.54, 0.70, h1);
+      const g = THREE.MathUtils.lerp(0.59, 0.70, h2);
+      const b = THREE.MathUtils.lerp(0.51, 0.49, h1);
       out.setRGB(r, g, b);
       break;
     }
@@ -1122,6 +1125,8 @@ export class HighQualityTrees {
   private readonly cameraPosUniform = { value: new THREE.Vector3() };
   private readonly cullEnabledUniform = { value: 0 };
   private readonly chunks: TreeSpatialChunk[] = [];
+  private readonly lastUpdateCamPos = new THREE.Vector3(Infinity, Infinity, Infinity);
+  private anyChunkVisible = true;
   private totalTreeCount = 0;
 
   constructor(
@@ -1321,10 +1326,12 @@ export class HighQualityTrees {
         chunk = {
           group: cellGroup,
           box: new THREE.Box3(),
-          meshes: [],
+          barkMeshes: [],
+          leafMeshes: [],
           treeCount: 0,
           visible: true,
-          castShadow: true,
+          barkShadow: true,
+          leafShadow: true,
         };
         chunkMap.set(cell, chunk);
         this.chunks.push(chunk);
@@ -1388,7 +1395,8 @@ export class HighQualityTrees {
 
       if (barkInst.boundingBox) chunk.box.union(barkInst.boundingBox);
       if (leafInst.boundingBox) chunk.box.union(leafInst.boundingBox);
-      chunk.meshes.push(barkInst, leafInst);
+      chunk.barkMeshes.push(barkInst);
+      chunk.leafMeshes.push(leafInst);
       chunk.treeCount += count;
       chunk.group.add(barkInst, leafInst);
     }
@@ -1475,24 +1483,33 @@ export class HighQualityTrees {
   /**
    * Updates wind animation and performs fast zero-allocation per-chunk distance culling
    * against the 4×4 spatial chunk bounding boxes when `cameraPos` is supplied:
+   * - Skips chunk distance checks whenever camera moved < 2.0m
    * - Hides tree chunks whose nearest point is > 1,350m from `cameraPos`
-   * - Disables `castShadow` on chunks > 460m from `cameraPos`
+   * - Disables bark `castShadow` beyond 460m and expensive alpha-tested leaf `castShadow` beyond 260m
    * - Skips wind uniform updates if all chunks are culled
    */
   public update(elapsedSec: number, cameraPos?: THREE.Vector3): void {
     if (!cameraPos) {
       if (this.cullEnabledUniform.value !== 0) {
         this.cullEnabledUniform.value = 0;
+        this.lastUpdateCamPos.set(Infinity, Infinity, Infinity);
+        this.anyChunkVisible = this.chunks.length > 0;
         for (let i = 0; i < this.chunks.length; i++) {
           const chunk = this.chunks[i];
           if (!chunk.visible) {
             chunk.visible = true;
             chunk.group.visible = true;
           }
-          if (!chunk.castShadow) {
-            chunk.castShadow = true;
-            for (let m = 0; m < chunk.meshes.length; m++) {
-              chunk.meshes[m].castShadow = true;
+          if (!chunk.barkShadow) {
+            chunk.barkShadow = true;
+            for (let m = 0; m < chunk.barkMeshes.length; m++) {
+              chunk.barkMeshes[m].castShadow = true;
+            }
+          }
+          if (!chunk.leafShadow) {
+            chunk.leafShadow = true;
+            for (let m = 0; m < chunk.leafMeshes.length; m++) {
+              chunk.leafMeshes[m].castShadow = true;
             }
           }
         }
@@ -1501,41 +1518,50 @@ export class HighQualityTrees {
       return;
     }
 
-    this.cameraPosUniform.value.copy(cameraPos);
-    this.cullEnabledUniform.value = 1;
+    const wasCullDisabled = this.cullEnabledUniform.value === 0;
+    const moveDistSq = cameraPos.distanceToSquared(this.lastUpdateCamPos);
 
-    let anyVisible = false;
-    for (let i = 0; i < this.chunks.length; i++) {
-      const chunk = this.chunks[i];
-      const dist = chunk.box.distanceToPoint(cameraPos);
-      const shouldShow = dist <= TREE_CHUNK_CULL_DIST;
+    if (wasCullDisabled || moveDistSq >= TREE_UPDATE_MOVE_THRESHOLD_SQ) {
+      this.lastUpdateCamPos.copy(cameraPos);
+      this.cameraPosUniform.value.copy(cameraPos);
+      this.cullEnabledUniform.value = 1;
 
-      if (chunk.visible !== shouldShow) {
-        chunk.visible = shouldShow;
-        chunk.group.visible = shouldShow;
-      }
+      let anyVisible = false;
+      for (let i = 0; i < this.chunks.length; i++) {
+        const chunk = this.chunks[i];
+        const dist = chunk.box.distanceToPoint(cameraPos);
+        const shouldShow = dist <= TREE_CHUNK_CULL_DIST;
 
-      if (shouldShow) {
-        anyVisible = true;
-        const shouldShadow = dist <= TREE_SHADOW_CULL_DIST;
-        if (chunk.castShadow !== shouldShadow) {
-          chunk.castShadow = shouldShadow;
-          const meshes = chunk.meshes;
-          for (let m = 0; m < meshes.length; m++) {
-            meshes[m].castShadow = shouldShadow;
+        if (chunk.visible !== shouldShow) {
+          chunk.visible = shouldShow;
+          chunk.group.visible = shouldShow;
+        }
+
+        const shouldBarkShadow = shouldShow && dist <= TREE_SHADOW_CULL_DIST;
+        if (chunk.barkShadow !== shouldBarkShadow) {
+          chunk.barkShadow = shouldBarkShadow;
+          const bMeshes = chunk.barkMeshes;
+          for (let m = 0; m < bMeshes.length; m++) {
+            bMeshes[m].castShadow = shouldBarkShadow;
           }
         }
-      } else if (chunk.castShadow) {
-        chunk.castShadow = false;
-        const meshes = chunk.meshes;
-        for (let m = 0; m < meshes.length; m++) {
-          meshes[m].castShadow = false;
+
+        const shouldLeafShadow = shouldShow && dist <= TREE_LEAF_SHADOW_CULL_DIST;
+        if (chunk.leafShadow !== shouldLeafShadow) {
+          chunk.leafShadow = shouldLeafShadow;
+          const lMeshes = chunk.leafMeshes;
+          for (let m = 0; m < lMeshes.length; m++) {
+            lMeshes[m].castShadow = shouldLeafShadow;
+          }
         }
+
+        if (shouldShow) anyVisible = true;
       }
+      this.anyChunkVisible = anyVisible;
     }
 
     // Only advance shared wind uniform while at least one chunk is visible
-    if (anyVisible) {
+    if (this.anyChunkVisible) {
       this.windTimeUniform.value = elapsedSec;
     }
   }
@@ -1544,24 +1570,28 @@ export class HighQualityTrees {
     totalChunks: number;
     visibleChunks: number;
     shadowChunks: number;
+    leafShadowChunks: number;
     totalTrees: number;
     visibleTrees: number;
   } {
     let visibleChunks = 0;
     let shadowChunks = 0;
+    let leafShadowChunks = 0;
     let visibleTrees = 0;
     for (let i = 0; i < this.chunks.length; i++) {
       const c = this.chunks[i];
       if (c.visible) {
         visibleChunks++;
         visibleTrees += c.treeCount;
-        if (c.castShadow) shadowChunks++;
+        if (c.barkShadow) shadowChunks++;
+        if (c.leafShadow) leafShadowChunks++;
       }
     }
     return {
       totalChunks: this.chunks.length,
       visibleChunks,
       shadowChunks,
+      leafShadowChunks,
       totalTrees: this.totalTreeCount,
       visibleTrees,
     };

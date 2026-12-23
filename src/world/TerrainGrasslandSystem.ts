@@ -670,6 +670,8 @@ export class TerrainGrasslandSystem {
   private readonly mountainChunks: AccentChunk[] = [];
   private totalMountainClusterCount = 0;
 
+  private readonly lastUpdateCamPos = new THREE.Vector3(Infinity, Infinity, Infinity);
+
   constructor(
     dataset: WorldDataset,
     terrain: TerrainSystem,
@@ -1206,7 +1208,7 @@ export class TerrainGrasslandSystem {
 
             float slope = 1.0 - 1.0 / sqrt(1.0 + dhdx * dhdx + dhdz * dhdz);
             float elevFactor = smoothstep(20.0, 70.0, terrainY);
-            float hillMask = clamp(smoothstep(0.09, 0.24, slope) + elevFactor * 0.75, 0.0, 1.0);
+            float hillMask = clamp(smoothstep(0.075, 0.20, slope) + elevFactor * 0.80, 0.0, 1.0);
 
             // 4. Replicate TerrainSampler.ts macro/mid green darkness so 30cm dark grass & 5-10cm light lawn match 1:1!
             float nMacro = gVnoise(wpXZ * 0.005);
@@ -1298,22 +1300,22 @@ export class TerrainGrasslandSystem {
                 rotXZ.y + windXZ.y
               );
 
-              // Compute EXACT matching ground root color + stylized Genshin tip color!
-              vec3 turfSun = vec3(0.098, 0.165, 0.058);
-              vec3 turfMid = vec3(0.072, 0.136, 0.045);
-              vec3 turfShade = vec3(0.052, 0.108, 0.036);
+              // Compute EXACT matching ground root color (synced 1:1 with refined Namsan-grade TerrainSampler.ts!) + harmonious meadow tip color
+              vec3 turfSun = vec3(0.104, 0.148, 0.068);
+              vec3 turfMid = vec3(0.080, 0.122, 0.055);
+              vec3 turfShade = vec3(0.058, 0.096, 0.044);
               vec3 urbanGround = mix(turfMid, turfSun, sunMix);
               urbanGround = mix(urbanGround, turfShade, shadePocket * 0.45);
-              vec3 forestCol = mix(vec3(0.034, 0.078, 0.028), vec3(0.062, 0.118, 0.042), nMacro * 0.7 + nMid * 0.3);
+              vec3 forestCol = mix(vec3(0.024, 0.046, 0.022), vec3(0.048, 0.079, 0.036), nMacro * 0.55 + nMid * 0.45);
               vec3 defaultRoot = mix(urbanGround, forestCol, hillMask);
               vec3 parkRoot = vec3(0.059, 0.160, 0.032); // Exact linear RGB of RoadAndWaterBuilder ZONE_STYLE.park (#456f32)!
 
               // Blend root color smoothly to match exact ground below (zero dark polka-dot base!)
               vGrassRootCol = mix(defaultRoot, parkRoot, isPark) * (0.94 + 0.12 * r2);
 
-              // Light-green 5-10cm Genshin sunlit yellow-emerald tip vs Dark-green 30cm lush deep-emerald tip
-              vec3 genshinShortTip = mix(vec3(0.145, 0.325, 0.048), vec3(0.245, 0.425, 0.064), r2 * 0.65 + gustStrength * 0.35);
-              vec3 darkTallTip = mix(vec3(0.058, 0.175, 0.034), vec3(0.105, 0.245, 0.048), r2 * 0.7 + gustStrength * 0.3);
+              // Natural Korean sunlit meadow emerald/olive tip (~15% softer saturation vs arcade neon green)
+              vec3 genshinShortTip = mix(vec3(0.142, 0.258, 0.074), vec3(0.228, 0.340, 0.094), r2 * 0.65 + gustStrength * 0.35);
+              vec3 darkTallTip = mix(vec3(0.066, 0.146, 0.048), vec3(0.108, 0.200, 0.064), r2 * 0.7 + gustStrength * 0.3);
               vGrassTipCol = mix(genshinShortTip, darkTallTip, darkMix);
 
               vBladeT = t;
@@ -1679,25 +1681,25 @@ export class TerrainGrasslandSystem {
       const isPine = patch + elevBias + (h1 - 0.5) * 0.35 > 0.54;
       const kind = isPine ? MTN_PINE : MTN_OAK;
 
-      // Rich natural Korean mountain forest linear color palette (deep pines + varied olive/emerald/warm-russet oaks!)
+      // Harmonized natural Korean mountain forest linear color palette (deep sage-pines + olive/emerald/warm-russet oaks!)
       let r: number;
       let g: number;
       let b: number;
       if (isPine) {
-        r = THREE.MathUtils.lerp(0.30, 0.44, h2);
-        g = THREE.MathUtils.lerp(0.42, 0.58, h3);
-        b = THREE.MathUtils.lerp(0.30, 0.42, h1);
+        r = THREE.MathUtils.lerp(0.32, 0.45, h2);
+        g = THREE.MathUtils.lerp(0.41, 0.54, h3);
+        b = THREE.MathUtils.lerp(0.32, 0.43, h1);
       } else {
         const autumnPatch = valueNoise2D(x * 0.0085 - 29.4, z * 0.0085 + 15.2);
         if (autumnPatch > 0.68 && h2 > 0.42) {
           // Subtle warm Korean early-autumn russet-amber oak accents across hillsides!
-          r = THREE.MathUtils.lerp(0.56, 0.70, h3);
-          g = THREE.MathUtils.lerp(0.44, 0.56, h1);
-          b = THREE.MathUtils.lerp(0.24, 0.32, h2);
+          r = THREE.MathUtils.lerp(0.55, 0.68, h3);
+          g = THREE.MathUtils.lerp(0.44, 0.55, h1);
+          b = THREE.MathUtils.lerp(0.28, 0.36, h2);
         } else {
-          r = THREE.MathUtils.lerp(0.34, 0.50, h2);
-          g = THREE.MathUtils.lerp(0.46, 0.64, h3);
-          b = THREE.MathUtils.lerp(0.26, 0.38, h1);
+          r = THREE.MathUtils.lerp(0.36, 0.50, h2);
+          g = THREE.MathUtils.lerp(0.44, 0.59, h3);
+          b = THREE.MathUtils.lerp(0.29, 0.40, h1);
         }
       }
 
@@ -1897,24 +1899,40 @@ export class TerrainGrasslandSystem {
 
   /**
    * Snaps the dense GPU Genshin grass carpet to the camera's world lattice (`< 0.005ms` CPU!)
-   * and distance-culls the lightweight riparian reed / park bush accent chunks (`<= 148m`).
-   * Automatically hides the grass carpet completely when high overhead (`ALT > 115m`) for zero wasted GPU cost!
+   * and distance-culls the lightweight riparian reed / park bush accent chunks (`<= 220m`).
+   * Skips redundant ring-recenter & chunk checks when camera moved < 1.5m (while keeping wind flowing!).
+   * Automatically hides the grass carpet completely when high overhead (`ALT > 125m`) for zero wasted GPU cost!
    */
   public update(elapsedSec: number, cameraPos?: THREE.Vector3): void {
     this.windTimeUniform.value = elapsedSec;
 
     if (!cameraPos) {
-      this.cullEnabledUniform.value = 0;
-      if (this.genshinGrassMesh) this.genshinGrassMesh.visible = true;
-      for (let i = 0; i < this.accentChunks.length; i++) {
-        if (!this.accentChunks[i].visible) {
-          this.accentChunks[i].visible = true;
-          this.accentChunks[i].group.visible = true;
+      if (this.cullEnabledUniform.value !== 0) {
+        this.cullEnabledUniform.value = 0;
+        this.lastUpdateCamPos.set(Infinity, Infinity, Infinity);
+        if (this.genshinGrassMesh) this.genshinGrassMesh.visible = true;
+        for (let i = 0; i < this.accentChunks.length; i++) {
+          if (!this.accentChunks[i].visible) {
+            this.accentChunks[i].visible = true;
+            this.accentChunks[i].group.visible = true;
+          }
+        }
+        for (let i = 0; i < this.mountainChunks.length; i++) {
+          if (!this.mountainChunks[i].visible) {
+            this.mountainChunks[i].visible = true;
+            this.mountainChunks[i].group.visible = true;
+          }
         }
       }
       return;
     }
 
+    const wasCullDisabled = this.cullEnabledUniform.value === 0;
+    if (!wasCullDisabled && cameraPos.distanceToSquared(this.lastUpdateCamPos) < 1.5 * 1.5) {
+      return;
+    }
+
+    this.lastUpdateCamPos.copy(cameraPos);
     this.cameraPosUniform.value.copy(cameraPos);
     this.cullEnabledUniform.value = 1;
 

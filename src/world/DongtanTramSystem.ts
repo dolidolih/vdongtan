@@ -70,10 +70,21 @@ interface TramInstance {
   speed: number;
   dwellTimer: number;
   lastStationIdx: number;
-  modules: THREE.Group[];
-  bellows: THREE.Mesh[];
-  headlightMeshes: THREE.Mesh[];
-  taillightMeshes: THREE.Mesh[];
+  tramIdx: number;
+}
+
+interface TramBatchPack {
+  cabShell: THREE.InstancedMesh;
+  cabAccent: THREE.InstancedMesh;
+  cabStripe: THREE.InstancedMesh;
+  cabGlass: THREE.InstancedMesh;
+  midShell: THREE.InstancedMesh;
+  midAccent: THREE.InstancedMesh;
+  midStripe: THREE.InstancedMesh;
+  midGlass: THREE.InstancedMesh;
+  bellows: THREE.InstancedMesh;
+  headlights: THREE.InstancedMesh;
+  taillights: THREE.InstancedMesh;
 }
 
 const MODULE_LENGTHS = [8.2, 5.8, 7.0, 5.8, 8.2] as const;
@@ -203,12 +214,113 @@ class TrackMeshBuilder {
   }
 }
 
-function makeStationSignTexture(code: string, nameKo: string, lineColor: string, isTransfer: boolean): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 128;
-  const ctx = canvas.getContext('2d')!;
+class BatchedBoxBuilder {
+  private readonly pos: number[] = [];
+  private readonly norm: number[] = [];
+  private readonly col: number[] = [];
+  private readonly uv: number[] = [];
+  private readonly idx: number[] = [];
+  private vertCount = 0;
 
+  private static readonly BASE_BOX = new THREE.BoxGeometry(1, 1, 1);
+  private static readonly TMP_V = new THREE.Vector3();
+  private static readonly TMP_N = new THREE.Vector3();
+  private static readonly TMP_NM = new THREE.Matrix3();
+
+  public addBox(
+    w: number,
+    h: number,
+    d: number,
+    matrix: THREE.Matrix4,
+    color: THREE.Color,
+    u0 = 0,
+    v0 = 0,
+    u1 = 1,
+    v1 = 1
+  ): void {
+    const srcPos = BatchedBoxBuilder.BASE_BOX.attributes.position as THREE.BufferAttribute;
+    const srcNorm = BatchedBoxBuilder.BASE_BOX.attributes.normal as THREE.BufferAttribute;
+    const srcUv = BatchedBoxBuilder.BASE_BOX.attributes.uv as THREE.BufferAttribute;
+    const srcIdx = BatchedBoxBuilder.BASE_BOX.index!;
+
+    const nm = BatchedBoxBuilder.TMP_NM.getNormalMatrix(matrix);
+    const v = BatchedBoxBuilder.TMP_V;
+    const n = BatchedBoxBuilder.TMP_N;
+    const base = this.vertCount;
+    const du = u1 - u0;
+    const dv = v1 - v0;
+
+    for (let i = 0; i < srcPos.count; i++) {
+      v.set(srcPos.getX(i) * w, srcPos.getY(i) * h, srcPos.getZ(i) * d).applyMatrix4(matrix);
+      n.set(srcNorm.getX(i), srcNorm.getY(i), srcNorm.getZ(i)).applyMatrix3(nm).normalize();
+      this.pos.push(v.x, v.y, v.z);
+      this.norm.push(n.x, n.y, n.z);
+      this.col.push(color.r, color.g, color.b);
+      this.uv.push(u0 + srcUv.getX(i) * du, v0 + srcUv.getY(i) * dv);
+    }
+    for (let i = 0; i < srcIdx.count; i++) {
+      this.idx.push(base + srcIdx.getX(i));
+    }
+    this.vertCount += srcPos.count;
+  }
+
+  public addLocalBox(
+    w: number,
+    h: number,
+    d: number,
+    lx: number,
+    ly: number,
+    lz: number,
+    rx: number,
+    color: THREE.Color,
+    parentMatrix?: THREE.Matrix4,
+    u0 = 0,
+    v0 = 0,
+    u1 = 1,
+    v1 = 1
+  ): void {
+    const m = new THREE.Matrix4();
+    if (rx !== 0) {
+      m.makeRotationX(rx);
+      m.setPosition(lx, ly, lz);
+    } else {
+      m.makeTranslation(lx, ly, lz);
+    }
+    if (parentMatrix) {
+      m.premultiply(parentMatrix);
+    }
+    this.addBox(w, h, d, m, color, u0, v0, u1, v1);
+  }
+
+  public get isEmpty(): boolean {
+    return this.idx.length === 0;
+  }
+
+  public toGeometry(withUv = false): THREE.BufferGeometry {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.norm, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
+    if (withUv) {
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
+    }
+    g.setIndex(this.idx);
+    g.computeBoundingSphere();
+    return g;
+  }
+}
+
+function drawStationSignOnContext(
+  ctx: CanvasRenderingContext2D,
+  ox: number,
+  oy: number,
+  code: string,
+  nameKo: string,
+  lineColor: string,
+  isTransfer: boolean
+): void {
+  ctx.save();
+  ctx.translate(ox, oy);
   ctx.fillStyle = '#18202c';
   ctx.fillRect(0, 0, 512, 128);
   ctx.fillStyle = lineColor;
@@ -240,11 +352,34 @@ function makeStationSignTexture(code: string, nameKo: string, lineColor: string,
     ctx.textAlign = 'center';
     ctx.fillText('환승', 453, 64);
   }
+  ctx.restore();
+}
+
+function makeStationSignAtlas(
+  stations: ResolvedStation[],
+  lineByNum: Map<number, RawTramLine>
+): { tex: THREE.CanvasTexture; cols: number; rows: number } {
+  const cols = 4;
+  const rows = Math.max(1, Math.ceil(stations.length / cols));
+  const canvas = document.createElement('canvas');
+  canvas.width = cols * 512;
+  canvas.height = rows * 128;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#18202c';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  for (let i = 0; i < stations.length; i++) {
+    const st = stations[i].raw;
+    const lineColor = lineByNum.get(st.line)?.colorHex ?? (st.line === 1 ? '#0E5CA8' : '#00A39A');
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    drawStationSignOnContext(ctx, col * 512, row * 128, st.code, st.nameKo, lineColor, st.isTransfer);
+  }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
-  return tex;
+  return { tex, cols, rows };
 }
 
 export class DongtanTramSystem {
@@ -252,6 +387,7 @@ export class DongtanTramSystem {
 
   private readonly splines: SampledSpline[] = [];
   private readonly trams: TramInstance[] = [];
+  private tramBatches: TramBatchPack | null = null;
   private readonly stationPickMeshes: THREE.Mesh[] = [];
   private readonly stationPickMeta = new Map<THREE.Object3D, BuildingRecord>();
   private readonly nightEmissiveMats: Array<{ mat: THREE.MeshStandardMaterial; day: number; night: number }> = [];
@@ -262,6 +398,10 @@ export class DongtanTramSystem {
   private readonly tmpPos = new THREE.Vector3();
   private readonly tmpTan = new THREE.Vector3();
   private readonly tmpNext = new THREE.Vector3();
+  private readonly tmpMat = new THREE.Matrix4();
+  private readonly tmpQuat = new THREE.Quaternion();
+  private readonly tmpEuler = new THREE.Euler(0, 0, 0, 'YXZ');
+  private readonly tmpScale = new THREE.Vector3(1, 1, 1);
 
   constructor(
     private readonly terrain: TerrainSystem,
@@ -568,7 +708,7 @@ export class DongtanTramSystem {
     const bridgeConcreteBuilder = new TrackMeshBuilder();
     const bridgeSteelBuilder = new TrackMeshBuilder();
 
-    const grassCol = new THREE.Color('#3b6a30');
+    const grassCol = new THREE.Color('#456639');
     const sleeperCol = new THREE.Color('#6a6c70');
     const curbCol = new THREE.Color('#9fa2a6');
     const railSteel = new THREE.Color('#cfd6df');
@@ -788,7 +928,7 @@ export class DongtanTramSystem {
         bridgeSteelBuilder.toGeometry(),
         new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.65 })
       );
-      m.castShadow = true;
+      m.castShadow = false;
       m.name = 'DongtanTramBridgeGuardrails';
       this.group.add(m);
     }
@@ -798,68 +938,66 @@ export class DongtanTramSystem {
     const lineByNum = new Map<number, RawTramLine>();
     for (const l of rawLines) lineByNum.set(l.lineNumber, l);
 
-    const platformMat = new THREE.MeshStandardMaterial({ color: 0xb8bdc4, roughness: 0.78, metalness: 0.05 });
-    const rampMat = new THREE.MeshStandardMaterial({ color: 0xa4a9b0, roughness: 0.82, metalness: 0.04 });
-    const crosswalkWhiteMat = new THREE.MeshStandardMaterial({ color: 0xeef2f6, roughness: 0.80, polygonOffset: true, polygonOffsetFactor: -6 });
-    const tactileMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.72, metalness: 0.02 });
-    const steelMat = new THREE.MeshStandardMaterial({ color: 0x333c48, roughness: 0.40, metalness: 0.65 });
-    const fenceMat = new THREE.MeshStandardMaterial({ color: 0x262f3b, roughness: 0.45, metalness: 0.60 });
-    const canopyMat = new THREE.MeshStandardMaterial({ color: 0xe6ecf2, roughness: 0.35, metalness: 0.45 });
-    const glassMat = new THREE.MeshStandardMaterial({
-      color: 0x8cc0da,
-      transparent: true,
-      opacity: 0.42,
-      roughness: 0.08,
-      metalness: 0.45,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    });
-    const benchMat = new THREE.MeshStandardMaterial({ color: 0x9b6b43, roughness: 0.75 });
-    const ledMat = new THREE.MeshStandardMaterial({
-      color: 0xfff8e7,
-      emissive: new THREE.Color('#fff2cc'),
-      emissiveIntensity: 0.6,
-      roughness: 0.2,
-    });
-    this.nightEmissiveMats.push({ mat: ledMat, day: 0.5, night: 2.8 });
+    const platformCol = new THREE.Color(0xb8bdc4);
+    const rampCol = new THREE.Color(0xa4a9b0);
+    const crosswalkWhiteCol = new THREE.Color(0xeef2f6);
+    const tactileCol = new THREE.Color(0xeab308);
+    const steelCol = new THREE.Color(0x333c48);
+    const fenceCol = new THREE.Color(0x262f3b);
+    const canopyCol = new THREE.Color(0xe6ecf2);
+    const benchCol = new THREE.Color(0x9b6b43);
+    const whiteCol = new THREE.Color(0xffffff);
 
-    const bisMat = new THREE.MeshStandardMaterial({
-      color: 0x60a5fa,
-      emissive: new THREE.Color('#3b82f6'),
-      emissiveIntensity: 1.0,
-      roughness: 0.2,
-    });
-    this.nightEmissiveMats.push({ mat: bisMat, day: 0.9, night: 2.2 });
+    const shadowBuilder = new BatchedBoxBuilder();
+    const detailBuilder = new BatchedBoxBuilder();
+    const crosswalkBuilder = new BatchedBoxBuilder();
+    const glassBuilder = new BatchedBoxBuilder();
+    const ledBuilder = new BatchedBoxBuilder();
+    const bisBuilder = new BatchedBoxBuilder();
+    const signBuilder = new BatchedBoxBuilder();
+
+    const { tex: signAtlasTex, cols: atlasCols, rows: atlasRows } = makeStationSignAtlas(stations, lineByNum);
+    const padU = 0.5 / (atlasCols * 512);
+    const padV = 0.5 / (atlasRows * 128);
 
     const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+    const stationMat = new THREE.Matrix4();
+    const platMat4 = new THREE.Matrix4();
+    const platLocalMat = new THREE.Matrix4();
+    const yawQuat = new THREE.Quaternion();
+    const unitScale = new THREE.Vector3(1, 1, 1);
+    const tmpEuler = new THREE.Euler(0, 0, 0, 'YXZ');
 
-    for (const rs of stations) {
+    for (let stIdx = 0; stIdx < stations.length; stIdx++) {
+      const rs = stations[stIdx];
       const st = rs.raw;
       const lineInfo = lineByNum.get(st.line);
       const lineColorHex = lineInfo?.colorHex ?? (st.line === 1 ? '#0E5CA8' : '#00A39A');
-      const lineAccentMat = new THREE.MeshStandardMaterial({ color: lineColorHex, roughness: 0.42, metalness: 0.35 });
+      const lineAccentCol = new THREE.Color(lineColorHex);
 
+      // Keep empty/hitbox station group so station names, transforms & raycast picking remain 100% intact!
       const sg = new THREE.Group();
       sg.name = `TramStation_${st.code}_${st.nameKo}`;
       sg.userData = { layout: rs.layout, splineIdx: rs.splineIdx, chainageM: rs.chainageM };
-      // EXACT spline-snapped position & 100% PARALLEL track orientation (local +Z === spline tangent (tx, tz)!)
       sg.position.set(rs.x, rs.y, rs.z);
-      sg.rotation.y = Math.atan2(rs.tx, rs.tz);
+      const yaw = Math.atan2(rs.tx, rs.tz);
+      sg.rotation.y = yaw;
+
+      tmpEuler.set(0, yaw, 0);
+      yawQuat.setFromEuler(tmpEuler);
+      stationMat.compose(sg.position, yawQuat, unitScale);
 
       const platLen = 38.0;
       const canopyLen = 30.0;
       const rampLen = 4.0;
       const platH = 0.35; // Exact 100% low-floor Hyundai Rotem boarding height
 
-      const signTex = makeStationSignTexture(st.code, st.nameKo, lineColorHex, st.isTransfer);
-      const signMat = new THREE.MeshStandardMaterial({
-        map: signTex,
-        emissiveMap: signTex,
-        emissive: new THREE.Color('#ffffff'),
-        emissiveIntensity: 0.45,
-        roughness: 0.35,
-      });
-      this.nightEmissiveMats.push({ mat: signMat, day: 0.35, night: 1.2 });
+      const col = stIdx % atlasCols;
+      const row = Math.floor(stIdx / atlasCols);
+      const u0 = col / atlasCols + padU;
+      const u1 = (col + 1) / atlasCols - padU;
+      const v0 = 1 - (row + 1) / atlasRows + padV;
+      const v1 = 1 - row / atlasRows - padV;
 
       // Platform placements matching official 동탄도시철도 기본설계!
       const configs: Array<{ xOff: number; zOff: number; platW: number; boardingEdges: (-1 | 1)[]; outerEdge: -1 | 1 | null }> =
@@ -871,125 +1009,83 @@ export class DongtanTramSystem {
                 { xOff: 4.35, zOff: 0, platW: 2.4, boardingEdges: [-1], outerEdge: 1 },
               ]
             : [
-                // staggered_side (엇갈림 상대식): +x at z=+23m, -x at z=-23m across central crosswalk gap
                 { xOff: -4.35, zOff: -23.0, platW: 2.4, boardingEdges: [1], outerEdge: -1 },
                 { xOff: 4.35, zOff: 23.0, platW: 2.4, boardingEdges: [-1], outerEdge: 1 },
               ];
 
       for (const cfg of configs) {
-        const pg = new THREE.Group();
-        pg.position.set(cfg.xOff, 0, cfg.zOff);
+        platLocalMat.makeTranslation(cfg.xOff, 0, cfg.zOff);
+        platMat4.multiplyMatrices(stationMat, platLocalMat);
 
-        // Raised 0.35m low-floor concrete boarding deck
-        const plat = new THREE.Mesh(new THREE.BoxGeometry(cfg.platW, platH + 0.04, platLen), platformMat);
-        plat.position.y = platH * 0.5;
-        plat.castShadow = true;
-        plat.receiveShadow = true;
-        pg.add(plat);
+        // Raised 0.35m low-floor concrete boarding deck (shadow caster)
+        shadowBuilder.addLocalBox(cfg.platW, platH + 0.04, platLen, 0, platH * 0.5, 0, 0, platformCol, platMat4);
 
         // 4m barrier-free sloped end access ramps (경사로) + zebra median crosswalk stripes!
         for (const endDir of [-1, 1]) {
-          const ramp = new THREE.Mesh(new THREE.BoxGeometry(cfg.platW, platH, rampLen), rampMat);
-          ramp.position.set(0, platH * 0.25, endDir * (platLen * 0.5 + rampLen * 0.5 - 0.1));
-          ramp.rotation.x = endDir * Math.atan2(platH, rampLen);
-          ramp.receiveShadow = true;
-          pg.add(ramp);
+          detailBuilder.addLocalBox(
+            cfg.platW,
+            platH,
+            rampLen,
+            0,
+            platH * 0.25,
+            endDir * (platLen * 0.5 + rampLen * 0.5 - 0.1),
+            endDir * Math.atan2(platH, rampLen),
+            rampCol,
+            platMat4
+          );
 
-          // Median pedestrian crosswalk stripes at ramp foot
           const cwZ = endDir * (platLen * 0.5 + rampLen + 1.3);
           for (let s = -1; s <= 1; s++) {
-            const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.03, 1.8), crosswalkWhiteMat);
-            stripe.position.set(s * 0.85, 0.04, cwZ);
-            pg.add(stripe);
+            crosswalkBuilder.addLocalBox(0.45, 0.03, 1.8, s * 0.85, 0.04, cwZ, 0, crosswalkWhiteCol, platMat4);
           }
         }
 
         // Yellow tactile warning strip (점자블록) ONLY along track-facing boarding edges!
         for (const edge of cfg.boardingEdges) {
-          const strip = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.025, platLen - 0.8), tactileMat);
-          strip.position.set(edge * (cfg.platW * 0.5 - 0.22), platH + 0.025, 0);
-          pg.add(strip);
+          detailBuilder.addLocalBox(0.20, 0.025, platLen - 0.8, edge * (cfg.platW * 0.5 - 0.22), platH + 0.025, 0, 0, tactileCol, platMat4);
         }
 
-        // Outer road-facing safety fence (방호울타리) & tempered glass windbreak on side / staggered_side platforms!
+        // Outer road-facing safety fence (방호울타리) & tempered glass windbreak
         if (cfg.outerEdge !== null) {
           const fX = cfg.outerEdge * (cfg.platW * 0.5 - 0.10);
-          const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, platLen - 0.4), fenceMat);
-          topRail.position.set(fX, platH + 1.05, 0);
-          pg.add(topRail);
-          const midRail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, platLen - 0.4), fenceMat);
-          midRail.position.set(fX, platH + 0.56, 0);
-          pg.add(midRail);
+          detailBuilder.addLocalBox(0.08, 0.08, platLen - 0.4, fX, platH + 1.05, 0, 0, fenceCol, platMat4);
+          detailBuilder.addLocalBox(0.06, 0.06, platLen - 0.4, fX, platH + 0.56, 0, 0, fenceCol, platMat4);
           for (let z = -platLen * 0.5 + 1.0; z <= platLen * 0.5 - 0.8; z += 3.0) {
-            const fPost = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.08, 0.08), fenceMat);
-            fPost.position.set(fX, platH + 0.54, z);
-            pg.add(fPost);
+            detailBuilder.addLocalBox(0.08, 1.08, 0.08, fX, platH + 0.54, z, 0, fenceCol, platMat4);
           }
-          // Tempered glass windbreak wall inside canopy shelter
-          const backGlass = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.05, canopyLen - 4.0), glassMat);
-          backGlass.position.set(cfg.outerEdge * (cfg.platW * 0.5 - 0.18), platH + 1.10, 0);
-          pg.add(backGlass);
+          glassBuilder.addLocalBox(0.06, 2.05, canopyLen - 4.0, cfg.outerEdge * (cfg.platW * 0.5 - 0.18), platH + 1.10, 0, 0, whiteCol, platMat4);
         } else {
-          // Island windbreak glass screens positioned along centerline between opposing boarding edges
           for (const zWin of [-6.5, 6.5]) {
-            const glass = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.05, 5.4), glassMat);
-            glass.position.set(0, platH + 1.10, zWin);
-            pg.add(glass);
+            glassBuilder.addLocalBox(0.06, 2.05, 5.4, 0, platH + 1.10, zWin, 0, whiteCol, platMat4);
           }
         }
 
-        // Sleek cantilevered steel canopy posts (placed along outer edge on side/staggered, centerline on island)
+        // Cantilevered steel canopy posts (no shadow casting on thin posts)
         const postX = cfg.outerEdge !== null ? cfg.outerEdge * (cfg.platW * 0.5 - 0.28) : 0;
         for (let z = -canopyLen * 0.5 + 2.0; z <= canopyLen * 0.5 - 1.5; z += 6.0) {
-          const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.25, 0.16), steelMat);
-          post.position.set(postX, platH + 1.62, z);
-          post.castShadow = true;
-          pg.add(post);
+          detailBuilder.addLocalBox(0.16, 3.25, 0.16, postX, platH + 1.62, z, 0, steelCol, platMat4);
         }
 
-        // Modern gull-wing architectural canopy roof (30m) + line-color fascia + warm LED soffit
-        const roof = new THREE.Mesh(new THREE.BoxGeometry(cfg.platW + 0.5, 0.18, canopyLen), canopyMat);
-        roof.position.set(0, platH + 3.28, 0);
-        roof.castShadow = true;
-        roof.receiveShadow = true;
-        pg.add(roof);
+        // Modern gull-wing architectural canopy roof (shadow caster) + line-color fascia + warm LED soffit
+        shadowBuilder.addLocalBox(cfg.platW + 0.5, 0.18, canopyLen, 0, platH + 3.28, 0, 0, canopyCol, platMat4);
+        detailBuilder.addLocalBox(cfg.platW + 0.56, 0.15, canopyLen + 0.08, 0, platH + 3.38, 0, 0, lineAccentCol, platMat4);
+        ledBuilder.addLocalBox(0.28, 0.05, canopyLen - 1.5, 0, platH + 3.17, 0, 0, whiteCol, platMat4);
 
-        const roofBand = new THREE.Mesh(new THREE.BoxGeometry(cfg.platW + 0.56, 0.15, canopyLen + 0.08), lineAccentMat);
-        roofBand.position.set(0, platH + 3.38, 0);
-        pg.add(roofBand);
-
-        const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.05, canopyLen - 1.5), ledMat);
-        ledStrip.position.set(0, platH + 3.17, 0);
-        pg.add(ledStrip);
-
-        // Warm wooden passenger benches
+        // Warm wooden passenger benches (no shadow casting on small street furniture)
         for (const zB of [-6.5, 6.5]) {
-          const bench = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.44, 3.4), benchMat);
-          bench.position.set(cfg.outerEdge !== null ? cfg.outerEdge * 0.45 : 0, platH + 0.22, zB);
-          bench.castShadow = true;
-          pg.add(bench);
+          detailBuilder.addLocalBox(0.50, 0.44, 3.4, cfg.outerEdge !== null ? cfg.outerEdge * 0.45 : 0, platH + 0.22, zB, 0, benchCol, platMat4);
         }
 
         // Digital BIS arrival info totem
-        const totem = new THREE.Mesh(new THREE.BoxGeometry(0.40, 2.30, 0.24), steelMat);
-        totem.position.set(postX, platH + 1.15, -13.0);
-        pg.add(totem);
-        const screen = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.72, 0.28), bisMat);
-        screen.position.set(postX, platH + 1.62, -13.0);
-        pg.add(screen);
+        detailBuilder.addLocalBox(0.40, 2.30, 0.24, postX, platH + 1.15, -13.0, 0, steelCol, platMat4);
+        bisBuilder.addLocalBox(0.30, 0.72, 0.28, postX, platH + 1.62, -13.0, 0, whiteCol, platMat4);
 
-        // Double-sided station nameplate oriented strictly PARALLEL to the platform/track axis!
+        // Double-sided station nameplate packed into the single 4×5 texture atlas!
         const signX = cfg.outerEdge !== null ? cfg.outerEdge * (cfg.platW * 0.5 + 0.12) : cfg.platW * 0.5 - 0.08;
-        const signBoard = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.72, 3.6), signMat);
-        signBoard.position.set(signX, platH + 2.86, 0);
-        pg.add(signBoard);
+        signBuilder.addLocalBox(0.14, 0.72, 3.6, signX, platH + 2.86, 0, 0, whiteCol, platMat4, u0, v0, u1, v1);
         if (cfg.outerEdge === null) {
-          const signBoard2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.72, 3.6), signMat);
-          signBoard2.position.set(-signX, platH + 2.86, 0);
-          pg.add(signBoard2);
+          signBuilder.addLocalBox(0.14, 0.72, 3.6, -signX, platH + 2.86, 0, 0, whiteCol, platMat4, u0, v0, u1, v1);
         }
-
-        sg.add(pg);
       }
 
       const hitW = rs.layout === 'island' ? 3.8 : 11.4;
@@ -1016,106 +1112,198 @@ export class DongtanTramSystem {
 
       this.group.add(sg);
     }
+
+    // Emit just 7 merged station meshes across ALL 20 stations!
+    if (!shadowBuilder.isEmpty) {
+      const m = new THREE.Mesh(
+        shadowBuilder.toGeometry(),
+        new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.15 })
+      );
+      m.castShadow = true;
+      m.receiveShadow = true;
+      m.name = 'TramStations_ShadowCasters';
+      this.group.add(m);
+    }
+    if (!detailBuilder.isEmpty) {
+      const m = new THREE.Mesh(
+        detailBuilder.toGeometry(),
+        new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.64, metalness: 0.25 })
+      );
+      m.castShadow = false;
+      m.receiveShadow = true;
+      m.name = 'TramStations_Details';
+      this.group.add(m);
+    }
+    if (!crosswalkBuilder.isEmpty) {
+      const m = new THREE.Mesh(
+        crosswalkBuilder.toGeometry(),
+        new THREE.MeshStandardMaterial({
+          vertexColors: true,
+          roughness: 0.80,
+          polygonOffset: true,
+          polygonOffsetFactor: -6,
+          polygonOffsetUnits: -6,
+        })
+      );
+      m.receiveShadow = true;
+      m.name = 'TramStations_Crosswalks';
+      this.group.add(m);
+    }
+    if (!glassBuilder.isEmpty) {
+      const m = new THREE.Mesh(
+        glassBuilder.toGeometry(),
+        new THREE.MeshStandardMaterial({
+          color: 0x8cc0da,
+          transparent: true,
+          opacity: 0.42,
+          roughness: 0.08,
+          metalness: 0.45,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        })
+      );
+      m.name = 'TramStations_Glass';
+      this.group.add(m);
+    }
+    if (!ledBuilder.isEmpty) {
+      const ledMat = new THREE.MeshStandardMaterial({
+        color: 0xfff8e7,
+        emissive: new THREE.Color('#fff2cc'),
+        emissiveIntensity: 0.6,
+        roughness: 0.2,
+      });
+      this.nightEmissiveMats.push({ mat: ledMat, day: 0.5, night: 2.8 });
+      const m = new THREE.Mesh(ledBuilder.toGeometry(), ledMat);
+      m.name = 'TramStations_LED';
+      this.group.add(m);
+    }
+    if (!bisBuilder.isEmpty) {
+      const bisMat = new THREE.MeshStandardMaterial({
+        color: 0x60a5fa,
+        emissive: new THREE.Color('#3b82f6'),
+        emissiveIntensity: 1.0,
+        roughness: 0.2,
+      });
+      this.nightEmissiveMats.push({ mat: bisMat, day: 0.9, night: 2.2 });
+      const m = new THREE.Mesh(bisBuilder.toGeometry(), bisMat);
+      m.name = 'TramStations_BIS';
+      this.group.add(m);
+    }
+    if (!signBuilder.isEmpty) {
+      const signMat = new THREE.MeshStandardMaterial({
+        map: signAtlasTex,
+        emissiveMap: signAtlasTex,
+        emissive: new THREE.Color('#ffffff'),
+        emissiveIntensity: 0.45,
+        roughness: 0.35,
+      });
+      this.nightEmissiveMats.push({ mat: signMat, day: 0.35, night: 1.2 });
+      const m = new THREE.Mesh(signBuilder.toGeometry(true), signMat);
+      m.name = 'TramStations_Signboards';
+      this.group.add(m);
+    }
   }
 
-  private createArticulatedTram(line: RawTramLine): {
-    modules: THREE.Group[];
-    bellows: THREE.Mesh[];
-    headlightMeshes: THREE.Mesh[];
-    taillightMeshes: THREE.Mesh[];
-  } {
-    const bodyWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf4f6f9, roughness: 0.24, metalness: 0.22 });
-    const accentMat = new THREE.MeshStandardMaterial({ color: line.colorHex, roughness: 0.28, metalness: 0.28 });
-    const stripeMat = new THREE.MeshStandardMaterial({ color: line.accentHex, roughness: 0.30, metalness: 0.20 });
+  private buildTramBatchPack(totalTrams: number): TramBatchPack {
+    const bodyWhiteCol = new THREE.Color(0xf4f6f9);
+    const roofShroudCol = new THREE.Color(0xd8dee6);
+    const bogieCol = new THREE.Color(0x1a1f27);
+    const whiteCol = new THREE.Color(0xffffff);
+
+    // Cab template (facing +Z, length = MODULE_LENGTHS[4] = 8.2m; rear cab reuses rotated 180° around Y!)
+    const cabLen = MODULE_LENGTHS[4];
+    const cabShellB = new BatchedBoxBuilder();
+    cabShellB.addLocalBox(TRAM_WIDTH, 1.05, cabLen, 0, 0.72, 0, 0, bodyWhiteCol);
+    cabShellB.addLocalBox(TRAM_WIDTH - 0.04, 0.56, cabLen, 0, 2.94, 0, 0, bodyWhiteCol);
+    cabShellB.addLocalBox(TRAM_WIDTH - 0.42, 0.36, cabLen - 0.65, 0, 3.36, 0, 0, roofShroudCol);
+    cabShellB.addLocalBox(TRAM_WIDTH - 0.22, 0.28, cabLen * 0.68, 0, 0.24, 0, 0, bogieCol);
+
+    const cabAccentB = new BatchedBoxBuilder();
+    cabAccentB.addLocalBox(TRAM_WIDTH + 0.04, 0.38, cabLen + 0.02, 0, 0.98, 0, 0, whiteCol);
+    cabAccentB.addLocalBox(TRAM_WIDTH - 0.08, 0.72, 0.48, 0, 0.64, cabLen * 0.5 + 0.08, 0, whiteCol);
+
+    const cabStripeB = new BatchedBoxBuilder();
+    cabStripeB.addLocalBox(TRAM_WIDTH + 0.05, 0.10, cabLen + 0.02, 0, 1.24, 0, 0, whiteCol);
+
+    const cabGlassB = new BatchedBoxBuilder();
+    cabGlassB.addLocalBox(TRAM_WIDTH + 0.02, 1.38, cabLen - 0.65, 0, 1.98, -0.25, 0, whiteCol);
+    cabGlassB.addLocalBox(TRAM_WIDTH - 0.16, 1.48, 0.52, 0, 1.94, cabLen * 0.5 - 0.06, -0.18, whiteCol);
+
+    // Mid module template (unit length = 7.0m, Z-scaled per module by mLen / 7.0!)
+    const midUnit = MODULE_LENGTHS[2];
+    const midShellB = new BatchedBoxBuilder();
+    midShellB.addLocalBox(TRAM_WIDTH, 1.05, midUnit, 0, 0.72, 0, 0, bodyWhiteCol);
+    midShellB.addLocalBox(TRAM_WIDTH - 0.04, 0.56, midUnit, 0, 2.94, 0, 0, bodyWhiteCol);
+    midShellB.addLocalBox(TRAM_WIDTH - 0.42, 0.36, midUnit - 0.65, 0, 3.36, 0, 0, roofShroudCol);
+    midShellB.addLocalBox(TRAM_WIDTH - 0.22, 0.28, midUnit * 0.68, 0, 0.24, 0, 0, bogieCol);
+
+    const midAccentB = new BatchedBoxBuilder();
+    midAccentB.addLocalBox(TRAM_WIDTH + 0.04, 0.38, midUnit + 0.02, 0, 0.98, 0, 0, whiteCol);
+
+    const midStripeB = new BatchedBoxBuilder();
+    midStripeB.addLocalBox(TRAM_WIDTH + 0.05, 0.10, midUnit + 0.02, 0, 1.24, 0, 0, whiteCol);
+
+    const midGlassB = new BatchedBoxBuilder();
+    midGlassB.addLocalBox(TRAM_WIDTH + 0.02, 1.38, midUnit - 0.18, 0, 1.98, 0, 0, whiteCol);
+
+    const shellMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.24 });
+    const accentMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.28, metalness: 0.28 });
+    const stripeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.30, metalness: 0.20 });
     const glassBandMat = new THREE.MeshStandardMaterial({ color: 0x16202c, roughness: 0.08, metalness: 0.80 });
-    const roofShroudMat = new THREE.MeshStandardMaterial({ color: 0xd8dee6, roughness: 0.42, metalness: 0.32 });
     const bellowsMat = new THREE.MeshStandardMaterial({ color: 0x262b33, roughness: 0.88, metalness: 0.08 });
-    const bogieMat = new THREE.MeshStandardMaterial({ color: 0x1a1f27, roughness: 0.72, metalness: 0.35 });
 
-    const modules: THREE.Group[] = [];
-    const headlightMeshes: THREE.Mesh[] = [];
-    const taillightMeshes: THREE.Mesh[] = [];
+    const makeInst = (
+      name: string,
+      geom: THREE.BufferGeometry,
+      mat: THREE.Material,
+      count: number,
+      castShadow: boolean,
+      receiveShadow: boolean
+    ): THREE.InstancedMesh => {
+      const inst = new THREE.InstancedMesh(geom, mat, count);
+      inst.name = name;
+      inst.castShadow = castShadow;
+      inst.receiveShadow = receiveShadow;
+      inst.frustumCulled = false;
+      this.group.add(inst);
+      return inst;
+    };
 
-    for (let m = 0; m < 5; m++) {
-      const mLen = MODULE_LENGTHS[m];
-      const mg = new THREE.Group();
-      const isFrontCab = m === 4;
-      const isRearCab = m === 0;
+    const lightBarGeom = new THREE.BoxGeometry(TRAM_WIDTH - 0.52, 0.16, 0.12);
+    const bellowsGeom = new THREE.BoxGeometry(TRAM_WIDTH - 0.24, 2.52, ARTIC_GAP + 0.16);
 
-      const lower = new THREE.Mesh(new THREE.BoxGeometry(TRAM_WIDTH, 1.05, mLen), bodyWhiteMat);
-      lower.position.y = 0.72;
-      lower.castShadow = true;
-      lower.receiveShadow = true;
-      mg.add(lower);
-
-      const ribbon = new THREE.Mesh(new THREE.BoxGeometry(TRAM_WIDTH + 0.04, 0.38, mLen + 0.02), accentMat);
-      ribbon.position.y = 0.98;
-      mg.add(ribbon);
-
-      const accentLine = new THREE.Mesh(new THREE.BoxGeometry(TRAM_WIDTH + 0.05, 0.10, mLen + 0.02), stripeMat);
-      accentLine.position.y = 1.24;
-      mg.add(accentLine);
-
-      const winLen = isFrontCab || isRearCab ? mLen - 0.65 : mLen - 0.18;
-      const winZ = isFrontCab ? -0.25 : isRearCab ? 0.25 : 0;
-      const win = new THREE.Mesh(new THREE.BoxGeometry(TRAM_WIDTH + 0.02, 1.38, winLen), glassBandMat);
-      win.position.set(0, 1.98, winZ);
-      mg.add(win);
-
-      const upper = new THREE.Mesh(new THREE.BoxGeometry(TRAM_WIDTH - 0.04, 0.56, mLen), bodyWhiteMat);
-      upper.position.y = 2.94;
-      upper.castShadow = true;
-      mg.add(upper);
-
-      const shroud = new THREE.Mesh(new THREE.BoxGeometry(TRAM_WIDTH - 0.42, 0.36, mLen - 0.65), roofShroudMat);
-      shroud.position.y = 3.36;
-      mg.add(shroud);
-
-      const bogie = new THREE.Mesh(new THREE.BoxGeometry(TRAM_WIDTH - 0.22, 0.28, mLen * 0.68), bogieMat);
-      bogie.position.y = 0.24;
-      mg.add(bogie);
-
-      if (isFrontCab || isRearCab) {
-        const sDir = isFrontCab ? 1 : -1;
-        const noseGlass = new THREE.Mesh(new THREE.BoxGeometry(TRAM_WIDTH - 0.16, 1.48, 0.52), glassBandMat);
-        noseGlass.position.set(0, 1.94, sDir * (mLen * 0.5 - 0.06));
-        noseGlass.rotation.x = sDir * -0.18;
-        mg.add(noseGlass);
-
-        const bumper = new THREE.Mesh(new THREE.BoxGeometry(TRAM_WIDTH - 0.08, 0.72, 0.48), accentMat);
-        bumper.position.set(0, 0.64, sDir * (mLen * 0.5 + 0.08));
-        mg.add(bumper);
-
-        const lightBar = new THREE.Mesh(
-          new THREE.BoxGeometry(TRAM_WIDTH - 0.52, 0.16, 0.12),
-          isFrontCab ? this.headlightMat : this.taillightMat
-        );
-        lightBar.position.set(0, 0.92, sDir * (mLen * 0.5 + 0.32));
-        mg.add(lightBar);
-        if (isFrontCab) headlightMeshes.push(lightBar);
-        else taillightMeshes.push(lightBar);
-      }
-
-      this.group.add(mg);
-      modules.push(mg);
-    }
-
-    const bellows: THREE.Mesh[] = [];
-    for (let b = 0; b < 4; b++) {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(TRAM_WIDTH - 0.24, 2.52, ARTIC_GAP + 0.16), bellowsMat);
-      mesh.castShadow = true;
-      this.group.add(mesh);
-      bellows.push(mesh);
-    }
-
-    return { modules, bellows, headlightMeshes, taillightMeshes };
+    return {
+      cabShell: makeInst('TramCabs_Shell', cabShellB.toGeometry(), shellMat, totalTrams * 2, true, true),
+      cabAccent: makeInst('TramCabs_Accent', cabAccentB.toGeometry(), accentMat, totalTrams * 2, false, false),
+      cabStripe: makeInst('TramCabs_Stripe', cabStripeB.toGeometry(), stripeMat, totalTrams * 2, false, false),
+      cabGlass: makeInst('TramCabs_Glass', cabGlassB.toGeometry(), glassBandMat, totalTrams * 2, false, false),
+      midShell: makeInst('TramMids_Shell', midShellB.toGeometry(), shellMat, totalTrams * 3, true, true),
+      midAccent: makeInst('TramMids_Accent', midAccentB.toGeometry(), accentMat, totalTrams * 3, false, false),
+      midStripe: makeInst('TramMids_Stripe', midStripeB.toGeometry(), stripeMat, totalTrams * 3, false, false),
+      midGlass: makeInst('TramMids_Glass', midGlassB.toGeometry(), glassBandMat, totalTrams * 3, false, false),
+      bellows: makeInst('TramBellows', bellowsGeom, bellowsMat, totalTrams * 4, false, false),
+      headlights: makeInst('TramHeadlights', lightBarGeom, this.headlightMat, totalTrams, false, false),
+      taillights: makeInst('TramTaillights', lightBarGeom, this.taillightMat, totalTrams, false, false),
+    };
   }
 
   private spawnTrams(): void {
+    let totalTrams = 0;
+    for (let sIdx = 0; sIdx < this.splines.length; sIdx++) {
+      totalTrams += this.splines[sIdx].line.tramCountRecommended || 8;
+    }
+    if (totalTrams <= 0) return;
+
+    const batch = this.buildTramBatchPack(totalTrams);
+    this.tramBatches = batch;
+
+    let tramIdx = 0;
     for (let sIdx = 0; sIdx < this.splines.length; sIdx++) {
       const sp = this.splines[sIdx];
       const count = sp.line.tramCountRecommended || 8;
       const half = Math.max(1, Math.floor(count / 2));
+      const accentCol = new THREE.Color(sp.line.colorHex);
+      const stripeCol = new THREE.Color(sp.line.accentHex);
 
       for (let i = 0; i < count; i++) {
         const dir: 1 | -1 = i < half ? 1 : -1;
@@ -1123,7 +1311,16 @@ export class DongtanTramSystem {
         const perDir = i < half ? half : count - half;
         const frac = (idxInDir + 0.25) / perDir;
         const dist = 35 + frac * Math.max(100, sp.totalLen - 70);
-        const pack = this.createArticulatedTram(sp.line);
+
+        // Assign per-instance line colors (Line 1 blue vs Line 2 teal)
+        for (let c = 0; c < 2; c++) {
+          batch.cabAccent.setColorAt(tramIdx * 2 + c, accentCol);
+          batch.cabStripe.setColorAt(tramIdx * 2 + c, stripeCol);
+        }
+        for (let m = 0; m < 3; m++) {
+          batch.midAccent.setColorAt(tramIdx * 3 + m, accentCol);
+          batch.midStripe.setColorAt(tramIdx * 3 + m, stripeCol);
+        }
 
         const tram: TramInstance = {
           splineIdx: sIdx,
@@ -1132,49 +1329,111 @@ export class DongtanTramSystem {
           speed: this.cruiseSpeed,
           dwellTimer: 0,
           lastStationIdx: -1,
-          ...pack,
+          tramIdx,
         };
         this.trams.push(tram);
         this.positionTram(tram);
+        tramIdx++;
       }
     }
+
+    if (batch.cabAccent.instanceColor) batch.cabAccent.instanceColor.needsUpdate = true;
+    if (batch.cabStripe.instanceColor) batch.cabStripe.instanceColor.needsUpdate = true;
+    if (batch.midAccent.instanceColor) batch.midAccent.instanceColor.needsUpdate = true;
+    if (batch.midStripe.instanceColor) batch.midStripe.instanceColor.needsUpdate = true;
+    this.flushTramMatrices();
+  }
+
+  private flushTramMatrices(): void {
+    const b = this.tramBatches;
+    if (!b) return;
+    b.cabShell.instanceMatrix.needsUpdate = true;
+    b.cabAccent.instanceMatrix.needsUpdate = true;
+    b.cabStripe.instanceMatrix.needsUpdate = true;
+    b.cabGlass.instanceMatrix.needsUpdate = true;
+    b.midShell.instanceMatrix.needsUpdate = true;
+    b.midAccent.instanceMatrix.needsUpdate = true;
+    b.midStripe.instanceMatrix.needsUpdate = true;
+    b.midGlass.instanceMatrix.needsUpdate = true;
+    b.bellows.instanceMatrix.needsUpdate = true;
+    b.headlights.instanceMatrix.needsUpdate = true;
+    b.taillights.instanceMatrix.needsUpdate = true;
   }
 
   private positionTram(tram: TramInstance): void {
+    const batch = this.tramBatches;
+    if (!batch) return;
     const sp = this.splines[tram.splineIdx];
+    const ti = tram.tramIdx;
+    const cabLightZ = MODULE_LENGTHS[4] * 0.5 + 0.32;
+
     for (let m = 0; m < 5; m++) {
       const d = tram.dist + tram.dir * MODULE_OFFSETS[m];
       this.sampleSplineAt(sp, d, this.tmpPos, this.tmpTan);
       const nx = -this.tmpTan.z;
       const nz = this.tmpTan.x;
       const trackOff = tram.dir * getTrackHalfSpacing(sp, d);
-      const mg = tram.modules[m];
-      mg.position.set(
-        this.tmpPos.x + nx * trackOff,
-        this.tmpPos.y + 0.12,
-        this.tmpPos.z + nz * trackOff
-      );
-      const fDir = tram.dir;
-      const yaw = Math.atan2(this.tmpTan.x * fDir, this.tmpTan.z * fDir);
-      const pitch = -Math.asin(THREE.MathUtils.clamp(this.tmpTan.y * fDir, -0.25, 0.25));
-      mg.rotation.set(pitch, yaw, 0, 'YXZ');
+      const px = this.tmpPos.x + nx * trackOff;
+      const py = this.tmpPos.y + 0.12;
+      const pz = this.tmpPos.z + nz * trackOff;
+
+      if (m === 0 || m === 4) {
+        // Front cab (m=4) faces +dir; rear cab (m=0) faces -dir (180° flipped nose!)
+        const fDir = m === 4 ? tram.dir : -tram.dir;
+        const yaw = Math.atan2(this.tmpTan.x * fDir, this.tmpTan.z * fDir);
+        const pitch = -Math.asin(THREE.MathUtils.clamp(this.tmpTan.y * fDir, -0.25, 0.25));
+        this.tmpEuler.set(pitch, yaw, 0, 'YXZ');
+        this.tmpQuat.setFromEuler(this.tmpEuler);
+        this.tmpScale.set(1, 1, 1);
+        this.tmpNext.set(px, py, pz);
+        this.tmpMat.compose(this.tmpNext, this.tmpQuat, this.tmpScale);
+
+        const cabSlot = ti * 2 + (m === 4 ? 1 : 0);
+        batch.cabShell.setMatrixAt(cabSlot, this.tmpMat);
+        batch.cabAccent.setMatrixAt(cabSlot, this.tmpMat);
+        batch.cabStripe.setMatrixAt(cabSlot, this.tmpMat);
+        batch.cabGlass.setMatrixAt(cabSlot, this.tmpMat);
+
+        // Place headlight on front cab nose, taillight on rear cab nose
+        this.tmpNext.set(0, 0.92, cabLightZ).applyMatrix4(this.tmpMat);
+        this.tmpMat.compose(this.tmpNext, this.tmpQuat, this.tmpScale);
+        if (m === 4) {
+          batch.headlights.setMatrixAt(ti, this.tmpMat);
+        } else {
+          batch.taillights.setMatrixAt(ti, this.tmpMat);
+        }
+      } else {
+        const fDir = tram.dir;
+        const yaw = Math.atan2(this.tmpTan.x * fDir, this.tmpTan.z * fDir);
+        const pitch = -Math.asin(THREE.MathUtils.clamp(this.tmpTan.y * fDir, -0.25, 0.25));
+        this.tmpEuler.set(pitch, yaw, 0, 'YXZ');
+        this.tmpQuat.setFromEuler(this.tmpEuler);
+        this.tmpScale.set(1, 1, MODULE_LENGTHS[m] / MODULE_LENGTHS[2]);
+        this.tmpNext.set(px, py, pz);
+        this.tmpMat.compose(this.tmpNext, this.tmpQuat, this.tmpScale);
+
+        const midSlot = ti * 3 + (m - 1);
+        batch.midShell.setMatrixAt(midSlot, this.tmpMat);
+        batch.midAccent.setMatrixAt(midSlot, this.tmpMat);
+        batch.midStripe.setMatrixAt(midSlot, this.tmpMat);
+        batch.midGlass.setMatrixAt(midSlot, this.tmpMat);
+      }
     }
 
+    this.tmpScale.set(1, 1, 1);
     for (let b = 0; b < 4; b++) {
       const d = tram.dist + tram.dir * BELLOWS_OFFSETS[b];
       this.sampleSplineAt(sp, d, this.tmpPos, this.tmpTan);
-      this.sampleSplineAt(sp, d + tram.dir * 0.5, this.tmpNext, this.tmpTan);
       const nx = -this.tmpTan.z;
       const nz = this.tmpTan.x;
       const trackOff = tram.dir * getTrackHalfSpacing(sp, d);
-      const bm = tram.bellows[b];
-      bm.position.set(
-        this.tmpPos.x + nx * trackOff,
-        this.tmpPos.y + 1.56,
-        this.tmpPos.z + nz * trackOff
-      );
       const fDir = tram.dir;
-      bm.rotation.y = Math.atan2(this.tmpTan.x * fDir, this.tmpTan.z * fDir);
+      const yaw = Math.atan2(this.tmpTan.x * fDir, this.tmpTan.z * fDir);
+      this.tmpEuler.set(0, yaw, 0, 'YXZ');
+      this.tmpQuat.setFromEuler(this.tmpEuler);
+      this.tmpNext.set(this.tmpPos.x + nx * trackOff, this.tmpPos.y + 1.56, this.tmpPos.z + nz * trackOff);
+      this.tmpMat.compose(this.tmpNext, this.tmpQuat, this.tmpScale);
+      batch.bellows.setMatrixAt(ti * 4 + b, this.tmpMat);
     }
   }
 
@@ -1187,6 +1446,7 @@ export class DongtanTramSystem {
     this.headlightMat.emissiveIntensity = THREE.MathUtils.lerp(1.3, 4.2, nightFactor);
     this.taillightMat.emissiveIntensity = THREE.MathUtils.lerp(1.2, 3.4, nightFactor);
 
+    let movedAny = false;
     for (const tram of this.trams) {
       const sp = this.splines[tram.splineIdx];
       if (tram.dwellTimer > 0) {
@@ -1227,6 +1487,11 @@ export class DongtanTramSystem {
       }
 
       this.positionTram(tram);
+      movedAny = true;
+    }
+
+    if (movedAny) {
+      this.flushTramMatrices();
     }
   }
 

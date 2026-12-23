@@ -519,18 +519,18 @@ export class TerrainSystem {
           float slope = 1.0 - clamp(vWorldNorm.y, 0.0, 1.0);
           float elevFactor = smoothstep(20.0, 70.0, vWorldPos.y);
 
-          // Lush natural Korean green urban turf, parks, medians & greenbelts (ONLY explicitly paved roads/plazas/walkways are stone!)
-          // Calibrated LINEAR-space albedos for rich natural greens without blowout
-          vec3 turfSun = vec3(0.098, 0.165, 0.058);
-          vec3 turfMid = vec3(0.072, 0.136, 0.045);
-          vec3 turfShade = vec3(0.052, 0.108, 0.036);
+          // Natural Korean sage-emerald urban turf, parks, medians & greenbelts (ONLY explicitly paved roads/plazas/walkways are stone!)
+          // Calibrated LINEAR-space albedos softened ~16-18% toward warm architectural greens for Namsan-grade lighting & SSAO
+          vec3 turfSun = vec3(0.104, 0.148, 0.068);
+          vec3 turfMid = vec3(0.080, 0.122, 0.055);
+          vec3 turfShade = vec3(0.058, 0.096, 0.044);
           vec3 urbanGreen = mix(turfMid, turfSun, smoothstep(0.28, 0.74, nMacro * 0.65 + nMid * 0.35));
           urbanGreen = mix(urbanGreen, turfShade, smoothstep(0.62, 0.88, nMid) * 0.45);
 
-          // Rich deep Korean pine-oak mountain forest floor (무봉산, 왕배산, 치동천 북측/동측 구릉) beneath dense 3D mountain canopy
-          vec3 forestDeep = vec3(0.020, 0.052, 0.018);
-          vec3 forestRich = vec3(0.044, 0.088, 0.030);
-          vec3 mossSoil = vec3(0.036, 0.048, 0.024);
+          // Rich natural Korean pine-oak mountain forest floor (무봉산, 왕배산, 치동천 북측/동측 구릉) beneath dense 3D mountain canopy
+          vec3 forestDeep = vec3(0.024, 0.046, 0.022);
+          vec3 forestRich = vec3(0.048, 0.079, 0.036);
+          vec3 mossSoil = vec3(0.040, 0.048, 0.028);
           vec3 rockSlope = vec3(0.095, 0.092, 0.084);
           float canopyDapple = vnoise(vWorldPos.xz * 0.16);
           vec3 naturalCol = mix(forestDeep, forestRich, clamp(nMacro * 0.55 + nMid * 0.25 + canopyDapple * 0.20, 0.0, 1.0));
@@ -552,8 +552,8 @@ export class TerrainSystem {
             float riprapToe = smoothstep(1.2, 2.4, vWaterDist) * (1.0 - smoothstep(3.8, 6.2, vWaterDist));
             vec3 bankStone = mix(vec3(0.115, 0.110, 0.098), vec3(0.155, 0.148, 0.132), nFine);
 
-            // Vibrant emerald riparian grass & meadow slopes across the full stream corridor (3m .. 55m)
-            vec3 riparianLush = mix(vec3(0.056, 0.142, 0.044), vec3(0.094, 0.178, 0.056), nMacro * 0.55 + nMid * 0.45);
+            // Natural sage-emerald riparian grass & meadow slopes across the full stream corridor (3m .. 55m)
+            vec3 riparianLush = mix(vec3(0.066, 0.126, 0.054), vec3(0.100, 0.156, 0.068), nMacro * 0.55 + nMid * 0.45);
             vec3 riparianCol = mix(riparianLush, bankStone, riprapToe * 0.65);
 
             vec3 channelMix = mix(riparianCol, riverBedCol, inBed);

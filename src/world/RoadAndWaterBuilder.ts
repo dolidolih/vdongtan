@@ -1983,7 +1983,7 @@ export class RoadAndWaterBuilder {
         golfFlagBuilder.toGeometry(),
         new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.15 })
       );
-      gfMesh.castShadow = true;
+      gfMesh.castShadow = false;
       gfMesh.name = 'RivieraCCGolfFlagsticks';
       this.group.add(gfMesh);
     }
@@ -2455,6 +2455,18 @@ export class RoadAndWaterBuilder {
     const archPortalRingCol = new THREE.Color('#a4acb5');
     const archPolyCol = new THREE.Color('#9cb6c6');
 
+    const portalLcsMatrices: THREE.Matrix4[] = [];
+    const portalChevMatrices: THREE.Matrix4[] = [];
+    const portalSignItems: Array<{
+      tex: THREE.CanvasTexture;
+      x: number;
+      y: number;
+      z: number;
+      rotY: number;
+      w: number;
+      h: number;
+    }> = [];
+
     for (const t of tunnels) {
       if (t.pts.length < 2) continue;
 
@@ -2471,8 +2483,8 @@ export class RoadAndWaterBuilder {
           archPortalRingCol,
           archPolyCol,
           ledWhiteCol,
-          lcsMat,
-          tunnelGroup
+          portalLcsMatrices,
+          portalSignItems
         );
         continue;
       }
@@ -2787,9 +2799,9 @@ export class RoadAndWaterBuilder {
           laneYellow,
           steelDark,
           glassBlueGrey,
-          chevronMat,
-          lcsMat,
-          tunnelGroup
+          portalChevMatrices,
+          portalLcsMatrices,
+          portalSignItems
         );
       }
 
@@ -2903,6 +2915,122 @@ export class RoadAndWaterBuilder {
       tunnelGroup.add(m);
     }
 
+    // Batch ALL tunnel portal LCS arrows, hazard chevrons & Korean nameboards into just 3 draw calls (was 786!)
+    if (portalLcsMatrices.length > 0) {
+      const lcsInst = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.95, 0.95), lcsMat, portalLcsMatrices.length);
+      for (let i = 0; i < portalLcsMatrices.length; i++) lcsInst.setMatrixAt(i, portalLcsMatrices[i]);
+      lcsInst.instanceMatrix.needsUpdate = true;
+      lcsInst.name = 'TunnelPortalLCS';
+      tunnelGroup.add(lcsInst);
+    }
+    if (portalChevMatrices.length > 0) {
+      const chevInst = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), chevronMat, portalChevMatrices.length);
+      for (let i = 0; i < portalChevMatrices.length; i++) chevInst.setMatrixAt(i, portalChevMatrices[i]);
+      chevInst.instanceMatrix.needsUpdate = true;
+      chevInst.name = 'TunnelPortalChevrons';
+      tunnelGroup.add(chevInst);
+    }
+    if (portalSignItems.length > 0) {
+      const texIndex = new Map<THREE.CanvasTexture, number>();
+      const uniqueTex: THREE.CanvasTexture[] = [];
+      for (const item of portalSignItems) {
+        if (!texIndex.has(item.tex)) {
+          texIndex.set(item.tex, uniqueTex.length);
+          uniqueTex.push(item.tex);
+        }
+      }
+      const cols = Math.min(8, Math.max(1, Math.ceil(Math.sqrt(uniqueTex.length))));
+      const rows = Math.max(1, Math.ceil(uniqueTex.length / cols));
+      const cellW = uniqueTex.length > 128 ? 256 : uniqueTex.length > 64 ? 384 : 512;
+      const cellH = Math.round(cellW * 0.25);
+      const atlasCanvas = document.createElement('canvas');
+      atlasCanvas.width = cols * cellW;
+      atlasCanvas.height = rows * cellH;
+      const actx = atlasCanvas.getContext('2d')!;
+      actx.fillStyle = '#0f172a';
+      actx.fillRect(0, 0, atlasCanvas.width, atlasCanvas.height);
+      for (let i = 0; i < uniqueTex.length; i++) {
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const srcImg = uniqueTex[i].image as CanvasImageSource | undefined;
+        if (srcImg) actx.drawImage(srcImg, col * cellW, row * cellH, cellW, cellH);
+      }
+      const atlasTex = new THREE.CanvasTexture(atlasCanvas);
+      atlasTex.colorSpace = THREE.SRGBColorSpace;
+      atlasTex.anisotropy = 4;
+
+      const sPos: number[] = [];
+      const sNorm: number[] = [];
+      const sUv: number[] = [];
+      const sIdx: number[] = [];
+      const padU = 0.5 / atlasCanvas.width;
+      const padV = 0.5 / atlasCanvas.height;
+      const basePlane = new THREE.PlaneGeometry(1, 1);
+      const bpPos = basePlane.attributes.position as THREE.BufferAttribute;
+      const bpNorm = basePlane.attributes.normal as THREE.BufferAttribute;
+      const bpUv = basePlane.attributes.uv as THREE.BufferAttribute;
+      const bpIdx = basePlane.index!;
+      const tmpMat = new THREE.Matrix4();
+      const tmpNm = new THREE.Matrix3();
+      const tmpV = new THREE.Vector3();
+      const tmpN = new THREE.Vector3();
+      const tmpE = new THREE.Euler(0, 0, 0, 'YXZ');
+      const tmpQ = new THREE.Quaternion();
+      const tmpS = new THREE.Vector3();
+      const tmpP = new THREE.Vector3();
+
+      let vBase = 0;
+      for (const item of portalSignItems) {
+        const ti = texIndex.get(item.tex)!;
+        const col = ti % cols;
+        const row = Math.floor(ti / cols);
+        const u0 = col / cols + padU;
+        const u1 = (col + 1) / cols - padU;
+        const v0 = 1 - (row + 1) / rows + padV;
+        const v1 = 1 - row / rows - padV;
+        const du = u1 - u0;
+        const dv = v1 - v0;
+
+        tmpE.set(0, item.rotY, 0);
+        tmpQ.setFromEuler(tmpE);
+        tmpP.set(item.x, item.y, item.z);
+        tmpS.set(item.w, item.h, 1);
+        tmpMat.compose(tmpP, tmpQ, tmpS);
+        tmpNm.getNormalMatrix(tmpMat);
+
+        for (let k = 0; k < bpPos.count; k++) {
+          tmpV.set(bpPos.getX(k), bpPos.getY(k), bpPos.getZ(k)).applyMatrix4(tmpMat);
+          tmpN.set(bpNorm.getX(k), bpNorm.getY(k), bpNorm.getZ(k)).applyMatrix3(tmpNm).normalize();
+          sPos.push(tmpV.x, tmpV.y, tmpV.z);
+          sNorm.push(tmpN.x, tmpN.y, tmpN.z);
+          sUv.push(u0 + bpUv.getX(k) * du, v0 + bpUv.getY(k) * dv);
+        }
+        for (let k = 0; k < bpIdx.count; k++) sIdx.push(vBase + bpIdx.getX(k));
+        vBase += bpPos.count;
+      }
+      basePlane.dispose();
+
+      const signGeom = new THREE.BufferGeometry();
+      signGeom.setAttribute('position', new THREE.Float32BufferAttribute(sPos, 3));
+      signGeom.setAttribute('normal', new THREE.Float32BufferAttribute(sNorm, 3));
+      signGeom.setAttribute('uv', new THREE.Float32BufferAttribute(sUv, 2));
+      signGeom.setIndex(sIdx);
+      signGeom.computeBoundingSphere();
+
+      const signMesh = new THREE.Mesh(
+        signGeom,
+        new THREE.MeshStandardMaterial({
+          map: atlasTex,
+          emissiveMap: atlasTex,
+          emissive: new THREE.Color('#ffffff'),
+          emissiveIntensity: 0.30,
+          roughness: 0.35,
+        })
+      );
+      signMesh.name = 'TunnelPortalNameboards';
+      tunnelGroup.add(signMesh);
+    }
+
     this.group.add(tunnelGroup);
   }
 
@@ -2926,8 +3054,8 @@ export class RoadAndWaterBuilder {
     portalRingCol: THREE.Color,
     polyCol: THREE.Color,
     ledCol: THREE.Color,
-    lcsMat: THREE.Material,
-    tunnelGroup: THREE.Group
+    portalLcsMatrices: THREE.Matrix4[],
+    portalSignItems: Array<{ tex: THREE.CanvasTexture; x: number; y: number; z: number; rotY: number; w: number; h: number }>
   ): void {
     // Resample centerline tightly (~4.5m spacing so every sample hosts a structural steel arch rib!)
     const sampled: [number, number][] = [t.pts[0]];
@@ -3133,33 +3261,33 @@ export class RoadAndWaterBuilder {
 
       // Korean Municipal Blue portal nameboard ('동부대로 방음터널')
       const signTex = this.getPortalNameboardTexture(t.portalLabel || '동부대로 방음터널', false, Math.round(totalLen));
-      const signMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(9.6, 1.85),
-        new THREE.MeshStandardMaterial({
-          map: signTex,
-          emissiveMap: signTex,
-          emissive: new THREE.Color('#ffffff'),
-          emissiveIntensity: 0.30,
-          roughness: 0.35,
-        })
-      );
-      signMesh.position.set(px + outX * 0.42, headerY + 0.95, pz + outZ * 0.42);
-      signMesh.rotation.y = portalRotY;
-      tunnelGroup.add(signMesh);
+      portalSignItems.push({
+        tex: signTex,
+        x: px + outX * 0.42,
+        y: headerY + 0.95,
+        z: pz + outZ * 0.42,
+        rotY: portalRotY,
+        w: 9.6,
+        h: 1.85,
+      });
 
       // Glowing green LCS downward arrows over each of the 6 lanes
       const laneCount = Math.max(2, Math.min(6, t.lanes));
+      const lcsQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, portalRotY, 0));
+      const unitScale = new THREE.Vector3(1, 1, 1);
       for (let l = 0; l < laneCount; l++) {
         const frac = (l + 0.5) / laneCount;
         const lat = THREE.MathUtils.lerp(-halfW + 2.4, halfW - 2.4, frac);
-        const lcsMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.95), lcsMat);
-        lcsMesh.position.set(
-          px + rightX * lat + outX * 0.40,
-          headerY - 0.12,
-          pz + rightZ * lat + outZ * 0.40
+        const lm = new THREE.Matrix4().compose(
+          new THREE.Vector3(
+            px + rightX * lat + outX * 0.40,
+            headerY - 0.12,
+            pz + rightZ * lat + outZ * 0.40
+          ),
+          lcsQuat,
+          unitScale
         );
-        lcsMesh.rotation.y = portalRotY;
-        tunnelGroup.add(lcsMesh);
+        portalLcsMatrices.push(lm);
       }
     }
   }
@@ -3235,9 +3363,9 @@ export class RoadAndWaterBuilder {
     laneYellow: THREE.Color,
     steelDark: THREE.Color,
     glassBlueGrey: THREE.Color,
-    chevronMat: THREE.Material,
-    lcsMat: THREE.Material,
-    tunnelGroup: THREE.Group
+    portalChevMatrices: THREE.Matrix4[],
+    portalLcsMatrices: THREE.Matrix4[],
+    portalSignItems: Array<{ tex: THREE.CanvasTexture; x: number; y: number; z: number; rotY: number; w: number; h: number }>
   ): void {
     // portal.yaw points INTO tunnel; outDir points OUT toward approaching traffic
     const inX = Math.cos(portal.yaw);
@@ -3323,53 +3451,53 @@ export class RoadAndWaterBuilder {
     const signW = Math.min(totalPortalW * 0.60, isMotorway ? 10.6 : 7.4);
     const signH = isMotorway ? 2.15 : 1.50;
     const signTex = this.getPortalNameboardTexture(t.portalLabel || t.name, isMotorway, Math.round(totalLen));
-    const signMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(signW, signH),
-      new THREE.MeshStandardMaterial({
-        map: signTex,
-        emissiveMap: signTex,
-        emissive: new THREE.Color('#ffffff'),
-        emissiveIntensity: 0.32,
-        roughness: 0.35,
-      })
-    );
-    signMesh.position.set(
-      px + outX * (faceOff + 0.08),
-      fy + clr + Math.min(lintelH * 0.56, 1.55),
-      pz + outZ * (faceOff + 0.08)
-    );
-    signMesh.rotation.y = portalRotY;
-    tunnelGroup.add(signMesh);
+    portalSignItems.push({
+      tex: signTex,
+      x: px + outX * (faceOff + 0.08),
+      y: fy + clr + Math.min(lintelH * 0.56, 1.55),
+      z: pz + outZ * (faceOff + 0.08),
+      rotY: portalRotY,
+      w: signW,
+      h: signH,
+    });
 
     // Yellow/black diagonal hazard chevron strips on left & right portal piers
     const chevH = Math.min(clr - 0.6, 4.4);
+    const pQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, portalRotY, 0));
     for (const side of [-1, 1]) {
       const pW = side < 0 ? leftPierW : rightPierW;
       const chevW = Math.min(1.0, pW * 0.72);
-      const chevMesh = new THREE.Mesh(new THREE.PlaneGeometry(chevW, chevH), chevronMat);
       const lat = side * (boreHalfW + pW * 0.48);
-      chevMesh.position.set(
-        px + rightX * lat + outX * faceOff,
-        fy + 0.45 + chevH * 0.5,
-        pz + rightZ * lat + outZ * faceOff
+      portalChevMatrices.push(
+        new THREE.Matrix4().compose(
+          new THREE.Vector3(
+            px + rightX * lat + outX * faceOff,
+            fy + 0.45 + chevH * 0.5,
+            pz + rightZ * lat + outZ * faceOff
+          ),
+          pQuat,
+          new THREE.Vector3(chevW, chevH, 1)
+        )
       );
-      chevMesh.rotation.y = portalRotY;
-      tunnelGroup.add(chevMesh);
     }
 
     // Glowing overhead Lane Control Signals (LCS ↓ green downward arrows over every lane!)
     const laneCount = Math.max(1, Math.min(6, t.lanes));
+    const unitScale = new THREE.Vector3(1, 1, 1);
     for (let l = 0; l < laneCount; l++) {
       const frac = (l + 0.5) / laneCount;
       const lat = THREE.MathUtils.lerp(-roadHalfW + 0.7, roadHalfW - 0.7, frac);
-      const lcsMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.95), lcsMat);
-      lcsMesh.position.set(
-        px + rightX * lat + outX * (faceOff + 0.04),
-        fy + clr + 0.52,
-        pz + rightZ * lat + outZ * (faceOff + 0.04)
+      portalLcsMatrices.push(
+        new THREE.Matrix4().compose(
+          new THREE.Vector3(
+            px + rightX * lat + outX * (faceOff + 0.04),
+            fy + clr + 0.52,
+            pz + rightZ * lat + outZ * (faceOff + 0.04)
+          ),
+          pQuat,
+          unitScale
+        )
       );
-      lcsMesh.rotation.y = portalRotY;
-      tunnelGroup.add(lcsMesh);
     }
 
     // 3. Recessed Cut-and-Cover Approach Ramp (U-Trough Roadway + Concrete Retaining Walls + Louver Canopy + Sound Barriers)
@@ -6354,7 +6482,7 @@ export class RoadAndWaterBuilder {
         rampSteelBuilder.toGeometry(),
         new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.65 })
       );
-      rampRailMesh.castShadow = true;
+      rampRailMesh.castShadow = false;
       rampRailMesh.name = 'ElevatedRampGuardrails';
       this.group.add(rampRailMesh);
     }
@@ -6396,7 +6524,7 @@ export class RoadAndWaterBuilder {
           metalness: 0.55,
         })
       );
-      medSteelMesh.castShadow = true;
+      medSteelMesh.castShadow = false;
       medSteelMesh.receiveShadow = true;
       medSteelMesh.name = 'UnifiedSteelMedianFences';
       this.group.add(medSteelMesh);
