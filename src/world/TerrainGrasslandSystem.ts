@@ -25,20 +25,23 @@ const BIT_RIPARIAN = 4;
 const BIT_BLOCKED = 8;
 const BIT_GOLF = 16; // 리베라CC golf_fairway / golf_green / golf_bunker — 100% clear of mountain trees, bushes & tall grass!
 
-// World-snapped 3-ring concentric disk for the GPU Camera-Following Genshin Grass Carpet:
-// Ring 0 (0..22m): ultra-plush 0.31m close-up carpet (~15.8k clumps = ~95k blades right at your feet!)
+// World-snapped 4-ring concentric disk for the GPU Camera-Following Genshin Grass Carpet:
+// Ring 0 (0..22m): ultra-plush 0.31m close-up carpet (~15.8k clumps)
 // Ring 1 (22..54m): lush 0.62m mid-carpet (~19.8k clumps)
-// Ring 2 (54..112m): seamless 1.24m outer skirt (~19.7k clumps) fading out at 50–85m (5-10cm lawn) / 65–110m (30cm dark grass)
+// Ring 2 (54..112m): seamless 1.24m mid-outer skirt (~19.7k clumps)
+// Ring 3 (112..214m): lightweight 2.48m outer meadow skirt (~17k clumps) matching full 95..165m / 120..210m fadeout!
 const RING0_STEP = 0.31;
 const RING1_STEP = RING0_STEP * 2.0; // 0.62m
-const RING2_STEP = RING0_STEP * 4.0; // 1.24m exact world-grid snap step so ZERO blades ever swim/shimmer!
+const RING2_STEP = RING0_STEP * 4.0; // 1.24m
+const RING3_STEP = RING0_STEP * 8.0; // 2.48m exact world-grid snap step so ZERO blades ever swim/shimmer!
 const RING0_RADIUS = 22.0;
 const RING1_RADIUS = 54.0;
 const RING2_RADIUS = 112.0;
+const RING3_RADIUS = 214.0;
 
-// Lightweight distance-culled accent layer for riparian reeds (억새/갈대) & natural park bushes (풀숲)
+// Distance-culled accent layer for riparian reeds (억새/갈대) & natural park bushes (풀숲)
 const ACCENT_CHUNK_DIM = 14;
-const ACCENT_CULL_DIST = 220.0;
+const ACCENT_CULL_DIST = 440.0;
 const ROAD_HASH_DIM = 64;
 
 // Dense Korean Mountain Forest Canopy System (대한민국의 빽빽한 나무산):
@@ -254,7 +257,7 @@ function buildConcentricGrassDiskOffsets(): Float32Array {
     }
   }
 
-  // Ring 2: seamless 1.24m outer skirt (54..112m)
+  // Ring 2: seamless 1.24m mid-outer skirt (54..112m)
   const r2Cells = Math.ceil(RING2_RADIUS / RING2_STEP);
   for (let iz = -r2Cells; iz <= r2Cells; iz++) {
     const oz = iz * RING2_STEP;
@@ -263,6 +266,19 @@ function buildConcentricGrassDiskOffsets(): Float32Array {
       const dSq = ox * ox + oz * oz;
       if (dSq <= r1Sq || dSq > r2Sq) continue;
       offsets.push(ox, oz, 1.65, RING2_STEP * 0.88);
+    }
+  }
+
+  // Ring 3: lightweight 2.48m outer meadow skirt (112..214m) supporting full 95..165m / 120..210m fadeout
+  const r3Sq = RING3_RADIUS * RING3_RADIUS;
+  const r3Cells = Math.ceil(RING3_RADIUS / RING3_STEP);
+  for (let iz = -r3Cells; iz <= r3Cells; iz++) {
+    const oz = iz * RING3_STEP;
+    for (let ix = -r3Cells; ix <= r3Cells; ix++) {
+      const ox = ix * RING3_STEP;
+      const dSq = ox * ox + oz * oz;
+      if (dSq <= r2Sq || dSq > r3Sq) continue;
+      offsets.push(ox, oz, 2.35, RING3_STEP * 0.88);
     }
   }
 
@@ -1233,14 +1249,14 @@ export class TerrainGrasslandSystem {
               cliffCull *= 1.0 - smoothstep(0.24, 0.34, slope);
             }
 
-            // 5. Strict distance fadeout (horizontal-weighted so Fly/Overview ALT 20–35m still renders plush park grass!):
-            //    - Light-green 5-10cm Genshin lawn: shrinks smoothly 55m -> 95m (zero past 95m!)
-            //    - Dark-green 30cm wild grass: shrinks smoothly 72m -> 125m (zero past 125m!)
+            // 5. Expanded crisp horizon fadeout (horizontal-weighted so Fly/Overview keeps plush park grass deep into midground!):
+            //    - Light-green 5-10cm Genshin lawn: shrinks smoothly 95m -> 165m
+            //    - Dark-green 30cm wild grass: shrinks smoothly 120m -> 210m
             //    Park base Y matches RoadAndWaterBuilder ZONE_STYLE.park.yOff (+0.015m) exactly (with -0.05m root sink -> 0 floating, 0 burying!)
             vec3 bladeBaseWorld = vec3(wpXZ.x, terrainY + isPark * 0.015, wpXZ.y);
             float camDist = uGrassCullEnabled > 0.5 ? length((bladeBaseWorld - uGrassCamPos) * vec3(1.0, 0.42, 1.0)) : 0.0;
-            float fadeStart = mix(55.0, 72.0, darkMix);
-            float fadeEnd = mix(95.0, 125.0, darkMix);
+            float fadeStart = mix(95.0, 120.0, darkMix);
+            float fadeEnd = mix(165.0, 210.0, darkMix);
             float distFade = uGrassCullEnabled > 0.5 ? (1.0 - smoothstep(fadeStart, fadeEnd, camDist)) : 1.0;
 
             float totalScale = distFade * cliffCull * (0.62 + 0.38 * landMask.a);
@@ -1621,18 +1637,18 @@ export class TerrainGrasslandSystem {
             aAnchor = instanceMatrix[3].xyz;
           #endif
           float aCamDist = uGrassCullEnabled > 0.5 ? length(aAnchor - uGrassCamPos) : 0.0;
-          if (uGrassCullEnabled > 0.5 && aCamDist > 218.0) {
+          if (uGrassCullEnabled > 0.5 && aCamDist > 438.0) {
             transformed = vec3(0.0);
           } else {
             float tipW = pow(clamp(transformed.y, 0.0, 1.8), 1.45);
-            if (tipW > 0.001 && (uGrassCullEnabled < 0.5 || aCamDist < 150.0)) {
+            if (tipW > 0.001 && (uGrassCullEnabled < 0.5 || aCamDist < 240.0)) {
               float wPhase = uGrassTime * uAccentWindFreq + dot(aAnchor.xz, vec2(0.11, 0.08));
               float gust = sin(wPhase) * 0.65 + sin(wPhase * 2.17 + 1.1) * 0.35;
               transformed.x += gust * uAccentWindAmp * tipW;
               transformed.z += cos(wPhase * 0.85) * uAccentWindAmp * 0.65 * tipW;
             }
-            if (uGrassCullEnabled > 0.5 && aCamDist > 165.0) {
-              float aFade = 1.0 - smoothstep(165.0, 215.0, aCamDist);
+            if (uGrassCullEnabled > 0.5 && aCamDist > 340.0) {
+              float aFade = 1.0 - smoothstep(340.0, 435.0, aCamDist);
               transformed *= aFade;
             }
           }`
@@ -1936,18 +1952,18 @@ export class TerrainGrasslandSystem {
     this.cameraPosUniform.value.copy(cameraPos);
     this.cullEnabledUniform.value = 1;
 
-    // Snap world-locked grass carpet origin to exact RING2_STEP (1.24m) lattice -> ZERO blade swimming!
-    const snapX = Math.floor(cameraPos.x / RING2_STEP) * RING2_STEP;
-    const snapZ = Math.floor(cameraPos.z / RING2_STEP) * RING2_STEP;
+    // Snap world-locked grass carpet origin to exact RING3_STEP (2.48m) lattice -> ZERO blade swimming across all 4 rings!
+    const snapX = Math.floor(cameraPos.x / RING3_STEP) * RING3_STEP;
+    const snapZ = Math.floor(cameraPos.z / RING3_STEP) * RING3_STEP;
     this.snapOriginUniform.value.set(snapX, snapZ);
 
-    // Hide Genshin carpet completely when camera is > 125m above terrain (high-altitude aerial overview = 0 GPU cost!)
+    // Hide Genshin carpet when camera is > 220m above terrain (high-altitude aerial overview = 0 GPU cost!)
     if (this.genshinGrassMesh) {
       const groundY = this.terrain.getHeightAt(cameraPos.x, cameraPos.z);
-      this.genshinGrassMesh.visible = cameraPos.y - groundY <= 125.0;
+      this.genshinGrassMesh.visible = cameraPos.y - groundY <= 220.0;
     }
 
-    // Distance-cull riparian reed & park bush accent chunks strictly at 220m
+    // Distance-cull riparian reed & park bush accent chunks strictly at 440m
     for (let i = 0; i < this.accentChunks.length; i++) {
       const chunk = this.accentChunks[i];
       const shouldShow = chunk.box.distanceToPoint(cameraPos) <= ACCENT_CULL_DIST;
@@ -1957,10 +1973,10 @@ export class TerrainGrasslandSystem {
       }
     }
 
-    // Distance-cull outer mountain forest chunks strictly beyond camera horizon (5,400m)
+    // Distance-cull outer mountain forest chunks strictly beyond expanded camera horizon (9,200m)
     for (let i = 0; i < this.mountainChunks.length; i++) {
       const chunk = this.mountainChunks[i];
-      const shouldShow = chunk.box.distanceToPoint(cameraPos) <= 5400.0;
+      const shouldShow = chunk.box.distanceToPoint(cameraPos) <= 9200.0;
       if (chunk.visible !== shouldShow) {
         chunk.visible = shouldShow;
         chunk.group.visible = shouldShow;

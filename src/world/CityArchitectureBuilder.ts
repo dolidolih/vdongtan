@@ -182,6 +182,68 @@ function createProceduralMicroDetailTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+const RESIDENTIAL_OCC_CURVE: ReadonlyArray<[number, number]> = [
+  [0.0, 0.20],
+  [1.5, 0.07],
+  [5.0, 0.07],
+  [6.25, 0.18],
+  [7.5, 0.0],
+  [17.25, 0.0],
+  [17.5, 0.06],
+  [18.0, 0.14],
+  [18.5, 0.26],
+  [19.5, 0.50],
+  [20.5, 0.68],
+  [21.0, 0.76],
+  [22.0, 0.62],
+  [23.0, 0.38],
+  [24.0, 0.20],
+];
+
+const OFFICE_OCC_CURVE: ReadonlyArray<[number, number]> = [
+  [0.0, 0.06],
+  [5.5, 0.06],
+  [7.5, 0.0],
+  [17.25, 0.0],
+  [17.5, 0.08],
+  [18.0, 0.16],
+  [18.5, 0.28],
+  [19.25, 0.42],
+  [20.0, 0.54],
+  [21.0, 0.34],
+  [22.0, 0.16],
+  [23.0, 0.06],
+  [24.0, 0.06],
+];
+
+const COMMERCIAL_OCC_CURVE: ReadonlyArray<[number, number]> = [
+  [0.0, 0.16],
+  [1.0, 0.08],
+  [5.5, 0.08],
+  [7.5, 0.0],
+  [17.25, 0.0],
+  [17.5, 0.14],
+  [18.5, 0.48],
+  [19.5, 0.78],
+  [21.0, 0.78],
+  [22.0, 0.55],
+  [23.5, 0.22],
+  [24.0, 0.16],
+];
+
+function evalHourlyCurve(hour: number, stops: ReadonlyArray<[number, number]>): number {
+  const h = ((hour % 24) + 24) % 24;
+  for (let i = 0; i < stops.length - 1; i++) {
+    const [h0, v0] = stops[i];
+    const [h1, v1] = stops[i + 1];
+    if (h >= h0 && h <= h1) {
+      const span = Math.max(1e-4, h1 - h0);
+      return v0 + (v1 - v0) * ((h - h0) / span);
+    }
+  }
+  return stops[0][1];
+}
+
 export class CityArchitectureBuilder {
   public readonly group = new THREE.Group();
   public readonly chunkMeshes: THREE.Mesh[] = [];
@@ -190,6 +252,9 @@ export class CityArchitectureBuilder {
   private readonly meshFaceLookup = new Map<THREE.Mesh, FaceRangeRecord[]>();
   private readonly buildingShaderUniforms: {
     uNightMix: { value: number };
+    uResOcc: { value: number };
+    uOffOcc: { value: number };
+    uComOcc: { value: number };
     uTime: { value: number };
     uMicroDetailTex: { value: THREE.CanvasTexture };
   };
@@ -211,6 +276,9 @@ export class CityArchitectureBuilder {
     this.group.name = 'DongtanArchitecture';
     this.buildingShaderUniforms = {
       uNightMix: { value: 0.0 },
+      uResOcc: { value: 0.0 },
+      uOffOcc: { value: 0.0 },
+      uComOcc: { value: 0.0 },
       uTime: { value: 0.0 },
       uMicroDetailTex: { value: createProceduralMicroDetailTexture() },
     };
@@ -245,14 +313,17 @@ export class CityArchitectureBuilder {
     return false;
   }
 
-  public update(elapsedSec: number, nightMix: number, cameraPos: THREE.Vector3): void {
+  public update(elapsedSec: number, nightMix: number, cameraPos: THREE.Vector3, currentHour = 16.5): void {
     this.buildingShaderUniforms.uTime.value = elapsedSec;
     this.buildingShaderUniforms.uNightMix.value = nightMix;
+    this.buildingShaderUniforms.uResOcc.value = evalHourlyCurve(currentHour, RESIDENTIAL_OCC_CURVE);
+    this.buildingShaderUniforms.uOffOcc.value = evalHourlyCurve(currentHour, OFFICE_OCC_CURVE);
+    this.buildingShaderUniforms.uComOcc.value = evalHourlyCurve(currentHour, COMMERCIAL_OCC_CURVE);
 
-    // Per-chunk shadow & far-horizon culling: skips ~75-85% of building vertices in the shadow pass
-    // outside the directional shadow frustum (680m) and culls beyond the distance-blur horizon (5,800m).
+    // Per-chunk shadow & full-horizon culling: keeps directional shadow pass tight (680m)
+    // while keeping distant city architecture visible across the open 9,200m horizon (no distance blur!).
     const SHADOW_DIST_SQ = 680 * 680;
-    const FAR_DIST_SQ = 5800 * 5800;
+    const FAR_DIST_SQ = 9200 * 9200;
     for (let i = 0; i < this.chunkBounds.length; i++) {
       const entry = this.chunkBounds[i];
       entry.box.clampPoint(cameraPos, this.tmpNearest);
@@ -276,7 +347,7 @@ export class CityArchitectureBuilder {
       );
     }
 
-    const SIGN_DIST_SQ = 420 * 420;
+    const SIGN_DIST_SQ = 840 * 840;
     for (const child of this.signSpriteGroup.children) {
       const distSq = child.position.distanceToSquared(cameraPos);
       child.visible = distSq < SIGN_DIST_SQ;
@@ -314,6 +385,9 @@ export class CityArchitectureBuilder {
 
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.uNightMix = this.buildingShaderUniforms.uNightMix;
+      shader.uniforms.uResOcc = this.buildingShaderUniforms.uResOcc;
+      shader.uniforms.uOffOcc = this.buildingShaderUniforms.uOffOcc;
+      shader.uniforms.uComOcc = this.buildingShaderUniforms.uComOcc;
       shader.uniforms.uTime = this.buildingShaderUniforms.uTime;
       shader.uniforms.uMicroDetailTex = this.buildingShaderUniforms.uMicroDetailTex;
 
@@ -373,6 +447,9 @@ export class CityArchitectureBuilder {
           '#include <common>',
           `#include <common>
           uniform float uNightMix;
+          uniform float uResOcc;
+          uniform float uOffOcc;
+          uniform float uComOcc;
           uniform float uTime;
           uniform sampler2D uMicroDetailTex;
           varying vec2 vFacadeUv;
@@ -502,6 +579,7 @@ export class CityArchitectureBuilder {
             float roomHash,
             bool isLivingRoom,
             float nightMix,
+            float resOcc,
             out vec3 emissiveOut
           ) {
             vec3 N = normalize(vec3(wallNorm.x, 0.0, wallNorm.z) + vec3(1e-4, 0.0, 1e-5));
@@ -552,8 +630,9 @@ export class CityArchitectureBuilder {
             float ao = 1.0 - (hit.z / roomDepth) * 0.52;
             vec3 dayRoom = surf * ao * 0.18;
 
-            float activeProb = isLivingRoom ? 0.64 : 0.42;
-            float isOccupied = step(1.0 - activeProb, roomHash) * smoothstep(0.16, 0.62, nightMix);
+            float activeProb = isLivingRoom ? resOcc : resOcc * 0.68;
+            float occFade = smoothstep(0.04, 0.28, nightMix);
+            float isOccupied = step(1.0 - activeProb, roomHash) * occFade;
             vec3 kelvin = isLivingRoom
               ? mix(vec3(1.0, 0.78, 0.48), vec3(0.92, 0.95, 1.0), step(0.45, fract(roomHash * 17.3)))
               : vec3(1.0, 0.68, 0.36);
@@ -586,7 +665,8 @@ export class CityArchitectureBuilder {
           vec3 baseWall = diffuseColor.rgb;
           float distCam = length(cameraPosition - vBldWorldPos);
           float detailFade = 1.0;
-          float closeFade = 1.0 - smoothstep(135.0, 380.0, distCam);
+          float closeFade = 1.0 - smoothstep(320.0, 880.0, distCam);
+          float occFade = smoothstep(0.04, 0.28, uNightMix);
 
           vec3 winGlow = vec3(0.0);
           float glassMask = 0.0;
@@ -594,16 +674,16 @@ export class CityArchitectureBuilder {
           float customRough = 0.74;
           vec2 localBump = vec2(0.0);
 
-          // === FAST DISTANT LOD EARLY-OUT (> 620m, approaching DistanceBlurPass) ===
+          // === FAST DISTANT LOD EARLY-OUT (> 1,850m, crystal-clear open horizon!) ===
           // Skips micro-detail texture fetches, 3D ray-box interior parallax & tangent normal perturbation
-          // while preserving authentic complex wall/podium/brand accents and nighttime skyline glow!
-          if (distCam > 620.0) {
+          // while preserving authentic complex wall/podium/brand accents and hourly nighttime skyline glow!
+          if (distCam > 1850.0) {
             if (role < 0.5) {
-              // Textured macro roof concrete / gravel slab grid even at Fly ALT 300m+!
+              // Textured macro roof concrete / gravel slab grid dimmed naturally at night
               float mBayX = smoothstep(0.92, 0.99, fract(vBldWorldPos.x * 0.10));
               float mBayZ = smoothstep(0.92, 0.99, fract(vBldWorldPos.z * 0.10));
               float patchTone = (bHash(floor(vBldWorldPos.xz * 0.08)) - 0.5) * 0.12;
-              baseWall = baseWall * (0.96 + patchTone - max(mBayX, mBayZ) * 0.12);
+              baseWall = baseWall * (0.96 + patchTone - max(mBayX, mBayZ) * 0.12) * mix(1.0, 0.28, uNightMix);
               customRough = 0.88;
             } else if (role > 0.5 && role < 1.5 && vM > -0.2) {
               bool isPod = vM < podiumH;
@@ -665,11 +745,11 @@ export class CityArchitectureBuilder {
                 } else {
                   baseWall = mix(body, farGlassCol, winBand * (isNorthFar ? 0.48 : (0.50 + 0.22 * curtainLook)));
                 }
-                if (uNightMix > 0.16 && winBand > 0.2) {
+                if (uResOcc > 0.005 && occFade > 0.01 && winBand > 0.2) {
                   float fIdx = floor(max(0.0, vM) / floorH);
                   float uIdx = floor(uM / 6.8);
                   float rH = bHash(vec2(uIdx + floor(seed * 71.0), fIdx + floor(seed * 43.0)));
-                  float occ = step(0.55, rH) * smoothstep(0.16, 0.62, uNightMix);
+                  float occ = step(1.0 - uResOcc * 0.82, rH) * occFade;
                   winGlow = mix(vec3(1.0, 0.76, 0.44), vec3(0.92, 0.95, 1.0), step(0.6, fract(rH * 11.3))) * occ * 0.75;
                 }
               }
@@ -703,8 +783,8 @@ export class CityArchitectureBuilder {
                 float isBand = smoothstep(0.55, 0.25, abs(vM - totalH * 0.37)) + smoothstep(0.55, 0.25, abs(vM - totalH * 0.82));
                 baseWall = isBand > 0.3 ? vAccentCol : mix(baseWall, vec3(0.16, 0.24, 0.33), isAtrium * 0.78);
                 glassMask = isAtrium > 0.5 ? 0.72 : 0.12;
-                if (isAtrium > 0.5 && uNightMix > 0.15) {
-                  winGlow = vec3(1.0, 0.86, 0.62) * (0.20 + 0.95 * smoothstep(0.15, 0.60, uNightMix));
+                if (isAtrium > 0.5 && uComOcc > 0.005 && occFade > 0.01) {
+                  winGlow = vec3(1.0, 0.86, 0.62) * (0.14 + 0.95 * uComOcc) * occFade;
                 }
               } else {
                 float fYOff = fract(max(0.0, vM) / floorH);
@@ -712,21 +792,22 @@ export class CityArchitectureBuilder {
                 vec3 offGlass = mix(vec3(0.06, 0.11, 0.17), vec3(0.02, 0.04, 0.08), uNightMix);
                 baseWall = mix(offGlass, vSecCol * 1.15, spandrel * 0.82);
                 glassMask = spandrel > 0.5 ? 0.15 : 0.78;
-                if (uNightMix > 0.18 && spandrel < 0.5) {
+                if (uOffOcc > 0.005 && occFade > 0.01 && spandrel < 0.5) {
                   float fIdx = floor(max(0.0, vM) / floorH);
-                  float lit = step(0.50, bHash(vec2(fIdx, floor(seed * 41.0)))) * smoothstep(0.18, 0.66, uNightMix);
-                  winGlow = vec3(0.84, 0.92, 1.0) * lit * 0.85;
+                  float floorHash = bHash(vec2(fIdx, floor(seed * 41.0)));
+                  float lit = step(1.0 - uOffOcc, floorHash) * occFade;
+                  winGlow = vec3(0.84, 0.92, 1.0) * lit * 0.90;
                 }
               }
             } else if (role >= 7.5 && role < 8.5) {
-              winGlow = vec3(1.0, 0.78, 0.44) * smoothstep(0.12, 0.58, uNightMix) * 0.9;
+              winGlow = vec3(1.0, 0.78, 0.44) * occFade * mix(0.22, 0.90, max(uResOcc, uComOcc));
             } else if (role >= 10.5 && role < 11.5) {
-              winGlow = vTertCol * (0.10 + 1.35 * smoothstep(0.12, 0.58, uNightMix));
+              winGlow = vTertCol * (0.08 + 1.25 * occFade * mix(0.35, 1.0, max(uResOcc, uComOcc)));
             } else if (role >= 14.5 && role < 15.5) {
-              // Distant 이택지 상가주택: distinct brick/limestone/stucco massing + warm 1F cafe glow
+              // Distant 이택지 상가주택: distinct brick/limestone/stucco massing + hourly 1F cafe glow
               if (vM < floorH * 1.05) {
                 baseWall = mix(vSecCol, vec3(0.08, 0.09, 0.12), 0.55);
-                winGlow = vTertCol * (0.12 + 0.95 * smoothstep(0.12, 0.58, uNightMix));
+                winGlow = vTertCol * (0.06 + 0.95 * uComOcc) * occFade;
               } else {
                 float fYIt = fract(max(0.0, vM) / floorH);
                 float winB = smoothstep(0.20, 0.28, fYIt) * (1.0 - smoothstep(0.76, 0.84, fYIt));
@@ -736,7 +817,7 @@ export class CityArchitectureBuilder {
               // Distant 카림애비뉴 동탄 1차/2차: warm sandstone/terracotta massing + dark charcoal 1F band
               if (vM < floorH * 1.05) {
                 baseWall = mix(vPodiumCol, vSecCol * 0.62, 0.48);
-                winGlow = vTertCol * (0.10 + 0.85 * smoothstep(0.14, 0.60, uNightMix));
+                winGlow = vTertCol * (0.06 + 0.85 * uComOcc) * occFade;
               } else {
                 float fYK = fract(max(0.0, vM) / floorH);
                 float winK = smoothstep(0.20, 0.26, fYK) * (1.0 - smoothstep(0.70, 0.76, fYK));
@@ -745,7 +826,7 @@ export class CityArchitectureBuilder {
             }
             diffuseColor.rgb = boostArchChroma(baseWall, glassMask, uNightMix);
           } else {
-          // === FULL-DETAIL FOREGROUND & MIDGROUND PBR PATH (<= 620m) ===
+          // === FULL-DETAIL FOREGROUND & MIDGROUND PBR PATH (<= 1,850m) ===
           vec4 micro = texture2D(uMicroDetailTex, vec2(uM, vM) * 0.22);
           vec4 roofMicro = texture2D(uMicroDetailTex, vBldWorldPos.xz * 0.14);
 
@@ -785,7 +866,7 @@ export class CityArchitectureBuilder {
             float seam = max(slabX, slabZ) * (0.09 + 0.07 * closeFade) + max(bayX, bayZ) * 0.12;
             // Subtle maintenance walkway concrete strip grid every 14m
             float walkStrip = step(0.90, fract(vBldWorldPos.x * 0.07)) * 0.08;
-            baseWall = baseWall * (0.94 + roofMicro.a * 0.14 + slabTone + drainBlotch - seam) + vec3(walkStrip * 0.35);
+            baseWall = (baseWall * (0.94 + roofMicro.a * 0.14 + slabTone + drainBlotch - seam) + vec3(walkStrip * 0.35)) * mix(1.0, 0.28, uNightMix);
             customRough = 0.88;
 
           } else if (role < 1.5 && vM > -0.2) {
@@ -1288,14 +1369,14 @@ export class CityArchitectureBuilder {
                 customRough = 0.18;
                 vec3 stairDay = mix(vec3(0.16, 0.22, 0.28), skyReflCol, 0.55 + 0.30 * fresnel);
                 wallCol = mix(stairDay, vec3(0.12, 0.10, 0.08), uNightMix * 0.75);
-                winGlow = vec3(1.0, 0.88, 0.66) * smoothstep(0.16, 0.58, uNightMix) * 0.88;
+                winGlow = vec3(1.0, 0.88, 0.66) * occFade * mix(0.22, 0.88, uResOcc);
               } else {
                 glassMask = winArea;
                 customRough = 0.15;
                 float rHash = bHash(vec2(unitIdx * 4.0 + baySubId + floor(seed * 97.0), floorIdx + floor(seed * 53.0)));
                 vec3 roomEmissive = vec3(0.0);
                 vec3 interiorCol = vec3(0.10, 0.12, 0.14);
-                if (distCam < 440.0) {
+                if (distCam < 950.0) {
                   interiorCol = traceKoreanRoomInterior(
                     wUV,
                     vBldWorldPos,
@@ -1303,11 +1384,12 @@ export class CityArchitectureBuilder {
                     rHash,
                     isLiving && !isNorthRear,
                     uNightMix,
+                    uResOcc,
                     roomEmissive
                   );
-                } else if (uNightMix > 0.16) {
-                  float activeProb = isNorthRear ? 0.32 : (isLiving ? 0.64 : 0.42);
-                  float isOcc = step(1.0 - activeProb, rHash) * smoothstep(0.16, 0.62, uNightMix);
+                } else if (uResOcc > 0.005 && occFade > 0.01) {
+                  float activeProb = isNorthRear ? uResOcc * 0.50 : (isLiving ? uResOcc : uResOcc * 0.68);
+                  float isOcc = step(1.0 - activeProb, rHash) * occFade;
                   vec3 kelvin = isLiving
                     ? mix(vec3(1.0, 0.78, 0.48), vec3(0.92, 0.95, 1.0), step(0.45, fract(rHash * 17.3)))
                     : vec3(1.0, 0.68, 0.36);
@@ -1494,7 +1576,7 @@ export class CityArchitectureBuilder {
                   glassMask = 0.88 * detailFade;
                   customRough = 0.13;
                   baseWall = mix(vec3(0.07, 0.12, 0.18), skyReflCol * 1.1, 0.42 + 0.40 * fresnel);
-                  winGlow = vec3(1.0, 0.86, 0.62) * (0.22 + 1.15 * smoothstep(0.12, 0.60, uNightMix));
+                  winGlow = vec3(1.0, 0.86, 0.62) * (0.14 + 1.15 * uComOcc) * occFade;
                 }
               } else {
                 // Crisp matte ivory architectural vertical louvers over warm stone backing
@@ -1520,9 +1602,10 @@ export class CityArchitectureBuilder {
               vec3 officeTint = mix(vec3(0.055, 0.105, 0.165) * blindShade, skyReflCol * 1.15, 0.46 + 0.44 * fresnel);
               baseWall = mix(officeTint, vec3(0.02, 0.035, 0.065), uNightMix * 0.75);
               float rH = bHash(vec2(floorIdx, floor(seed * 41.0)));
-              float bandLit = step(0.46, rH) * smoothstep(0.18, 0.66, uNightMix) * step(0.16, bHash(vec2(bayIdx, floorIdx)));
+              float bayH = bHash(vec2(bayIdx + floor(seed * 19.0), floorIdx));
+              float bandLit = step(1.0 - uOffOcc * 1.15, rH) * occFade * step(0.14, bayH);
               vec3 offKelvin = mix(vec3(0.82, 0.92, 1.0), vec3(1.0, 0.90, 0.74), step(0.65, fract(rH * 9.3)));
-              winGlow = offKelvin * bandLit * 1.25;
+              winGlow = offKelvin * bandLit * 1.28;
             }
 
           } else if (role < 4.5 && vM > -0.2) {
@@ -1537,7 +1620,7 @@ export class CityArchitectureBuilder {
               glassMask = 0.78;
               customRough = 0.16;
               float sHash = bHash(vec2(bayIdx + floor(seed * 31.0), floorIdx));
-              float lit = step(0.24, sHash) * smoothstep(0.15, 0.60, uNightMix);
+              float lit = step(1.0 - uComOcc, sHash) * occFade;
               vec3 storeTint = mix(vec3(1.0, 0.88, 0.68), vec3(0.76, 0.92, 1.0), fract(sHash * 7.3));
               wallCol = mix(vec3(0.05, 0.07, 0.10), skyReflCol * 0.85, 0.35 + 0.40 * fresnel);
               winGlow = storeTint * lit * (floorIdx < 0.5 ? 1.65 : 1.10);
@@ -1551,7 +1634,7 @@ export class CityArchitectureBuilder {
                 );
                 wallCol = signPalette;
                 customRough = 0.38;
-                winGlow = signPalette * smoothstep(0.15, 0.65, uNightMix) * 1.45;
+                winGlow = signPalette * occFade * mix(0.28, 1.45, uComOcc);
               }
             }
             baseWall = wallCol * mix(0.78, 1.0, smoothstep(0.0, 1.8, vM));
@@ -1584,7 +1667,7 @@ export class CityArchitectureBuilder {
               glassMask = 0.72;
               customRough = 0.16;
               baseWall = mix(vec3(0.05, 0.08, 0.12), skyReflCol * 0.75, 0.38 + 0.35 * fresnel);
-              winGlow = vec3(0.95, 0.86, 0.66) * smoothstep(0.15, 0.58, uNightMix) * 0.90;
+              winGlow = vec3(0.95, 0.86, 0.66) * occFade * mix(0.22, 0.90, uResOcc);
             } else {
               float slab = 1.0 - 0.07 * step(0.93, fY) * detailFade;
               baseWall = baseWall * (0.95 + (micro.r - 0.5) * 0.06 * closeFade) * slab;
@@ -1601,7 +1684,7 @@ export class CityArchitectureBuilder {
               glassMask = 0.86;
               customRough = 0.14;
               baseWall = mix(vec3(0.10, 0.08, 0.06), skyReflCol * 0.65, 0.35 + 0.35 * fresnel);
-              winGlow = vec3(1.0, 0.78, 0.44) * (0.30 + 1.55 * smoothstep(0.10, 0.58, uNightMix));
+              winGlow = vec3(1.0, 0.78, 0.44) * occFade * mix(0.30, 1.55, max(uResOcc, uComOcc));
             }
 
           } else if (role < 9.5) {
@@ -1675,7 +1758,7 @@ export class CityArchitectureBuilder {
                 float hasSign = step(0.28, bHash(vec2(bayId, floor(seed * 53.0))));
                 if (inLetter * hasSign > 0.5) {
                   wallCol = mix(wallCol, vTertCol, 0.72);
-                  winGlow = vTertCol * (0.14 + 1.35 * smoothstep(0.12, 0.60, uNightMix));
+                  winGlow = vTertCol * occFade * mix(0.20, 1.35, uComOcc);
                 }
               } else {
                 // Tall dark-steel glazed cafe storefront windows + warm inviting interior glow
@@ -1688,10 +1771,10 @@ export class CityArchitectureBuilder {
                   glassMask = 0.86 * detailFade;
                   customRough = 0.14;
                   float sH = bHash(vec2(bayId + floor(seed * 37.0), 1.0));
-                  float isOpen = step(0.18, sH);
+                  float isOpen = step(1.0 - uComOcc, sH);
                   vec3 cafeWarm = mix(vec3(0.20, 0.15, 0.10), vTertCol * 0.38, isOpen);
                   wallCol = mix(cafeWarm, skyReflCol * 0.90, mix(0.42 + 0.36 * fresnel, 0.14, uNightMix));
-                  winGlow = vTertCol * isOpen * (0.20 + 1.55 * smoothstep(0.10, 0.58, uNightMix));
+                  winGlow = vTertCol * isOpen * occFade * 1.55;
                 }
               }
             } else {
@@ -1745,7 +1828,7 @@ export class CityArchitectureBuilder {
                   glassMask = 0.84 * detailFade;
                   customRough = 0.15;
                   float rH = bHash(vec2(bayId + floor(seed * 67.0), floorIdx + floor(seed * 29.0)));
-                  float lit = step(0.48, rH) * smoothstep(0.16, 0.62, uNightMix);
+                  float lit = step(1.0 - uResOcc * 0.82, rH) * occFade;
                   vec3 roomK = mix(vec3(1.0, 0.78, 0.48), vec3(0.94, 0.96, 1.0), step(0.55, fract(rH * 13.7)));
                   wallCol = mix(vec3(0.06, 0.07, 0.09), skyReflCol * 0.92, mix(0.45 + 0.38 * fresnel, 0.14, uNightMix));
                   winGlow = roomK * lit * 1.05;
@@ -1785,7 +1868,7 @@ export class CityArchitectureBuilder {
                   glassMask = 0.52 * detailFade;
                   customRough = 0.19;
                   float sHash = bHash(vec2(bayIdx + floor(seed * 37.0), floorIdx + 3.0));
-                  float lit = step(0.26, sHash) * smoothstep(0.14, 0.60, uNightMix);
+                  float lit = step(1.0 - uComOcc, sHash) * occFade;
                   vec3 cafeGlow = mix(vec3(1.0, 0.84, 0.56), vec3(0.96, 0.90, 0.78), fract(sHash * 7.1));
                   vec3 smokedInterior = mix(vec3(0.055, 0.052, 0.050), vec3(0.12, 0.10, 0.08), fract(sHash * 5.3) * 0.6);
                   wallCol = mix(smokedInterior, skyReflCol * 0.28, mix(0.20 + 0.18 * fresnel, 0.08, uNightMix));
@@ -1808,7 +1891,7 @@ export class CityArchitectureBuilder {
                     * step(0.42, bHash(vec2(floor(uM * 3.8), bayIdx + floorIdx * 11.0)));
                   wallCol = mix(mutedSign, pick < 0.80 ? vec3(0.84, 0.80, 0.72) : vec3(0.24, 0.22, 0.20), charMark * 0.55);
                   customRough = 0.48;
-                  winGlow = mix(mutedSign, vec3(0.95, 0.86, 0.68), charMark * 0.45) * smoothstep(0.16, 0.65, uNightMix) * 0.72;
+                  winGlow = mix(mutedSign, vec3(0.95, 0.86, 0.68), charMark * 0.45) * occFade * mix(0.22, 0.72, uComOcc);
                 }
               }
             } else {
@@ -1835,7 +1918,7 @@ export class CityArchitectureBuilder {
                   glassMask = 0.50 * detailFade;
                   customRough = 0.18;
                   float sHash = bHash(vec2(bayIdx + floor(seed * 41.0), floorIdx + 9.0));
-                  float lit = step(0.42, sHash) * smoothstep(0.16, 0.62, uNightMix);
+                  float lit = step(1.0 - uComOcc * 0.85, sHash) * occFade;
                   vec3 roomGlow = mix(vec3(1.0, 0.86, 0.62), vec3(0.92, 0.93, 0.96), step(0.62, fract(sHash * 9.3)));
                   wallCol = mix(vec3(0.058, 0.060, 0.064), skyReflCol * 0.32, mix(0.22 + 0.20 * fresnel, 0.08, uNightMix));
                   winGlow = roomGlow * lit * 0.95;
@@ -1853,7 +1936,7 @@ export class CityArchitectureBuilder {
                     * step(0.44, bHash(vec2(floor(uM * 3.6), bayIdx + floorIdx * 17.0)));
                   wallCol = mix(mutedSign, vec3(0.84, 0.81, 0.74), charMark * 0.52);
                   customRough = 0.50;
-                  winGlow = mix(mutedSign, vec3(0.94, 0.85, 0.66), charMark * 0.40) * smoothstep(0.16, 0.65, uNightMix) * 0.62;
+                  winGlow = mix(mutedSign, vec3(0.94, 0.85, 0.66), charMark * 0.40) * occFade * mix(0.20, 0.62, uComOcc);
                 }
               }
             }
@@ -1894,6 +1977,9 @@ export class CityArchitectureBuilder {
         .replace(
           '#include <emissivemap_fragment>',
           `#include <emissivemap_fragment>
+          if (vBldWorldNorm.y > 0.7 && (role < 0.5 || (role > 10.5 && role < 11.5))) {
+            winGlow = vec3(0.0);
+          }
           totalEmissiveRadiance += winGlow;`
         );
     };
@@ -3258,6 +3344,8 @@ export class CityArchitectureBuilder {
         pushAlignedBox(mx, roofY, mz, tx, tz, nx, nz, len * 0.5, 1.25, 0.22, secondaryC, 6.0);
         pushAlignedBox(mx, roofY + 1.25, mz, tx, tz, nx, nz, len * 0.5 + 0.03, 0.12, 0.28, darkMetalC, 6.0);
         pushAlignedBox(mx, roofY + 1.62, mz, tx, tz, nx, nz, len * 0.5, 0.07, 0.07, lightMetalC, 6.0);
+        // Slender perimeter crown LED accent strip ONLY along outer parapet face (never a solid slab covering the roof!)
+        pushAlignedBox(mx + nx * 0.24, roofY + 0.98, mz + nz * 0.24, tx, tz, nx, nz, len * 0.49, 0.16, 0.05, tertiaryC, 11.0, tertiaryC);
         // Subtle vertical anodized aluminum fins on tall 10F+ Techno Valley towers
         if (b.floors >= 10 && len >= 14.0) {
           const finStep = 9.6;
@@ -3272,10 +3360,6 @@ export class CityArchitectureBuilder {
           }
         }
       }
-      this.appendSimpleExtrusion(
-        offsetRingOut(0.18), roofY + 0.96, roofY + 1.18,
-        tertiaryC, tertiaryC, accentC, podiumC, secondaryC, tertiaryC, baseStyleVec, 11.0, b.height, floorH, seed, buf
-      );
 
       // Concave-safe oriented grid slot finder: guarantees ALL rooftop features sit 100% INSIDE L/U/C-shaped footprints!
       const ob = getOrientedBox(longestIdx);
@@ -4369,7 +4453,7 @@ export class CityArchitectureBuilder {
     for (const pt of ring) flat.push(pt[0], pt[1]);
     const tris = earcut(flat, undefined, 2);
     const rStart = buf.vOffset;
-    const topRole = role > 8.5 && role < 9.5 ? 9.0 : role > 11.5 && role < 12.5 ? 12.0 : role > 10.5 && role < 11.5 ? 11.0 : 0.0;
+    const topRole = role > 8.5 && role < 9.5 ? 9.0 : role > 11.5 && role < 12.5 ? 12.0 : 0.0;
     for (const pt of ring) {
       buf.pos.push(pt[0], y1, pt[1]);
       buf.norm.push(0, 1, 0);

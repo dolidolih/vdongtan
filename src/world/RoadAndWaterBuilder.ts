@@ -1839,7 +1839,7 @@ export class RoadAndWaterBuilder {
             '#include <map_fragment>',
             `
             float dCam = length(cameraPosition - vZoneWorld);
-            float fade = 1.0 - smoothstep(28.0, 210.0, dCam);
+            float fade = 1.0 - smoothstep(90.0, 480.0, dCam);
             if (vSurfaceKind > 6.5) {
               // Sculpted Riviera CC golf sand bunker: bright warm-cream silica sand with subtle concentric rake ridges
               vec2 bp = vZoneWorld.xz;
@@ -2348,7 +2348,7 @@ export class RoadAndWaterBuilder {
             '#include <map_fragment>',
             `
             float camD = length(cameraPosition - vStoneW);
-            float f = 1.0 - smoothstep(25.0, 180.0, camD);
+            float f = 1.0 - smoothstep(80.0, 420.0, camD);
             if (f > 0.01) {
               float row = floor(vStoneW.y * 2.4);
               float hMortar = 1.0 - smoothstep(0.04, 0.10, abs(fract(vStoneW.y * 2.4) - 0.5));
@@ -4519,8 +4519,8 @@ export class RoadAndWaterBuilder {
           box: bkt.box.expandByScalar(15),
           meshes,
           shadowMeshes,
-          cullDist: 2800,
-          shadowDist: 650,
+          cullDist: 3500,
+          shadowDist: 480,
         });
       }
     }
@@ -6244,7 +6244,7 @@ export class RoadAndWaterBuilder {
 
             // Fade road paint cleanly near segment junctions so intersections stay crisp
             float endClear = smoothstep(2.2, 6.0, along) * smoothstep(2.2, 6.0, totalLen - along);
-            float distFade = (1.0 - smoothstep(280.0, 680.0, length(cameraPosition - vRoadWorld))) * endClear;
+            float distFade = (1.0 - smoothstep(750.0, 1850.0, length(cameraPosition - vRoadWorld))) * endClear;
 
             if (distFade > 0.01 && curbMask < 0.5) {
               vec3 yellowPaint = vec3(0.76, 0.40, 0.025);
@@ -6763,8 +6763,8 @@ export class RoadAndWaterBuilder {
           box: box.expandByScalar(10),
           meshes: [frameInst, redInst, greenInst],
           shadowMeshes: [frameInst],
-          cullDist: 1300,
-          shadowDist: 450,
+          cullDist: 2800,
+          shadowDist: 480,
         });
       }
     };
@@ -6881,8 +6881,8 @@ export class RoadAndWaterBuilder {
         box: box.expandByScalar(8),
         meshes: [frameInst, glassInst, bisInst],
         shadowMeshes: [frameInst],
-        cullDist: 1300,
-        shadowDist: 450,
+        cullDist: 2800,
+        shadowDist: 480,
       });
     }
   }

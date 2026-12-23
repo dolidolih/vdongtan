@@ -52,7 +52,7 @@ export class SkyAndLightingSystem {
     this.ambientLight = new THREE.AmbientLight(0x465874, 0.24);
     this.scene.add(this.hemiLight, this.ambientLight);
 
-    this.scene.fog = new THREE.FogExp2(0xc7d9ec, 0.000088);
+    this.scene.fog = new THREE.FogExp2(0xc7d9ec, 0.000032);
 
     this.pmremGenerator = new THREE.PMREMGenerator(renderer);
     this.pmremGenerator.compileEquirectangularShader();
@@ -119,7 +119,7 @@ export class SkyAndLightingSystem {
     const nightFog = new THREE.Color(0x0a101d);
     const fogCol = dayFog.clone().lerp(goldenFog, goldenMix * 0.78).lerp(nightFog, this.nightMix);
     (this.scene.fog as THREE.FogExp2).color.copy(fogCol);
-    (this.scene.fog as THREE.FogExp2).density = THREE.MathUtils.lerp(0.000084, 0.000125, this.nightMix);
+    (this.scene.fog as THREE.FogExp2).density = THREE.MathUtils.lerp(0.000032, 0.000060, this.nightMix);
 
     this.hemiLight.color.copy(
       new THREE.Color(0x8ec2f7)

@@ -117,7 +117,7 @@ async function bootstrap(): Promise<void> {
     55,
     window.innerWidth / window.innerHeight,
     0.8,
-    5600
+    9500
   );
 
   // 1. Load compiled Dongtan 2 geospatial + graded/carved DEM + tunnels + bridges + danji dataset
@@ -258,8 +258,8 @@ async function bootstrap(): Promise<void> {
     camera,
     renderW,
     renderH,
-    850,
-    2100,
+    9500,
+    9500,
     composerTarget.depthTexture,
     isMobile
   );
@@ -510,10 +510,15 @@ async function bootstrap(): Promise<void> {
 
     roadsAndWater.update(elapsed, skyLighting.sunDir, skyLighting.nightMix, camera.position);
     danjiLandscape.update(skyLighting.nightMix, elapsed, camera.position);
-    stationMasterplan.update(elapsed, skyLighting.sunDir, skyLighting.nightMix, camera.position);
+    stationMasterplan.update(elapsed, skyLighting.sunDir, skyLighting.nightMix, camera.position, currentHour);
     highQualityTrees.update(elapsed, camera.position);
     grassland.update(elapsed, camera.position);
-    cityArch.update(elapsed, skyLighting.nightMix, camera.position);
+    (cityArch.update as (elapsedSec: number, nightMix: number, cameraPos?: THREE.Vector3, currentHour?: number) => void)(
+      elapsed,
+      skyLighting.nightMix,
+      camera.position,
+      currentHour
+    );
     tramSystem.update(dt, skyLighting.nightMix);
     traffic.update(dt, skyLighting.nightMix, camera.position);
     hud.update(dt, focusPos);

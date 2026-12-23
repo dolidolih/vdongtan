@@ -119,6 +119,7 @@ export class DongtanStationMasterplanBuilder {
     mat: THREE.MeshStandardMaterial;
     dayIntensity: number;
     nightIntensity: number;
+    isOfficeWindow?: boolean;
   }> = [];
   private readonly aviationBeacons: THREE.MeshStandardMaterial[] = [];
   private readonly animatedMediaTextures: THREE.CanvasTexture[] = [];
@@ -411,11 +412,41 @@ export class DongtanStationMasterplanBuilder {
     return false;
   }
 
+  private evaluateOfficeOccupancy(hour: number): number {
+    // Office / R&D schedule curve: sparse dusk start, peak at 20:00 (0.54), dims by 21:00 (0.34)
+    const h = ((hour % 24) + 24) % 24;
+    const pts: Array<[number, number]> = [
+      [0.0, 0.06],
+      [5.5, 0.06],
+      [7.5, 0.0],
+      [17.25, 0.0],
+      [17.5, 0.08],
+      [18.0, 0.16],
+      [18.5, 0.28],
+      [19.25, 0.42],
+      [20.0, 0.54],
+      [21.0, 0.34],
+      [22.0, 0.16],
+      [23.0, 0.06],
+      [24.0, 0.06],
+    ];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [h0, v0] = pts[i];
+      const [h1, v1] = pts[i + 1];
+      if (h >= h0 && h <= h1) {
+        const t = (h - h0) / Math.max(1e-4, h1 - h0);
+        return v0 + (v1 - v0) * t;
+      }
+    }
+    return 0.06;
+  }
+
   public update(
     elapsedSec: number,
     sunDir: THREE.Vector3,
     nightMix: number,
-    cameraPos?: THREE.Vector3
+    cameraPos?: THREE.Vector3,
+    currentHour = 16.5
   ): void {
     this.waterUniforms.uTime.value = elapsedSec;
     this.waterUniforms.uSunDir.value.copy(sunDir);
@@ -436,12 +467,24 @@ export class DongtanStationMasterplanBuilder {
       }
     }
 
+    const offOcc = this.evaluateOfficeOccupancy(currentHour);
+    const offScale = THREE.MathUtils.clamp(offOcc / 0.54, 0, 1);
+
     for (const item of this.nightEmissiveMats) {
-      item.mat.emissiveIntensity = THREE.MathUtils.lerp(
-        item.dayIntensity,
-        item.nightIntensity,
-        nightMix
-      );
+      if (item.isOfficeWindow) {
+        // Office curtain wall towers peak at 20:00 and dim noticeably at 21:00 and late night
+        item.mat.emissiveIntensity = THREE.MathUtils.lerp(
+          item.dayIntensity,
+          item.nightIntensity,
+          offScale
+        );
+      } else {
+        item.mat.emissiveIntensity = THREE.MathUtils.lerp(
+          item.dayIntensity,
+          item.nightIntensity,
+          nightMix
+        );
+      }
     }
 
     // Gentle animated fountain jets in Central Station Square (skip CPU work when far away)
@@ -808,11 +851,11 @@ export class DongtanStationMasterplanBuilder {
         const seed = Math.sin(r * 19.13 + c * 41.7 + glassHex.charCodeAt(1)) * 43758.5453;
         const frac = seed - Math.floor(seed);
 
-        if (frac > 0.42) {
-          const warm = frac > 0.78 ? '#ffd89a' : frac > 0.58 ? '#ffebca' : '#cfe6ff';
-          const alpha = 0.35 + (frac - 0.42) * 0.9;
+        if (frac > 0.52) {
+          const warm = frac > 0.80 ? '#ffd89a' : frac > 0.64 ? '#ffebca' : '#cfe6ff';
+          const alpha = 0.35 + (frac - 0.52) * 1.15;
           ectx.fillStyle = warm;
-          ectx.globalAlpha = Math.min(0.95, alpha);
+          ectx.globalAlpha = Math.min(0.92, alpha);
           ectx.fillRect(x + 4, y + 4, cw - 8, ch * 0.66);
           ectx.globalAlpha = 1;
         }
@@ -851,8 +894,9 @@ export class DongtanStationMasterplanBuilder {
     });
     this.nightEmissiveMats.push({
       mat,
-      dayIntensity: 0.06,
-      nightIntensity: 1.15,
+      dayIntensity: 0.04,
+      nightIntensity: 1.05,
+      isOfficeWindow: true,
     });
     return mat;
   }

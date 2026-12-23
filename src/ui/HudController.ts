@@ -63,19 +63,8 @@ export class HudController {
     this.bindControls();
   }
 
-  public syncBlurUI(enabled: boolean, startM: number): void {
-    this.blurEnabled = enabled;
-    this.blurStartM = Math.round(startM);
-    if (this.blurToggleBtn) {
-      this.blurToggleBtn.textContent = enabled ? '거리 블러 ON' : '거리 블러 OFF';
-      this.blurToggleBtn.classList.toggle('active', enabled);
-    }
-    if (this.blurSlider) {
-      this.blurSlider.value = String(this.blurStartM);
-    }
-    if (this.blurDisplay) {
-      this.blurDisplay.textContent = enabled ? `${this.blurStartM}m` : 'OFF';
-    }
+  public syncBlurUI(_enabled: boolean, _startM: number): void {
+    // Distance blur UI removed in Round 27 for crystal-clear full-horizon rendering
   }
 
   public showBuildingInspector(b: BuildingRecord | null): void {
@@ -247,25 +236,7 @@ export class HudController {
       });
     }
 
-    // Distance Blur toggle & start distance slider
-    this.blurToggleBtn = document.getElementById('blur-toggle-btn') as HTMLButtonElement | null;
-    this.blurSlider = document.getElementById('blur-slider') as HTMLInputElement | null;
-    this.blurDisplay = document.getElementById('blur-display');
-
-    const emitBlur = () => {
-      this.syncBlurUI(this.blurEnabled, this.blurStartM);
-      this.onBlurChange?.(this.blurEnabled, this.blurStartM, this.blurStartM + 1250);
-    };
-
-    this.blurToggleBtn?.addEventListener('click', () => {
-      this.blurEnabled = !this.blurEnabled;
-      emitBlur();
-    });
-
-    this.blurSlider?.addEventListener('input', () => {
-      this.blurStartM = parseFloat(this.blurSlider!.value);
-      emitBlur();
-    });
+    // Distance blur permanently removed in Round 27 for crystal-clear full-horizon view
 
     // Dismissible mobile bottom hint pill
     const mobileHintPill = document.getElementById('mobile-hint-pill');
