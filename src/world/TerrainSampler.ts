@@ -116,6 +116,12 @@ export class TerrainSystem {
   private readonly nightLightDummyTex: THREE.DataTexture;
   private readonly nightLightUniforms: NightLightFieldUniforms;
   private readonly compiledNightShaders: Array<Record<string, THREE.IUniform>> = [];
+  private portalCutTex?: THREE.DataTexture;
+  private portalCutData?: Float32Array;
+  private portalCutUniforms?: {
+    uPortalCutTex: { value: THREE.DataTexture };
+    uPortalCutCount: { value: number };
+  };
 
   constructor(dataset: WorldDataset, aerialTexture?: THREE.Texture | null) {
     this.meta = dataset.terrain;
@@ -275,6 +281,32 @@ export class TerrainSystem {
     return cuts;
   }
 
+  /** Returns the shared GPU portal-cutout uniforms so overlay ground layers (e.g. parks) never blanket open tunnel mouths. */
+  public getPortalCutUniforms(): {
+    uPortalCutTex: { value: THREE.DataTexture };
+    uPortalCutCount: { value: number };
+  } | null {
+    return this.portalCutUniforms ?? null;
+  }
+
+  /** Syncs exact post-bridge-snap approachLen back into the GPU terrain/zone cutout texture (eliminates white abutment holes!). */
+  public syncPortalCutLength(x: number, z: number, approachLen: number): void {
+    const data = this.portalCutData;
+    const tex = this.portalCutTex;
+    if (!data || !tex || this.portalCuts.length === 0) return;
+    const count = this.portalCuts.length;
+    let changed = false;
+    for (let i = 0; i < count; i++) {
+      const c = this.portalCuts[i];
+      if (Math.hypot(c.x - x, c.z - z) < 0.75) {
+        c.approachLen = approachLen;
+        data[(count + i) * 4 + 1] = approachLen;
+        changed = true;
+      }
+    }
+    if (changed) tex.needsUpdate = true;
+  }
+
   private buildPortalCutTexture(): THREE.DataTexture {
     const count = Math.max(1, this.portalCuts.length);
     const data = new Float32Array(count * 2 * 4);
@@ -293,6 +325,7 @@ export class TerrainSystem {
       data[r1 + 2] = 0;
       data[r1 + 3] = 0;
     }
+    this.portalCutData = data;
     const tex = new THREE.DataTexture(data, count, 2, THREE.RGBAFormat, THREE.FloatType);
     tex.minFilter = THREE.NearestFilter;
     tex.magFilter = THREE.NearestFilter;
@@ -443,6 +476,11 @@ export class TerrainSystem {
 
     const portalCutTex = this.buildPortalCutTexture();
     const portalCutCount = this.portalCuts.length;
+    this.portalCutTex = portalCutTex;
+    this.portalCutUniforms = {
+      uPortalCutTex: { value: portalCutTex },
+      uPortalCutCount: { value: portalCutCount },
+    };
 
     // Pure 3D Procedural PBR Urban, Carved Riparian & Mountain Ground (with crisp cut-and-cover tunnel portal openings)
     const mat = new THREE.MeshStandardMaterial({

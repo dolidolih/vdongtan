@@ -357,6 +357,17 @@ export class RoadAndWaterBuilder {
 
   private readonly portalApproachZones: PortalApproachZone[] = [];
   private readonly portalApproachByKey = new Map<string, PortalApproachZone>();
+  private readonly tunnelBoxSegs: Array<{
+    ax: number;
+    az: number;
+    bx: number;
+    bz: number;
+    tx: number;
+    tz: number;
+    len: number;
+    halfW: number;
+    roofY: number;
+  }> = [];
   private readonly bridgeRoadSpans: BridgeRoadSpan[] = [];
   private readonly bridgeApproachRamps: BridgeApproachRamp[] = [];
   private readonly internalBridgeJoints: Array<{ x: number; z: number; isFoot: boolean }> = [];
@@ -1454,6 +1465,7 @@ export class RoadAndWaterBuilder {
         const exactAlong = (brEnd.x - pz.x) * pz.outX + (brEnd.z - pz.z) * pz.outZ;
         if (exactAlong > 18.0 && exactAlong < 74.0) {
           pz.approachLen = exactAlong;
+          this.terrain.syncPortalCutLength(pz.x, pz.z, pz.approachLen);
         }
         pz.endRampY = brEnd.deckY;
       }
@@ -1564,10 +1576,34 @@ export class RoadAndWaterBuilder {
       if (t.tunnelType === 'soundproof_arch') continue;
       // Keep portal approach halfW strictly equal to carriageway half-width so parallel surface frontage roads (측도) are NEVER dragged down or clipped!
       const halfW = t.width * 0.5;
+      const clr = t.clearanceHeight || (t.cls === 'motorway' ? 6.5 : 5.4);
+      const tLenTotal = t.pts.reduce((acc, p, idx) => (idx === 0 ? 0 : acc + Math.hypot(p[0] - t.pts[idx - 1][0], p[1] - t.pts[idx - 1][1])), 0);
+      let accL = 0;
+      for (let i = 0; i < t.pts.length - 1; i++) {
+        const ax = t.pts[i][0], az = t.pts[i][1];
+        const bx = t.pts[i + 1][0], bz = t.pts[i + 1][1];
+        const segL = Math.hypot(bx - ax, bz - az);
+        if (segL < 1.0) continue;
+        const midFrac = tLenTotal > 0.1 ? (accL + segL * 0.5) / tLenTotal : 0.5;
+        const fy = THREE.MathUtils.lerp(t.startPortal.floorY, t.endPortal.floorY, midFrac);
+        this.tunnelBoxSegs.push({
+          ax,
+          az,
+          bx,
+          bz,
+          tx: (bx - ax) / segL,
+          tz: (bz - az) / segL,
+          len: segL,
+          halfW: halfW + 0.85,
+          roofY: fy + clr + 1.0,
+        });
+        accL += segL;
+      }
+
       for (const p of [t.startPortal, t.endPortal]) {
         const outX = -Math.cos(p.yaw);
         const outZ = -Math.sin(p.yaw);
-        let approachLen = computeTunnelApproachLen(p.groundY, p.floorY, p, roads);
+        let approachLen = Math.max(36.0, computeTunnelApproachLen(p.groundY, p.floorY, p, roads));
         // Extend smooth civil grade (~5.5%, 85m) when a box underpass feeds straight into a soundproof arch (e.g. 영천지하차도 -> 동부대로 방음터널!)
         const feedsArch = tunnels.some(
           (other) =>
@@ -1599,6 +1635,8 @@ export class RoadAndWaterBuilder {
             endRampY = Math.max(endRampY, nearW + minClear);
           }
         }
+        // Keep TerrainSampler & DongtanLandZones portal cutout lengths 100% locked to RoadAndWaterBuilder (zero white abutment holes!)
+        this.terrain.syncPortalCutLength(p.x, p.z, approachLen);
 
         const zone: PortalApproachZone = {
           x: p.x,
@@ -1667,6 +1705,23 @@ export class RoadAndWaterBuilder {
       const across = Math.abs(-dx * pz.outZ + dz * pz.outX);
       if (across > pz.halfW + 0.5) continue;
       if (y < pz.groundY - 0.8) return true;
+    }
+    return false;
+  }
+
+  /** True if a co-aligned non-tunnel road/parapet/guardrail sits inside any tunnel box 0..L below roofY + 0.5m (keeps true overpasses!) */
+  private isAlignedInTunnelBox(x: number, z: number, tx: number, tz: number, y: number): boolean {
+    for (let i = 0; i < this.tunnelBoxSegs.length; i++) {
+      const tb = this.tunnelBoxSegs[i];
+      const align = Math.abs(tx * tb.tx + tz * tb.tz);
+      if (align <= 0.68) continue;
+      const dx = x - tb.ax;
+      const dz = z - tb.az;
+      const along = dx * tb.tx + dz * tb.tz;
+      if (along < -1.0 || along > tb.len + 1.0) continue;
+      const across = Math.abs(-dx * tb.tz + dz * tb.tx);
+      if (across > tb.halfW) continue;
+      if (y < tb.roofY + 0.5) return true;
     }
     return false;
   }
@@ -1914,28 +1969,38 @@ export class RoadAndWaterBuilder {
       }
     }
 
+    const portalCutU = this.terrain.getPortalCutUniforms();
     const applyZoneShader = (mat: THREE.MeshStandardMaterial) => {
       mat.onBeforeCompile = (shader) => {
+        if (portalCutU) {
+          shader.uniforms.uPortalCutTex = portalCutU.uPortalCutTex;
+          shader.uniforms.uPortalCutCount = portalCutU.uPortalCutCount;
+        }
         shader.vertexShader = shader.vertexShader
           .replace(
             '#include <common>',
             `#include <common>
             attribute float aSurfaceKind;
+            attribute float aNearPortal;
             varying vec3 vZoneWorld;
-            varying float vSurfaceKind;`
+            varying float vSurfaceKind;
+            varying float vZoneNearPortal;`
           )
           .replace(
             '#include <worldpos_vertex>',
             `#include <worldpos_vertex>
             vZoneWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;
-            vSurfaceKind = aSurfaceKind;`
+            vSurfaceKind = aSurfaceKind;
+            vZoneNearPortal = aNearPortal;`
           );
         shader.fragmentShader = shader.fragmentShader
           .replace(
             '#include <common>',
             `#include <common>
+            ${portalCutU ? 'uniform sampler2D uPortalCutTex;\nuniform int uPortalCutCount;' : ''}
             varying vec3 vZoneWorld;
             varying float vSurfaceKind;
+            varying float vZoneNearPortal;
             float zHash(vec2 p) {
               return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
             }`
@@ -1943,6 +2008,27 @@ export class RoadAndWaterBuilder {
           .replace(
             '#include <map_fragment>',
             `
+            ${
+              portalCutU
+                ? `if (vZoneNearPortal > 0.01 && uPortalCutCount > 0) {
+              float invN = 1.0 / float(uPortalCutCount);
+              for (int i = 0; i < 360; i++) {
+                if (i >= uPortalCutCount) break;
+                float u = (float(i) + 0.5) * invN;
+                vec4 p0 = texture2D(uPortalCutTex, vec2(u, 0.25));
+                vec4 p1 = texture2D(uPortalCutTex, vec2(u, 0.75));
+                vec2 d = vZoneWorld.xz - p0.xy;
+                float along = dot(d, p0.zw);
+                if (along >= -1.8 && along <= p1.y) {
+                  float across = abs(-d.x * p0.w + d.y * p0.z);
+                  if (across <= p1.x + 0.45) {
+                    discard;
+                  }
+                }
+              }
+            }`
+                : ''
+            }
             float dCam = length(cameraPosition - vZoneWorld);
             float fade = 1.0 - smoothstep(90.0, 480.0, dCam);
             if (vSurfaceKind > 6.5) {
@@ -2051,6 +2137,21 @@ export class RoadAndWaterBuilder {
       geom.setAttribute('position', new THREE.Float32BufferAttribute(buf.pos, 3));
       geom.setAttribute('color', new THREE.Float32BufferAttribute(buf.col, 3));
       geom.setAttribute('aSurfaceKind', new THREE.Float32BufferAttribute(buf.kindAttr, 1));
+      const zoneNearPortal = new Float32Array(buf.pos.length / 3);
+      for (let vi = 0; vi < zoneNearPortal.length; vi++) {
+        const vx = buf.pos[vi * 3];
+        const vz = buf.pos[vi * 3 + 2];
+        for (let p = 0; p < this.portalApproachZones.length; p++) {
+          const pz = this.portalApproachZones[p];
+          const dx = vx - (pz.x + pz.outX * pz.approachLen * 0.5);
+          const dz = vz - (pz.z + pz.outZ * pz.approachLen * 0.5);
+          if (dx * dx + dz * dz < 115 * 115) {
+            zoneNearPortal[vi] = 1;
+            break;
+          }
+        }
+      }
+      geom.setAttribute('aNearPortal', new THREE.Float32BufferAttribute(zoneNearPortal, 1));
       geom.setIndex(buf.idx);
       geom.computeVertexNormals();
       geom.computeBoundingSphere();
@@ -3780,6 +3881,22 @@ export class RoadAndWaterBuilder {
         bx - rightX * sealW, ry1 - 0.12, bz - rightZ * sealW,
         retainWallConcrete, 0, 1, 0
       );
+      // Solid -3.0m dark concrete/earth under-skirt walls along both outer edges (zero white terrain void beneath ramp!)
+      const skirtOut = boreHalfW + 1.35;
+      const sl0x = ax - rightX * skirtOut, sl0z = az - rightZ * skirtOut;
+      const sr0x = ax + rightX * skirtOut, sr0z = az + rightZ * skirtOut;
+      const sl1x = bx - rightX * skirtOut, sl1z = bz - rightZ * skirtOut;
+      const sr1x = bx + rightX * skirtOut, sr1z = bz + rightZ * skirtOut;
+      concreteBuilder.addQuad(
+        sl1x, ry1 - 3.0, sl1z, sl0x, ry0 - 3.0, sl0z,
+        sl0x, ry0 + 0.05, sl0z, sl1x, ry1 + 0.05, sl1z,
+        retainWallConcrete, -rightX, 0, -rightZ
+      );
+      concreteBuilder.addQuad(
+        sr0x, ry0 - 3.0, sr0z, sr1x, ry1 - 3.0, sr1z,
+        sr1x, ry1 + 0.05, sr1z, sr0x, ry0 + 0.05, sr0z,
+        retainWallConcrete, rightX, 0, rightZ
+      );
 
       // Approach road edge markings (+ per-cell yellow median & dashed lanes + tapered central Jersey barrier on unified twin-cell!)
       if (isUnifiedTwin) {
@@ -3867,8 +3984,8 @@ export class RoadAndWaterBuilder {
         const top1 = Math.max(terr1 + 0.55, ry1 + 1.15);
 
         concreteBuilder.addSlopedWallSegment(
-          wx0, wz0, ry0 - 0.5, top0,
-          wx1, wz1, ry1 - 0.5, top1,
+          wx0, wz0, ry0 - 2.8, top0,
+          wx1, wz1, ry1 - 2.8, top1,
           rightX, rightZ, wallThickHalf, retainWallConcrete
         );
         // Smooth architectural concrete coping rail crowning the parabolic U-trough retaining wall
@@ -3901,6 +4018,25 @@ export class RoadAndWaterBuilder {
         }
       }
     }
+
+    // Solid entry lip cross-skirt wall (-3.2m) & flush asphalt lip feather quad at s=approachLen (zero white wedge!)
+    const lipOut = boreHalfW + 1.65;
+    concreteBuilder.addQuad(
+      endX - rightX * lipOut, endGroundY - 3.2, endZ - rightZ * lipOut,
+      endX + rightX * lipOut, endGroundY - 3.2, endZ + rightZ * lipOut,
+      endX + rightX * lipOut, endGroundY + 0.02, endZ + rightZ * lipOut,
+      endX - rightX * lipOut, endGroundY + 0.02, endZ - rightZ * lipOut,
+      retainWallConcrete, outX, 0, outZ
+    );
+    const lipA_x = endX - outX * 0.4, lipA_z = endZ - outZ * 0.4;
+    const lipB_x = endX + outX * 2.2, lipB_z = endZ + outZ * 2.2;
+    asphaltBuilder.addQuad(
+      lipA_x - rightX * boreHalfW, endGroundY + 0.008, lipA_z - rightZ * boreHalfW,
+      lipA_x + rightX * boreHalfW, endGroundY + 0.008, lipA_z + rightZ * boreHalfW,
+      lipB_x + rightX * boreHalfW, endGroundY + 0.008, lipB_z + rightZ * boreHalfW,
+      lipB_x - rightX * boreHalfW, endGroundY + 0.008, lipB_z - rightZ * boreHalfW,
+      tunnelAsphalt, 0, 1, 0
+    );
 
     // 4. Overhead Perforated Daylight Transition Louver Canopy (광량조절 루버) clamped strictly inside safe approachLen!
     if ((isMotorway || t.cls === 'trunk') && !feedsSoundproofArch && approachLen > 12.0) {
@@ -6020,10 +6156,13 @@ export class RoadAndWaterBuilder {
           const dx = resampled[i + 1][0] - resampled[i][0];
           const dz = resampled[i + 1][1] - resampled[i][1];
           const dl = Math.hypot(dx, dz) || 1;
-          // Skip quads inside tunnel approach ramps (drawn seamlessly by buildTunnels!) so no floating/crossing slab slices into the mouth
+          // Skip quads inside tunnel approach ramps or tunnel boxes (drawn seamlessly by buildTunnels!) so no floating/crossing slab slices into any mouth
+          const segMidY = (sampleYs[i] + sampleYs[i + 1]) * 0.5;
+          const ntxSeg = dx / dl, ntzSeg = dz / dl;
           if (
-            this.isAlignedInPortalApproach(mx, mz, dx / dl, dz / dl, Boolean(r.isLink)) ||
-            this.isDepressedInPortalApproach(mx, mz, (sampleYs[i] + sampleYs[i + 1]) * 0.5)
+            this.isAlignedInPortalApproach(mx, mz, ntxSeg, ntzSeg, Boolean(r.isLink)) ||
+            this.isAlignedInTunnelBox(mx, mz, ntxSeg, ntzSeg, segMidY) ||
+            this.isDepressedInPortalApproach(mx, mz, segMidY)
           ) continue;
 
           const [nx0, nz0] = sampleNorm[i];

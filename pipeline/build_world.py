@@ -3267,11 +3267,11 @@ def unify_and_align_twin_tunnels(tunnels_in: list[dict], dem: dict) -> tuple[lis
     """
     Round 29 Twin-Bore Underpass & Tunnel Unifier:
     - Pairs opposing parallel box tunnels (dot < -0.90, 5<=lat<=28m, overlap>=35%).
-    - lat <= 20.0m: merges into ONE monolithic unified twin-cell TunnelRecord
+    - lat <= 24.0m (non-motorway urban underpasses): merges into ONE monolithic unified twin-cell TunnelRecord
       (`isUnifiedTwin=True`, `cellWidth=avg`, `centerPierWidth=0.85`, `width=2*cell+pier`)
       along a dead-smooth shared spline (straight <220m & <4m dev -> razor-straight!)
       with flush perpendicular portals (`0.00m` longitudinal stagger).
-    - 20.0m < lat <= 28.0m: keeps 2 bores strictly parallel and snaps BOTH portals onto
+    - 24.0m < lat <= 35.0m (or motorway dual-bore tunnels): keeps 2 bores strictly parallel and snaps BOTH portals onto
       exact flush perpendicular planes (`0.00m` longitudinal stagger).
     """
     n = len(tunnels_in)
@@ -3308,7 +3308,7 @@ def unify_and_align_twin_tunnels(tunnels_in: list[dict], dem: dict) -> tuple[lis
             if ov < 0.35 * min(al, bl):
                 continue
             lat = abs(((pb0[0] + pb1[0]) * 0.5 - (pa0[0] + pa1[0]) * 0.5) * nx + ((pb0[1] + pb1[1]) * 0.5 - (pa0[1] + pa1[1]) * 0.5) * nz)
-            if not (5.0 <= lat <= 28.0):
+            if not (5.0 <= lat <= 35.0):
                 continue
             stag = max(abs(s0), abs(s1 - al))
             cands.append((lat, stag, i, j, dot))
@@ -3433,7 +3433,7 @@ def unify_and_align_twin_tunnels(tunnels_in: list[dict], dem: dict) -> tuple[lis
         ta, tb = tunnels_in[i], tunnels_in[j]
         m_smooth, half_sep, sign_a, _tot_l = _build_smooth_shared_axis(ta, tb)
 
-        if lat <= 20.0:
+        if lat <= 24.0 and ta.get("cls") != "motorway":
             # A) Close Urban Underpass / Twin-Cell Box -> ONE monolithic unified twin-cell TunnelRecord!
             pts_f = [[round(px, 1), round(pz, 1)] for px, pz in m_smooth]
             cell_w = round(0.5 * (float(ta["width"]) + float(tb["width"])), 2)
@@ -3529,7 +3529,7 @@ def unify_and_align_twin_tunnels(tunnels_in: list[dict], dem: dict) -> tuple[lis
             if ov < 0.35 * min(al, bl):
                 continue
             lat = abs(((pb0[0] + pb1[0]) * 0.5 - (pa0[0] + pa1[0]) * 0.5) * nx + ((pb0[1] + pb1[1]) * 0.5 - (pa0[1] + pa1[1]) * 0.5) * nz)
-            if not (5.0 <= lat <= 28.0):
+            if not (5.0 <= lat <= 35.0):
                 continue
             chord_stag = max(abs(s0), abs(s1 - al))
             max_chord_stag = max(max_chord_stag, chord_stag)
@@ -3552,7 +3552,7 @@ def unify_and_align_twin_tunnels(tunnels_in: list[dict], dem: dict) -> tuple[lis
 
             stag = max(stag0, stag1)
             max_stag = max(max_stag, stag)
-            if stag > 0.15:
+            if stag > 0.05:
                 staggered_pairs += 1
                 print(f"      [WARN] staggered pair [{ta['id']}, {tb['id']}] {ta.get('name')} lat={lat:.1f}m stag={stag:.3f}m (s0={stag0:.3f}, s1={stag1:.3f})")
 
@@ -3589,7 +3589,7 @@ def _trim_roads_intruding_tunnels(
     if not box_tuns:
         return 0, 0
 
-    def _u_trough_poly(tun: dict, pk: str, app_len: float = 42.0, pad: float = 2.5):
+    def _u_trough_poly(tun: dict, pk: str, app_len: float = 36.0, pad: float = 1.5):
         pt = tun[pk]
         px, pz, pyaw = float(pt["x"]), float(pt["z"]), float(pt["yaw"])
         ox, oz = -math.cos(pyaw), -math.sin(pyaw)
@@ -3605,12 +3605,9 @@ def _trim_roads_intruding_tunnels(
     entries = []
     for t in box_tuns:
         tln = LineString(t["pts"])
-        hw_b = float(t["width"]) * 0.5 + 0.6
+        hw_b = float(t["width"]) * 0.5 + 1.5
         box_poly = tln.buffer(hw_b, cap_style=2)
-        if t.get("isUnifiedTwin") or t.get("cls") in ("motorway", "trunk", "primary", "secondary"):
-            u_guard = _uunion([box_poly, _u_trough_poly(t, "startPortal"), _u_trough_poly(t, "endPortal")])
-        else:
-            u_guard = box_poly
+        u_guard = _uunion([box_poly, _u_trough_poly(t, "startPortal"), _u_trough_poly(t, "endPortal")])
         base_nm = (t.get("name") or "").replace(" 지하차도", "").replace("지하차도", "").replace(" 터널", "").replace("터널", "").strip()
         entries.append((t, tln, box_poly, u_guard, base_nm))
 
@@ -3667,7 +3664,49 @@ def _trim_roads_intruding_tunnels(
 
     approach_trimmed = 0
     stub_trimmed = 0
-    for r in roads_list:
+    dropped_idxs: set[int] = set()
+    new_splits: list[dict] = []
+
+    def _split_and_apply(r_idx: int, r: dict, diff_ln) -> str:
+        """Trim r outside diff_ln; split into extra pieces if >1 valid outer part remains; return 'drop'|'trim'|'noop'."""
+        if diff_ln.is_empty:
+            return "drop"
+        lparts: list[LineString] = []
+        if isinstance(diff_ln, LineString):
+            if diff_ln.length >= 4.0:
+                lparts = [diff_ln]
+        elif hasattr(diff_ln, "geoms"):
+            lparts = sorted([g for g in diff_ln.geoms if isinstance(g, LineString) and g.length >= 4.0], key=lambda g: -g.length)
+        if not lparts:
+            return "drop"
+        orig_pts = list(r.get("pts") or [])
+        orig_ys = list(r.get("ptYs") or [])
+        has_ys = bool(orig_ys and orig_pts and len(orig_ys) == len(orig_pts))
+
+        def _fill(dst: dict, ln: LineString) -> bool:
+            nc = [(round(float(x), 1), round(float(z), 1)) for x, z in ln.coords]
+            if len(nc) < 2:
+                return False
+            if has_ys:
+                nys = _interp_ys(orig_pts, orig_ys, nc)
+                dst["ptYs"] = nys
+                dst["startY"] = nys[0]
+                dst["endY"] = nys[-1]
+            dst["pts"] = [[cx, cz] for cx, cz in nc]
+            if is_raw:
+                dst["line"] = ln
+            return True
+
+        if not _fill(r, lparts[0]):
+            return "drop"
+        for extra_ln in lparts[1:]:
+            clone = dict(r)
+            clone["id"] = f"{r.get('id', 'road')}-s{len(new_splits)+1}"
+            if _fill(clone, extra_ln):
+                new_splits.append(clone)
+        return "trim"
+
+    for ri, r in enumerate(roads_list):
         if r.get("isTunnel") or r.get("isBridge") or r["cls"] == "footway" or (r.get("layer") or 0) != 0:
             continue
         rln = r["line"] if is_raw and "line" in r else LineString(r["pts"])
@@ -3679,52 +3718,812 @@ def _trim_roads_intruding_tunnels(
         if (2440.0 <= p0[0] <= 2555.0 and -480.0 <= p0[1] <= -340.0) or (2440.0 <= p1[0] <= 2555.0 and -480.0 <= p1[1] <= -340.0):
             continue
 
-        # 1) Same-axis approach remnant extending inside a unified/aligned tunnel box
         r_cls = r["cls"]
         r_nm = r.get("name") or ""
-        if r_cls in ("motorway", "trunk", "primary", "secondary") or r_nm:
-            for ti in e_tree.query(rln):
-                t, tln, box_poly, _ug, base_nm = entries[int(ti)]
-                # Require an endpoint inside the tunnel box (never clip continuous elevated frontage roads!)
-                p0_in = box_poly.contains(Point(p0))
-                p1_in = box_poly.contains(Point(p1))
-                if not (p0_in or p1_in):
-                    continue
-                ref_p = p0 if p0_in else p1
-                ttx, ttz = _local_tan(tln, ref_p)
-                rtx, rtz = p1[0] - p0[0], p1[1] - p0[1]
-                rtl = math.hypot(rtx, rtz) or 1.0
-                if abs((rtx / rtl) * ttx + (rtz / rtl) * ttz) < 0.72:
-                    continue
-                if r_cls not in ("motorway", "trunk", "primary", "secondary"):
-                    if not (base_nm and base_nm in r_nm):
-                        continue
-                # Never slice a road into pieces on a minor overhang — trim cleanly from box_poly
-                diff_ln = rln.difference(box_poly)
-                if _apply_trim(r, diff_ln):
+        is_synth = "이택지길" in r_nm
+
+        # 1) Hard-clip ANY co-aligned (|dot| > 0.68) non-tunnel, non-bridge surface road strictly outside box + 36m U-trough!
+        r_dropped = False
+        for ti in u_tree.query(rln):
+            t, tln, _bp, u_guard, _base_nm = entries[int(ti)]
+            if not rln.intersects(u_guard):
+                continue
+            inter = rln.intersection(u_guard)
+            if inter.is_empty or inter.length < 0.25:
+                continue
+            # Check local heading alignment at midpoint of intersection
+            ip = inter.interpolate(0.5, normalized=True)
+            ttx, ttz = _local_tan(tln, (ip.x, ip.y))
+            rtx, rtz = _local_tan(rln, (ip.x, ip.y))
+            dot_rt = abs(rtx * ttx + rtz * ttz)
+            if dot_rt > 0.68:
+                res = _split_and_apply(ri, r, rln.difference(u_guard))
+                if res == "drop":
+                    dropped_idxs.add(ri)
+                    approach_trimmed += 1
+                    r_dropped = True
+                    break
+                if res == "trim":
                     rln = r["line"] if is_raw and "line" in r else LineString(r["pts"])
                     p0 = (rln.coords[0][0], rln.coords[0][1])
                     p1 = (rln.coords[-1][0], rln.coords[-1][1])
                     approach_trimmed += 1
+            elif is_synth:
+                # Synthetic 이택지길 must NEVER cross a tunnel U-trough or portal box
+                res = _split_and_apply(ri, r, rln.difference(u_guard))
+                if res == "drop":
+                    dropped_idxs.add(ri)
+                    stub_trimmed += 1
+                    r_dropped = True
+                    break
+                if res == "trim":
+                    rln = r["line"] if is_raw and "line" in r else LineString(r["pts"])
+                    p0 = (rln.coords[0][0], rln.coords[0][1])
+                    p1 = (rln.coords[-1][0], rln.coords[-1][1])
+                    stub_trimmed += 1
+        if r_dropped:
+            continue
 
-        # 2) Minor residential/service/unclassified T-junction stubs terminating inside a box or open U-trough
+        # 2) Minor residential/service/unclassified T-junction stubs terminating inside a box or open 36m U-trough
         if r_cls in ("residential", "service", "unclassified"):
             for ti in u_tree.query(rln):
                 t, _tln, _bp, u_guard, _base_nm = entries[int(ti)]
-                if not t.get("isUnifiedTwin") and t.get("cls") not in ("motorway", "trunk", "primary", "secondary"):
-                    continue
                 p0_in = u_guard.contains(Point(p0))
                 p1_in = u_guard.contains(Point(p1))
                 if not (p0_in or p1_in):
                     continue
-                diff_ln = rln.difference(u_guard)
-                if _apply_trim(r, diff_ln):
+                res = _split_and_apply(ri, r, rln.difference(u_guard))
+                if res == "drop":
+                    dropped_idxs.add(ri)
+                    stub_trimmed += 1
+                    break
+                if res == "trim":
                     rln = r["line"] if is_raw and "line" in r else LineString(r["pts"])
                     p0 = (rln.coords[0][0], rln.coords[0][1])
                     p1 = (rln.coords[-1][0], rln.coords[-1][1])
                     stub_trimmed += 1
 
+    if not is_raw and (dropped_idxs or new_splits):
+        kept_list = [r for idx, r in enumerate(roads_list) if idx not in dropped_idxs]
+        kept_list.extend(new_splits)
+        roads_list[:] = kept_list
+
     return approach_trimmed, stub_trimmed
+
+
+def solve_round30_zero_broken_roads(roads_out: list[dict], tunnels_out: list[dict], dem: dict) -> dict:
+    """
+    Round 30 Citywide 'Zero Broken Roads' Unified Constraint Solver:
+    1) Hard-clips all co-aligned surface roads outside tunnel boxes & 36m U-troughs,
+       and drops synthetic 이택지길 segments crossing motorways/trunks or U-troughs.
+    2) Subdivides all at-grade surface crossings into shared Union-Find graph nodes (dy=0.00m).
+    3) Marks real overpass crossings (isBridge/layer>0/motorway) for >= 5.95m vertical clearance.
+    4) Runs unified damped Gauss-Seidel projection enforcing:
+       - Shared same-layer endpoints: 0.00m step (by Union-Find construction)
+       - Overpass clearance: >= 5.95m
+       - Grade clamp: <= 5.8% (arterial/bridge), <= 8.8% (minor vehicle)
+       - 치동천5교교차로 tabletop pinned at 36.50m
+    """
+    from shapely.geometry import Polygon as _Poly
+    from shapely.ops import unary_union as _uunion
+
+    # 1) Exact -36m tunnel box + U-trough hard clip
+    app_t, stub_t = _trim_roads_intruding_tunnels(roads_out, tunnels_out, is_raw=False)
+
+    # Drop synthetic 이택지길 crossing any motorway/trunk
+    hw_lns = [
+        LineString(r["pts"]) for r in roads_out
+        if not r.get("isTunnel") and r["cls"] in ("motorway", "trunk") and len(r.get("pts") or []) >= 2
+    ]
+    hw_tree = STRtree(hw_lns) if hw_lns else None
+    syn_hw_dropped = 0
+    if hw_tree is not None:
+        kept_r = []
+        for r in roads_out:
+            if "이택지길" in (r.get("name") or "") and not r.get("isTunnel") and len(r.get("pts") or []) >= 2:
+                rln = LineString(r["pts"])
+                hit_hw = False
+                for hi in hw_tree.query(rln):
+                    if rln.intersects(hw_lns[int(hi)].buffer(1.0)):
+                        hit_hw = True
+                        break
+                if hit_hw:
+                    syn_hw_dropped += 1
+                    continue
+            kept_r.append(r)
+        roads_out[:] = kept_r
+
+    # Round 30b: Snap 용구대로 tunnel approach endpoints cleanly onto exact 36.2m portal lip centerlines
+    # (fixes r30_view1 tunnel-27 dead forest bypass + r30_view2 tunnel-34/35 offset/missing north bore!)
+    r30b_snapped = 0
+    r30b_dropped = 0
+    used_lip_eps: set[tuple[int, int]] = set()
+    t27 = next((t for t in tunnels_out if t.get("id") == "tunnel-27" and t.get("isUnifiedTwin")), None)
+    if t27 is not None:
+        # 1) Drop dead-end northbound forest stub on east side of tunnel-27 (old ROAD[2755] ending near -2034 in trees)
+        kept_r2 = []
+        for r in roads_out:
+            if (r.get("name") or "") == "용구대로" and not r.get("isTunnel") and not r.get("isBridge") and len(r.get("pts") or []) >= 2:
+                pts_r = r["pts"]
+                ln_r = LineString(pts_r).length
+                if ln_r < 65.0 and any(2965.0 <= p[0] <= 2982.0 and -2090.0 <= p[1] <= -2025.0 for p in pts_r):
+                    r30b_dropped += 1
+                    continue
+            kept_r2.append(r)
+        roads_out[:] = kept_r2
+
+        # 2) Snap tunnel-27 north & south twin-cell lips cleanly to southbound/northbound carriageways
+        cw = float(t27.get("cellWidth", 11.4))
+        pw = float(t27.get("centerPierWidth", 0.85))
+        cell_off = cw * 0.5 + pw * 0.5
+        for pk in ("startPortal", "endPortal"):
+            pt = t27[pk]
+            px, pz, pyaw = float(pt["x"]), float(pt["z"]), float(pt["yaw"])
+            ox, oz = -math.cos(pyaw), -math.sin(pyaw)
+            rx, rz = -oz, ox  # perpendicular axis
+            lx_c, lz_c = px + ox * 36.2, pz + oz * 36.2
+            # Two cell centers (west/left and east/right) sorted by X so pairing is unambiguous
+            cA = (round(lx_c - rx * cell_off, 2), round(lz_c - rz * cell_off, 2))
+            cB = (round(lx_c + rx * cell_off, 2), round(lz_c + rz * cell_off, 2))
+            west_lip, east_lip = (cA, cB) if cA[0] <= cB[0] else (cB, cA)
+            # Find closest two distinct 용구대로 endpoints near each cell lip
+            for cell_lip in (west_lip, east_lip):
+                best = None
+                for ri, r in enumerate(roads_out):
+                    if r.get("isTunnel") or (r.get("name") or "") != "용구대로" or len(r.get("pts") or []) < 2:
+                        continue
+                    # For north portal east cell (bypass ROAD[2756] going -2083 -> -2182), snap its south end (-2083) to east lip
+                    for ei in (0, -1):
+                        if (ri, ei) in used_lip_eps:
+                            continue
+                        ex, ez = r["pts"][ei]
+                        dd = math.hypot(ex - cell_lip[0], ez - cell_lip[1])
+                        if dd <= 52.0 and (best is None or dd < best[0]):
+                            best = (dd, ri, ei)
+                if best is not None:
+                    _dd, ri, ei = best
+                    r = roads_out[ri]
+                    used_lip_eps.add((ri, ei))
+                    if pk == "startPortal" and r["pts"][ei][1] > -2100.0 and len(r["pts"]) >= 3:
+                        # Bypass segment (e.g. ROAD[2756]): replace south portion curving cleanly into east cell lip!
+                        r["pts"] = [[cell_lip[0], cell_lip[1]], r["pts"][-1]]
+                        if r.get("ptYs"):
+                            r["ptYs"] = [r["ptYs"][0], r["ptYs"][-1]]
+                            r["startY"], r["endY"] = r["ptYs"][0], r["ptYs"][-1]
+                    else:
+                        r["pts"][ei] = [cell_lip[0], cell_lip[1]]
+                    r30b_snapped += 1
+
+    # 3) Snap dual-bore 용구대로 tunnel-34/35 globally closest-first (trimming vertices inside along < 36.2m!)
+    _du_portals = []
+    for t in tunnels_out:
+        if t.get("tunnelType") == "soundproof_arch" or t.get("isUnifiedTwin"):
+            continue
+        if "용구대로" not in (t.get("name") or ""):
+            continue
+        for pk in ("startPortal", "endPortal"):
+            pt = t[pk]
+            px, pz, pyaw = float(pt["x"]), float(pt["z"]), float(pt["yaw"])
+            ox, oz = -math.cos(pyaw), -math.sin(pyaw)
+            _du_portals.append((t, pk, px, pz, ox, oz, round(px + ox * 36.2, 2), round(pz + oz * 36.2, 2)))
+
+    _du_cands = []
+    for pi_idx, (t, pk, px, pz, ox, oz, lx, lz) in enumerate(_du_portals):
+        for ri, r in enumerate(roads_out):
+            if r.get("isTunnel") or (r.get("name") or "") != "용구대로" or len(r.get("pts") or []) < 2:
+                continue
+            for ei in (0, -1):
+                if (ri, ei) in used_lip_eps:
+                    continue
+                ex, ez = r["pts"][ei]
+                dd = math.hypot(ex - lx, ez - lz)
+                if dd <= 80.0:
+                    _du_cands.append((dd, pi_idx, ri, ei))
+    _du_cands.sort(key=lambda x: x[0])
+    _used_du_portals: set[int] = set()
+    for _dd, pi_idx, ri, ei in _du_cands:
+        if pi_idx in _used_du_portals or (ri, ei) in used_lip_eps:
+            continue
+        _used_du_portals.add(pi_idx)
+        used_lip_eps.add((ri, ei))
+        _t, _pk, px, pz, ox, oz, lx, lz = _du_portals[pi_idx]
+        r = roads_out[ri]
+        pts_r = list(r["pts"])
+        ys_r = list(r["ptYs"]) if r.get("ptYs") else None
+        # Drop any vertices intruding past the lip (along < 36.2m from portal mouth)
+        if ei == -1:
+            while len(pts_r) > 2 and ((pts_r[-1][0] - px) * ox + (pts_r[-1][1] - pz) * oz) < 36.2:
+                pts_r.pop()
+                if ys_r:
+                    ys_r.pop()
+            pts_r[-1] = [lx, lz]
+        else:
+            while len(pts_r) > 2 and ((pts_r[0][0] - px) * ox + (pts_r[0][1] - pz) * oz) < 36.2:
+                pts_r.pop(0)
+                if ys_r:
+                    ys_r.pop(0)
+            pts_r[0] = [lx, lz]
+        r["pts"] = pts_r
+        if ys_r:
+            r["ptYs"] = ys_r
+            r["startY"], r["endY"] = ys_r[0], ys_r[-1]
+        r30b_snapped += 1
+    if r30b_snapped or r30b_dropped:
+        print(f"      Round 30b 용구대로 portal lip snap: snapped={r30b_snapped}, dead_stubs_dropped={r30b_dropped}")
+
+    # Work on all non-tunnel vehicle roads with ptYs
+    veh_idxs = [
+        i for i, r in enumerate(roads_out)
+        if not r.get("isTunnel") and r["cls"] != "footway" and r.get("ptYs") and len(r["pts"]) >= 2
+    ]
+    if not veh_idxs:
+        return {"app_trimmed": app_t, "stub_trimmed": stub_t, "syn_hw_dropped": syn_hw_dropped}
+
+    # Re-project synthetic 이택지길 ptYs cleanly to post-flattening DEM before solving
+    for ri in veh_idxs:
+        r = roads_out[ri]
+        if "이택지길" in (r.get("name") or ""):
+            pts = r["pts"]
+            r["ptYs"] = [round(sample_dem(dem, float(p[0]), float(p[1])), 2) for p in pts]
+            r["startY"] = r["ptYs"][0]
+            r["endY"] = r["ptYs"][-1]
+
+    # 2) Detect all transverse crossings between vehicle roads
+    v_lns = [LineString(roads_out[ri]["pts"]) for ri in veh_idxs]
+    v_tree = STRtree(v_lns)
+
+    def _interp_pt_y(r: dict, x: float, z: float) -> float:
+        pts, ys = r["pts"], r["ptYs"]
+        bd, by = 1e18, ys[0]
+        for k in range(len(pts) - 1):
+            ax, az = pts[k]
+            bx, bz = pts[k + 1]
+            dx, dz = bx - ax, bz - az
+            ll = dx * dx + dz * dz
+            t = 0.0 if ll < 1e-6 else max(0.0, min(1.0, ((x - ax) * dx + (z - az) * dz) / ll))
+            dd = (x - (ax + t * dx)) ** 2 + (z - (az + t * dz)) ** 2
+            if dd < bd:
+                bd, by = dd, ys[k] + t * (ys[k + 1] - ys[k])
+        return by
+
+    # Track exact insertions for at-grade crossings & overpass clearance records
+    insertions: dict[int, list[tuple[float, float, float]]] = {}  # ri -> [(s, x, z)]
+    overpass_pairs: list[tuple[int, float, float, int, float, float, float]] = []  # (hi_ri, hx, hz, lo_ri, lx, lz, min_clr)
+    at_grade_cnt = 0
+    overpass_cnt = 0
+
+    for a_pos, ra_i in enumerate(veh_idxs):
+        ra = roads_out[ra_i]
+        la = v_lns[a_pos]
+        la_len = la.length
+        for b_pos in v_tree.query(la):
+            b_pos = int(b_pos)
+            if b_pos <= a_pos:
+                continue
+            rb_i = veh_idxs[b_pos]
+            rb = roads_out[rb_i]
+            lb = v_lns[b_pos]
+            if not la.crosses(lb):
+                continue
+            inter = la.intersection(lb)
+            if inter.is_empty:
+                continue
+            ipts = [inter] if inter.geom_type == "Point" else [g for g in getattr(inter, "geoms", []) if g.geom_type == "Point"]
+            for ipt in ipts:
+                ix, iz = float(ipt.x), float(ipt.y)
+                ya = _interp_pt_y(ra, ix, iz)
+                yb = _interp_pt_y(rb, ix, iz)
+                dy = abs(ya - yb)
+                a_ly = int(ra.get("layer") or 0)
+                b_ly = int(rb.get("layer") or 0)
+                a_br = bool(ra.get("isBridge"))
+                b_br = bool(rb.get("isBridge"))
+                a_mw = ra["cls"] == "motorway"
+                b_mw = rb["cls"] == "motorway"
+                is_syn_pair = ("이택지길" in (ra.get("name") or "")) or ("이택지길" in (rb.get("name") or ""))
+
+                # Decide overpass vs at-grade (include motorway x motorway unnamed ramp crossings with dy >= 0.45m!)
+                a_nm = (ra.get("name") or "").strip()
+                b_nm = (rb.get("name") or "").strip()
+                is_mw_ramp_cross = a_mw and b_mw and (a_nm != b_nm or (not a_nm and not b_nm)) and dy >= 0.45
+                is_over = (not is_syn_pair) and (
+                    (a_ly != b_ly) or (a_br != b_br) or (a_br and b_br and dy >= 1.5) or (a_mw != b_mw) or is_mw_ramp_cross or (dy >= 4.2)
+                )
+                if is_over:
+                    # Pick upper road strictly by layer -> bridge -> motorway -> higher current y
+                    a_rank = (a_ly, 1 if a_br else 0, 1 if a_mw else 0, ya)
+                    b_rank = (b_ly, 1 if b_br else 0, 1 if b_mw else 0, yb)
+                    hi_i, lo_i = (ra_i, rb_i) if a_rank >= b_rank else (rb_i, ra_i)
+                    hi_r, lo_r = roads_out[hi_i], roads_out[lo_i]
+                    if dy < 5.95:
+                        hi_r["isBridge"] = True
+                        if int(hi_r.get("layer") or 0) <= int(lo_r.get("layer") or 0):
+                            hi_r["layer"] = int(lo_r.get("layer") or 0) + 1
+                    overpass_pairs.append((hi_i, ix, iz, lo_i, ix, iz, 5.95))
+                    overpass_cnt += 1
+                else:
+                    # Same-layer at-grade intersection: subdivide both roads cleanly at (ix, iz)
+                    sa = float(la.project(ipt))
+                    sb = float(lb.project(ipt))
+                    if 0.6 <= sa <= la_len - 0.6:
+                        insertions.setdefault(ra_i, []).append((sa, ix, iz))
+                    if 0.6 <= sb <= lb.length - 0.6:
+                        insertions.setdefault(rb_i, []).append((sb, ix, iz))
+                    at_grade_cnt += 1
+
+    # Apply vertex insertions cleanly (deduping vertices within 0.6m)
+    for ri, ins_list in insertions.items():
+        r = roads_out[ri]
+        pts = [(float(p[0]), float(p[1])) for p in r["pts"]]
+        ys = [float(y) for y in r["ptYs"]]
+        ln = LineString(pts)
+        cum = [0.0]
+        for k in range(1, len(pts)):
+            cum.append(cum[-1] + math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]))
+        merged = [(cum[k], pts[k][0], pts[k][1], ys[k]) for k in range(len(pts))]
+        for s_ins, ix, iz in sorted(ins_list, key=lambda x: x[0]):
+            if any(abs(s_ins - m[0]) < 0.6 for m in merged):
+                continue
+            y_ins = float(np.interp(s_ins, cum, ys))
+            merged.append((s_ins, ix, iz, y_ins))
+        merged.sort(key=lambda m: m[0])
+        r["pts"] = [[round(m[1], 2), round(m[2], 2)] for m in merged]
+        r["ptYs"] = [round(m[3], 2) for m in merged]
+
+    # 3) Build Union-Find graph over ALL vehicle road vertices
+    #    - Shared endpoints (d < 1.5m): merge if same layer OR bridge abutment (|dy| < 2.2m & one isBridge)
+    #    - Shared at-grade interior vertices (d < 0.75m, both layer=0 not isBridge): merge -> dy=0.00m!
+    cls_wt = {"motorway": 4.0, "trunk": 3.5, "primary": 3.0, "secondary": 2.2, "tertiary": 1.6, "residential": 1.0, "unclassified": 1.0, "service": 0.8}
+    art_set = {"motorway", "trunk", "primary", "secondary"}
+
+    v_coords: list[tuple[float, float]] = []
+    v_y0: list[float] = []
+    v_wt: list[float] = []
+    v_pinned: list[bool] = []
+    v_meta: list[tuple[int, int, int, bool, bool]] = []  # (ri, vk, layer, isBridge, isEp)
+    road_vids: dict[int, list[int]] = {}
+
+    for ri in veh_idxs:
+        r = roads_out[ri]
+        pts = r["pts"]
+        ys = r["ptYs"]
+        ly = int(r.get("layer") or 0)
+        br = bool(r.get("isBridge"))
+        is_syn = "이택지길" in (r.get("name") or "")
+        w = 0.5 if is_syn else cls_wt.get(r["cls"], 1.0)
+        ids = []
+        for k, (px, pz) in enumerate(pts):
+            vid = len(v_coords)
+            v_coords.append((float(px), float(pz)))
+            v_y0.append(float(ys[k]))
+            v_wt.append(w)
+            is_c5 = (2440.0 <= px <= 2555.0 and -480.0 <= pz <= -340.0)
+            v_pinned.append(is_c5)
+            v_meta.append((ri, k, ly, br, k == 0 or k == len(pts) - 1))
+            ids.append(vid)
+        road_vids[ri] = ids
+
+    n_v = len(v_coords)
+    parent = list(range(n_v))
+
+    def _find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def _union(a: int, b: int) -> None:
+        ra_u, rb_u = _find(a), _find(b)
+        if ra_u != rb_u:
+            parent[rb_u] = ra_u
+
+    # Merge touching vertices via STRtree
+    pts_g = [Point(x, z) for x, z in v_coords]
+    p_tree = STRtree(pts_g)
+    for a in range(n_v):
+        ria, _ka, lya, bra, epa = v_meta[a]
+        for b in p_tree.query(pts_g[a].buffer(1.5)):
+            b = int(b)
+            if b <= a:
+                continue
+            rib, _kb, lyb, brb, epb = v_meta[b]
+            if ria == rib:
+                continue
+            d = math.hypot(v_coords[a][0] - v_coords[b][0], v_coords[a][1] - v_coords[b][1])
+            if epa and epb and d < 1.5:
+                if lya == lyb:
+                    _union(a, b)
+                elif (bra != brb) and abs(v_y0[a] - v_y0[b]) < 2.2:
+                    # Only merge bridge abutment transitions when the two segments are collinear/same-name
+                    # (never merge a perpendicular E-W overpass bridge onto a N-S highway underneath!)
+                    nm_a = (roads_out[ria].get("name") or "").strip()
+                    nm_b = (roads_out[rib].get("name") or "").strip()
+                    if nm_a and nm_a == nm_b:
+                        _union(a, b)
+            elif (not bra and not brb) and lya == 0 and lyb == 0 and d < 0.75:
+                if roads_out[ria]["cls"] != "motorway" and roads_out[rib]["cls"] != "motorway":
+                    _union(a, b)
+
+    # Collapse to cluster nodes
+    root_to_nid: dict[int, int] = {}
+    v_nid = [0] * n_v
+    n_y0: list[float] = []
+    n_wsum: list[float] = []
+    n_pin: list[bool] = []
+    for v in range(n_v):
+        rt = _find(v)
+        nid = root_to_nid.get(rt)
+        if nid is None:
+            nid = len(n_y0)
+            root_to_nid[rt] = nid
+            n_y0.append(0.0)
+            n_wsum.append(0.0)
+            n_pin.append(False)
+        v_nid[v] = nid
+        if v_pinned[v]:
+            n_pin[nid] = True
+            n_y0[nid] = 36.50
+            n_wsum[nid] = 1e9
+        elif not n_pin[nid]:
+            n_y0[nid] += v_y0[v] * v_wt[v]
+            n_wsum[nid] += v_wt[v]
+
+    n_nodes = len(n_y0)
+    Y0 = [n_y0[i] if n_pin[i] else (n_y0[i] / max(1e-6, n_wsum[i])) for i in range(n_nodes)]
+    Y = list(Y0)
+
+    # Build grade constraint edges (u, v, max_dy)
+    edges: list[tuple[int, int, float]] = []
+    for ri in veh_idxs:
+        r = roads_out[ri]
+        max_g = 0.058 if (r["cls"] in art_set or r.get("isBridge")) else 0.088
+        ids = road_vids[ri]
+        pts = r["pts"]
+        for k in range(len(ids) - 1):
+            dl = math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1])
+            if dl < 0.5:
+                continue
+            u, v = v_nid[ids[k]], v_nid[ids[k + 1]]
+            if u != v:
+                edges.append((u, v, max_g * dl))
+
+    # Build overpass inequality records mapping to interpolated segment endpoints (u0, u1, t, v0, v1, t2, min_clr)
+    def _seg_ref(ri: int, x: float, z: float) -> tuple[int, int, float]:
+        r = roads_out[ri]
+        pts = r["pts"]
+        ids = road_vids[ri]
+        bd, bt, bk = 1e18, 0.0, 0
+        for k in range(len(pts) - 1):
+            ax, az = pts[k]
+            bx, bz = pts[k + 1]
+            dx, dz = bx - ax, bz - az
+            ll = dx * dx + dz * dz
+            t = 0.0 if ll < 1e-6 else max(0.0, min(1.0, ((x - ax) * dx + (z - az) * dz) / ll))
+            dd = (x - (ax + t * dx)) ** 2 + (z - (az + t * dz)) ** 2
+            if dd < bd:
+                bd, bt, bk = dd, t, k
+        return v_nid[ids[bk]], v_nid[ids[bk + 1]], bt
+
+    # Build overpass inequality records, DROPPING any self-contradictory pair whose endpoints share a Union-Find node
+    # (prevents +0.85/-0.15 feedback loop from sky-launching intersections above DEM!).
+    ov_cons = []
+    ov_dropped_shared = 0
+    for hi_i, hx, hz, lo_i, lx, lz, min_clr in overpass_pairs:
+        u0, u1, tu = _seg_ref(hi_i, hx, hz)
+        v0, v1, tv = _seg_ref(lo_i, lx, lz)
+        # Skip if any vertex of the two segments shares a node OR if the two roads share a node within 22m
+        if u0 in (v0, v1) or u1 in (v0, v1):
+            ov_dropped_shared += 1
+            continue
+        hi_nids = {v_nid[vid] for vid in road_vids[hi_i]}
+        lo_nids = {v_nid[vid] for vid in road_vids[lo_i]}
+        shared_n = hi_nids & lo_nids
+        if shared_n:
+            too_close = False
+            for vid in road_vids[hi_i]:
+                if v_nid[vid] in shared_n:
+                    vx_c, vz_c = v_coords[vid]
+                    if math.hypot(vx_c - hx, vz_c - hz) < 28.0:
+                        too_close = True
+                        break
+            if too_close:
+                ov_dropped_shared += 1
+                continue
+        ov_cons.append((u0, u1, tu, v0, v1, tv, min_clr))
+    if ov_dropped_shared:
+        print(f"      Round 30 solver: dropped {ov_dropped_shared} conflicting overpass pairs sharing nearby node")
+
+    # 4) Unified Damped Gauss-Seidel Projection (500 iterations — tight convergence + vertical sanity bounds!)
+    # Track per-node soft vertical bounds relative to initial anchor Y0 so no node can ever sky-launch
+    n_is_br_or_mw = [False] * n_nodes
+    for v in range(n_v):
+        ri_v = v_meta[v][0]
+        if roads_out[ri_v].get("isBridge") or int(roads_out[ri_v].get("layer") or 0) > 0 or roads_out[ri_v]["cls"] == "motorway":
+            n_is_br_or_mw[v_nid[v]] = True
+
+    # Build hard lower-bound floor for perpendicular overhead surface roads crossing box tunnels (roofY + 0.35m)
+    # so tunnel clearance AND <=5.8% grade AND 0.00m endpoint steps are solved simultaneously!
+    n_floor_y: list[float | None] = [None] * n_nodes
+    _box_tuns_r30 = [t for t in tunnels_out if t.get("tunnelType") != "soundproof_arch" and len(t.get("pts") or []) >= 2]
+    if _box_tuns_r30:
+        _bt_lns_r30 = [LineString(t["pts"]) for t in _box_tuns_r30]
+        _bt_tree_r30 = STRtree(_bt_lns_r30)
+        for ri in veh_idxs:
+            rr = roads_out[ri]
+            if int(rr.get("layer") or 0) != 0:
+                continue
+            pts_r = rr["pts"]
+            ids_r = road_vids[ri]
+            rln_r = LineString(pts_r)
+            ra0, ra1 = pts_r[0], pts_r[-1]
+            rax, raz = ra1[0] - ra0[0], ra1[1] - ra0[1]
+            ral = math.hypot(rax, raz) or 1.0
+            for ti in _bt_tree_r30.query(rln_r.buffer(16.0)):
+                tun = _box_tuns_r30[int(ti)]
+                tln = _bt_lns_r30[int(ti)]
+                pa0, pa1 = tun["pts"][0], tun["pts"][-1]
+                tax, taz = pa1[0] - pa0[0], pa1[1] - pa0[1]
+                tal = math.hypot(tax, taz) or 1.0
+                if abs((rax / ral) * (tax / tal) + (raz / ral) * (taz / tal)) >= 0.60:
+                    continue
+                t_floor = float(tun["floorY"]) + float(tun.get("clearanceHeight", 5.8)) + 0.85 + 0.35
+                hw_t = float(tun["width"]) * 0.5 + 1.5
+                for vk, (vx, vz) in enumerate(pts_r):
+                    if 2440.0 <= vx <= 2555.0 and -480.0 <= vz <= -340.0:
+                        continue
+                    if Point(vx, vz).distance(tln) <= hw_t:
+                        nid = v_nid[ids_r[vk]]
+                        if not n_pin[nid]:
+                            prev_f = n_floor_y[nid]
+                            n_floor_y[nid] = t_floor if prev_f is None else max(prev_f, t_floor)
+
+    for it in range(1000):
+        # Decaying anchor pull keeps roads near real DEM while letting hard constraints reach 0 violation!
+        alpha = 0.08 * max(0.0, 1.0 - it / 320.0)
+        if alpha > 0.0:
+            for u in range(n_nodes):
+                if not n_pin[u]:
+                    Y[u] += alpha * (Y0[u] - Y[u])
+
+        # Overpass clearance >= 5.95m (with vertical drift cap so bridges stay realistic above DEM!)
+        for u0, u1, tu, v0, v1, tv, min_clr in ov_cons:
+            yh = Y[u0] * (1.0 - tu) + Y[u1] * tu
+            yl = Y[v0] * (1.0 - tv) + Y[v1] * tv
+            if yh - yl < min_clr:
+                need = min(min_clr - (yh - yl), 2.5)
+                p_u0, p_u1 = n_pin[u0], n_pin[u1]
+                p_v0, p_v1 = n_pin[v0], n_pin[v1]
+                up_frac = 1.0 if (p_v0 or p_v1) else 0.72
+                dn_frac = 0.0 if (p_u0 or p_u1) else (1.0 - up_frac)
+                if not p_u0 and not p_u1:
+                    wu = (1.0 - tu) ** 2 + tu ** 2 or 1.0
+                    Y[u0] += up_frac * need * (1.0 - tu) / wu
+                    Y[u1] += up_frac * need * tu / wu
+                elif not p_u0:
+                    Y[u0] += up_frac * need / max(0.1, 1.0 - tu)
+                elif not p_u1:
+                    Y[u1] += up_frac * need / max(0.1, tu)
+                if dn_frac > 0.0:
+                    if not p_v0 and not p_v1:
+                        wv = (1.0 - tv) ** 2 + tv ** 2 or 1.0
+                        Y[v0] -= dn_frac * need * (1.0 - tv) / wv
+                        Y[v1] -= dn_frac * need * tv / wv
+                    elif not p_v0:
+                        Y[v0] -= dn_frac * need / max(0.1, 1.0 - tv)
+                    elif not p_v1:
+                        Y[v1] -= dn_frac * need / max(0.1, tv)
+
+        # Enforce hard tunnel-roof overhead floors (solved simultaneously with grades!)
+        for u in range(n_nodes):
+            fl_u = n_floor_y[u]
+            if fl_u is not None and Y[u] < fl_u:
+                Y[u] = fl_u
+
+        # Edge grade clamp (<= 5.8% arterial/bridge, <= 8.8% minor) — extra sub-passes in final stage!
+        n_ep = 3 if it >= 800 else 1
+        for _ in range(n_ep):
+            for u, v, max_dy in edges:
+                diff = Y[v] - Y[u]
+                if abs(diff) > max_dy:
+                    exc = (abs(diff) - max_dy) * (1.0 if diff > 0 else -1.0)
+                    pu, pv = n_pin[u], n_pin[v]
+                    if not pu and not pv:
+                        Y[u] += 0.5 * exc
+                        Y[v] -= 0.5 * exc
+                    elif not pu:
+                        Y[u] += exc
+                    elif not pv:
+                        Y[v] -= exc
+            # Keep overhead tunnel-roof floor satisfied right after edge clamp
+            for u in range(n_nodes):
+                fl_u = n_floor_y[u]
+                if fl_u is not None and Y[u] < fl_u:
+                    Y[u] = fl_u
+
+        # Soft vertical sanity clamp (prevents any residual runaway)
+        if it < 750:
+            for u in range(n_nodes):
+                if n_pin[u]:
+                    continue
+                hi_cap = Y0[u] + (12.0 if n_is_br_or_mw[u] else 6.0)
+                lo_cap = Y0[u] - 6.0
+                fl_u = n_floor_y[u]
+                if fl_u is not None:
+                    hi_cap = max(hi_cap, fl_u + 1.0)
+                if Y[u] > hi_cap:
+                    Y[u] = hi_cap
+                elif Y[u] < lo_cap:
+                    Y[u] = lo_cap
+
+    # Write solved elevations cleanly back to roads_out
+    for ri in veh_idxs:
+        r = roads_out[ri]
+        ids = road_vids[ri]
+        new_ys = [round(Y[v_nid[vid]], 2) for vid in ids]
+        r["ptYs"] = new_ys
+        r["startY"] = new_ys[0]
+        r["endY"] = new_ys[-1]
+
+    return {
+        "app_trimmed": app_t,
+        "stub_trimmed": stub_t,
+        "syn_hw_dropped": syn_hw_dropped,
+        "at_grade_subdiv": at_grade_cnt,
+        "overpass_pairs": overpass_cnt,
+        "nodes": n_nodes,
+        "edges": len(edges),
+    }
+
+
+def audit_round30_roads(roads_out: list[dict], tunnels_out: list[dict]) -> dict:
+    """Comprehensive Round 30 hard audit covering all 4 systemic road defect classes."""
+    from shapely.geometry import Polygon as _Poly
+    from shapely.ops import unary_union as _uunion
+
+    art_set = {"motorway", "trunk", "primary", "secondary"}
+    veh = [(i, r) for i, r in enumerate(roads_out) if not r.get("isTunnel") and r["cls"] != "footway" and r.get("ptYs") and len(r["pts"]) >= 2]
+
+    # 1. Co-aligned tunnel box / 35m U-trough intrusions
+    t_intruders = 0
+    box_tuns = [t for t in tunnels_out if t.get("tunnelType") != "soundproof_arch" and len(t.get("pts") or []) >= 2]
+    t_polys = []
+    for t in box_tuns:
+        tln = LineString(t["pts"])
+        bp = tln.buffer(float(t["width"]) * 0.5 + 1.0, cap_style=2)
+        up_list = [bp]
+        for pk in ("startPortal", "endPortal"):
+            pt = t[pk]
+            px, pz, pyaw = float(pt["x"]), float(pt["z"]), float(pt["yaw"])
+            ox, oz = -math.cos(pyaw), -math.sin(pyaw)
+            tx, tz = -oz, ox
+            hw = float(t["width"]) * 0.5 + 1.0
+            up_list.append(_Poly([
+                (px + ox * -1.0 + tx * -hw, pz + oz * -1.0 + tz * -hw),
+                (px + ox * 35.0 + tx * -hw, pz + oz * 35.0 + tz * -hw),
+                (px + ox * 35.0 + tx * hw, pz + oz * 35.0 + tz * hw),
+                (px + ox * -1.0 + tx * hw, pz + oz * -1.0 + tz * hw),
+            ]))
+        t_polys.append((t, tln, _uunion(up_list)))
+    tp_tree = STRtree([tp[2] for tp in t_polys]) if t_polys else None
+    if tp_tree is not None:
+        for i, r in veh:
+            if r.get("isBridge") or (r.get("layer") or 0) != 0:
+                continue
+            rln = LineString(r["pts"])
+            for ti in tp_tree.query(rln):
+                t, tln, up = t_polys[int(ti)]
+                inter = rln.intersection(up)
+                if inter.is_empty or inter.length < 0.8:
+                    continue
+                ip = inter.interpolate(0.5, normalized=True)
+                s_t = float(tln.project(ip))
+                d_t = min(2.0, max(0.25, tln.length * 0.05))
+                p0t, p1t = tln.interpolate(max(0.0, s_t - d_t)), tln.interpolate(min(tln.length, s_t + d_t))
+                ttx, ttz = p1t.x - p0t.x, p1t.y - p0t.y
+                ttl = math.hypot(ttx, ttz) or 1.0
+                s_r = float(rln.project(ip))
+                d_r = min(2.0, max(0.25, rln.length * 0.05))
+                p0r, p1r = rln.interpolate(max(0.0, s_r - d_r)), rln.interpolate(min(rln.length, s_r + d_r))
+                rtx, rtz = p1r.x - p0r.x, p1r.y - p0r.y
+                rtl = math.hypot(rtx, rtz) or 1.0
+                if abs((ttx / ttl) * (rtx / rtl) + (ttz / ttl) * (rtz / rtl)) > 0.68:
+                    t_intruders += 1
+                    if t_intruders <= 10:
+                        print(f"      [AUD-TUN] {t['id']} <- ROAD[{i}] '{r.get('name','')}' cls={r['cls']} ov={inter.length:.1f}m")
+
+    # 2. Shared endpoint cliff steps > 0.35m (same layer, d < 1.5m)
+    eps = []
+    for i, r in veh:
+        pts, ys = r["pts"], r["ptYs"]
+        ly = int(r.get("layer") or 0)
+        eps.append((i, pts[0][0], pts[0][1], ys[0], ly, r.get("name", "")))
+        eps.append((i, pts[-1][0], pts[-1][1], ys[-1], ly, r.get("name", "")))
+    ep_g = [Point(e[1], e[2]) for e in eps]
+    ep_tr = STRtree(ep_g)
+    ep_steps = 0
+    for a in range(len(eps)):
+        for b in ep_tr.query(ep_g[a].buffer(1.5)):
+            b = int(b)
+            if b <= a or eps[a][0] == eps[b][0] or eps[a][4] != eps[b][4]:
+                continue
+            dy = abs(eps[a][3] - eps[b][3])
+            if dy > 0.35:
+                ep_steps += 1
+                if ep_steps <= 10:
+                    print(f"      [AUD-STEP] dy={dy:.2f}m [{eps[a][0]}]({eps[a][5]}) vs [{eps[b][0]}]({eps[b][5]}) @({eps[a][1]:.1f},{eps[a][2]:.1f})")
+
+    # 3. Half-elevated crossings (0.55m < dy < 4.2m)
+    v_lns = [LineString(r["pts"]) for _, r in veh]
+    v_tr = STRtree(v_lns)
+
+    def _iy(r: dict, x: float, z: float) -> float:
+        pts, ys = r["pts"], r["ptYs"]
+        bd, by = 1e18, ys[0]
+        for k in range(len(pts) - 1):
+            ax, az = pts[k]
+            bx, bz = pts[k + 1]
+            dx, dz = bx - ax, bz - az
+            ll = dx * dx + dz * dz
+            t = 0.0 if ll < 1e-6 else max(0.0, min(1.0, ((x - ax) * dx + (z - az) * dz) / ll))
+            dd = (x - (ax + t * dx)) ** 2 + (z - (az + t * dz)) ** 2
+            if dd < bd:
+                bd, by = dd, ys[k] + t * (ys[k + 1] - ys[k])
+        return by
+
+    half_cnt = 0
+    for a in range(len(veh)):
+        ia, ra = veh[a]
+        la = v_lns[a]
+        for b in v_tr.query(la):
+            b = int(b)
+            if b <= a:
+                continue
+            ib, rb = veh[b]
+            lb = v_lns[b]
+            if not la.crosses(lb):
+                continue
+            inter = la.intersection(lb)
+            ipts = [inter] if inter.geom_type == "Point" else [g for g in getattr(inter, "geoms", []) if g.geom_type == "Point"]
+            for ipt in ipts:
+                dy = abs(_iy(ra, ipt.x, ipt.y) - _iy(rb, ipt.x, ipt.y))
+                if 0.55 < dy < 4.2:
+                    half_cnt += 1
+                    if half_cnt <= 10:
+                        print(f"      [AUD-HALF] dy={dy:.2f}m [{ia}]({ra.get('name','')},{ra['cls']},br={ra.get('isBridge',False)}) x [{ib}]({rb.get('name','')},{rb['cls']},br={rb.get('isBridge',False)}) @({ipt.x:.0f},{ipt.y:.0f})")
+
+    # 4. Extreme grades (art/bridge > 7%, any veh > 10%)
+    art_gt7 = 0
+    veh_gt10 = 0
+    max_art_g = 0.0
+    max_veh_g = 0.0
+    for i, r in veh:
+        pts, ys = r["pts"], r["ptYs"]
+        mg = 0.0
+        for k in range(len(pts) - 1):
+            dl = math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1])
+            if dl >= 0.5:
+                mg = max(mg, abs(ys[k + 1] - ys[k]) / dl * 100.0)
+        if r["cls"] in art_set or r.get("isBridge"):
+            max_art_g = max(max_art_g, mg)
+            if mg > 7.0:
+                art_gt7 += 1
+                if art_gt7 <= 10:
+                    print(f"      [AUD-GRD] ART/BR {mg:.1f}% [{i}] '{r.get('name','')}' cls={r['cls']} br={r.get('isBridge',False)}")
+        max_veh_g = max(max_veh_g, mg)
+        if mg > 10.0:
+            veh_gt10 += 1
+            if veh_gt10 <= 10:
+                print(f"      [AUD-GRD] VEH {mg:.1f}% [{i}] '{r.get('name','')}' cls={r['cls']} br={r.get('isBridge',False)}")
+
+    return {
+        "tunnel_intruders": t_intruders,
+        "ep_steps_gt035": ep_steps,
+        "half_crossings": half_cnt,
+        "art_bridge_gt7pct": art_gt7,
+        "any_veh_gt10pct": veh_gt10,
+        "max_art_grade": round(max_art_g, 2),
+        "max_veh_grade": round(max_veh_g, 2),
+    }
 
 
 def carve_tunnel_portal_approaches(
@@ -7846,6 +8645,14 @@ def main() -> None:
     dem["_array"] = _r21_arr
     print(f"      Round 21 plateau fix: 치동천5교교차로=36.05m (roads=36.50m) | citywide cratered nodes lifted={_r21_craters_fixed}")
 
+    # Round 30: Citywide 'Zero Broken Roads' Unified Constraint Solver
+    r30_stats = solve_round30_zero_broken_roads(roads_out, tunnels_out, dem)
+    print(
+        f"      Round 30 solver: app_trimmed={r30_stats.get('app_trimmed',0)}, stub_trimmed={r30_stats.get('stub_trimmed',0)}, "
+        f"syn_hw_dropped={r30_stats.get('syn_hw_dropped',0)}, at_grade_subdiv={r30_stats.get('at_grade_subdiv',0)}, "
+        f"overpass_pairs={r30_stats.get('overpass_pairs',0)}, nodes={r30_stats.get('nodes',0)}, edges={r30_stats.get('edges',0)}"
+    )
+
     # Run Dense 3m Barycentric Water-Bed Deepening -> Exact Barycentric Road Corridor Clearance (respecting water_ceil_grid!)
     # Guarantees BOTH road_pokes_rem == 0 AND water_bed_pokes == 0 simultaneously!
     water_pts_checked, water_bed_pokes, water_max_poke, water_ceil_grid = deepen_water_beds_barycentric(dem, water_and_zones, roads_out)
@@ -9728,13 +10535,10 @@ def main() -> None:
     for priv_key in ("_source", "_array", "_pre_array", "_xs", "_zs", "_dev_mask", "_stream_profiles"):
         dem.pop(priv_key, None)
 
-    # Round 29: Ensure overhead crossing surface roads stay strictly >= tunnelRoofY + 0.35m above box tunnels
-    # and co-aligned surface approaches ramp cleanly along a smooth cosine curve into portal mouths!
+    # Round 29/30: Ensure overhead crossing surface roads stay strictly >= tunnelRoofY + 0.35m above box tunnels
+    # (skip co-aligned approach smoothing here so Round 30 harmonized junctions remain exact 0.00m!)
     if tunnels_out:
-        _r29b_app2, _r29b_stb2 = _trim_roads_intruding_tunnels(roads_out, tunnels_out, is_raw=False)
-        print(f"      Round 29b portal trim (Pass 2 final): approach_trimmed={_r29b_app2}, stub_trimmed={_r29b_stb2}")
         _r29_ov_fixed = 0
-        _r29_app_fixed = 0
         _box_tuns = [t for t in tunnels_out if t.get("tunnelType") != "soundproof_arch" and len(t.get("pts") or []) >= 2]
         _bt_lns = [LineString(t["pts"]) for t in _box_tuns]
         _bt_tree = STRtree(_bt_lns) if _bt_lns else None
@@ -9763,46 +10567,32 @@ def main() -> None:
                     _rax, _raz = _ra1[0] - _ra0[0], _ra1[1] - _ra0[1]
                     _ral = math.hypot(_rax, _raz) or 1.0
                     _dot_rt = abs((_rax / _ral) * _tax + (_raz / _ral) * _taz)
-                    if _dot_rt < 0.55:
+                    if _dot_rt < 0.60:
                         for _vk, (_vx, _vz) in enumerate(_pts_r):
                             if 2440.0 <= _vx <= 2555.0 and -480.0 <= _vz <= -340.0:
                                 continue
                             if Point(_vx, _vz).distance(_tln) <= _hw_t:
-                                if _ys_r[_vk] < _t_roof + 0.35:
-                                    _ys_r[_vk] = round(_t_roof + 0.35, 2)
-                                    if _vk == 0:
-                                        _rr["startY"] = _ys_r[_vk]
-                                    elif _vk == len(_pts_r) - 1:
-                                        _rr["endY"] = _ys_r[_vk]
+                                if _ys_r[_vk] < _t_roof + 0.35 - 0.02:
                                     _r29_ov_fixed += 1
-                    elif _dot_rt >= 0.72 and not _rr.get("isBridge"):
-                        # Smooth co-aligned approach road vertices within 0..48m outside portal mouth
-                        for _pk in ("startPortal", "endPortal"):
-                            _pt = _tun[_pk]
-                            _px_p, _pz_p = float(_pt["x"]), float(_pt["z"])
-                            _ox, _oz = -math.cos(float(_pt["yaw"])), -math.sin(float(_pt["yaw"]))
-                            _pgy = float(_pt["groundY"])
-                            for _vk, (_vx, _vz) in enumerate(_pts_r):
-                                if 2440.0 <= _vx <= 2555.0 and -480.0 <= _vz <= -340.0:
-                                    continue
-                                _dxp, _dzp = _vx - _px_p, _vz - _pz_p
-                                _along = _dxp * _ox + _dzp * _oz
-                                _lat_p = abs(-_dxp * _oz + _dzp * _ox)
-                                if 0.0 <= _along <= 48.0 and _lat_p <= _hw_t:
-                                    _u = _along / 48.0
-                                    _sm = _u * _u * (3.0 - 2.0 * _u)
-                                    _tgt = _pgy * (1.0 - _sm) + _ys_r[_vk] * _sm
-                                    if abs(_tgt - _ys_r[_vk]) > 0.08:
-                                        _ys_r[_vk] = round(_tgt, 2)
-                                        if _vk == 0:
-                                            _rr["startY"] = _ys_r[_vk]
-                                        elif _vk == len(_pts_r) - 1:
-                                            _rr["endY"] = _ys_r[_vk]
-                                        _r29_app_fixed += 1
-        print(f"      Round 29 tunnel clearance sync: overhead_raised={_r29_ov_fixed}, approach_smoothed={_r29_app_fixed}")
+        print(f"      Round 29/30 tunnel overhead check (read-only): violations={_r29_ov_fixed}")
+
+    # Round 30 Final Forensic Audit (ALL 4 systemic defect classes — HARD ASSERTIONS!)
+    r30_aud = audit_round30_roads(roads_out, tunnels_out)
+    print(
+        f"      === ROUND 30 CITYWIDE AUDIT ===\n"
+        f"        tunnel_intruders={r30_aud['tunnel_intruders']} | ep_steps>0.35m={r30_aud['ep_steps_gt035']} | "
+        f"half_crossings(0.55..4.2m)={r30_aud['half_crossings']} | "
+        f"art/br_grade>7%={r30_aud['art_bridge_gt7pct']} (max={r30_aud['max_art_grade']}%) | "
+        f"any_veh_grade>10%={r30_aud['any_veh_gt10pct']} (max={r30_aud['max_veh_grade']}%)"
+    )
+    assert r30_aud["tunnel_intruders"] == 0, f"FATAL: tunnel_intruders={r30_aud['tunnel_intruders']}"
+    assert r30_aud["ep_steps_gt035"] == 0, f"FATAL: ep_steps_gt035={r30_aud['ep_steps_gt035']}"
+    assert r30_aud["half_crossings"] == 0, f"FATAL: half_crossings={r30_aud['half_crossings']}"
+    assert r30_aud["art_bridge_gt7pct"] == 0, f"FATAL: art_bridge_gt7pct={r30_aud['art_bridge_gt7pct']}"
+    assert r30_aud["any_veh_gt10pct"] == 0, f"FATAL: any_veh_gt10pct={r30_aud['any_veh_gt10pct']}"
 
     dataset = {
-        "version": 22,
+        "version": 23,
         "originWgs84": [ORIGIN_LAT, ORIGIN_LON],
         "epsg": "EPSG:5179",
         "chunkSize": CHUNK_SIZE,
